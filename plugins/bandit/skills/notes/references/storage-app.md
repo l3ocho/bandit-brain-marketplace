@@ -96,7 +96,7 @@ The app creates a second note with the same title without complaint. So, before 
    or *leave it as it is*, never *write a second note with the same title*: a second same-titled
    note in one place is never made. A same-titled note somewhere
    else is another note; say so when it could be confused.
-4. None found → `notes_create` on its board (`boardId`; left out for a private note), with its
+4. None found → `notes_create` on its board (`boardId`; left out for a private note; with `sprintId` for a note that belongs to one of the board's sprints, and `folderId` for a private note going into one of the person's folders, so it is written in its place), with its
    kind, its summary (a card's plan: none, Status and filing), its tags, the kind's fields and its
    text. It starts in that place's Inbox.
 5. Then its place: a draft for the user's review stays in the Inbox. A note written straight in

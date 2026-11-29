@@ -451,7 +451,7 @@ The order is `project` → `wbs` → the board (`/bandit:tasks load`, or the dev
 
 ### 🏃 bandit-dev:sprint
 
-> [!abstract] Turns a set of existing cards into one planned, approved sprint, then runs, debugs, releases and closes it. The sprint is a real sprint in the app (status, cards in run order); every gate leaves evidence in its ledger, and its papers are notes in the project's notes storage (on the app's Notes tagged `sprint-{name}`; the notes file and the data file in `.sprint/`). No sprint card, no tag; cards with no due date get the sprint date at commit (this week's Sunday when none is given), so the Execution board shows them.
+> [!abstract] Turns a set of existing cards into one planned, approved sprint, then runs, debugs, releases and closes it. The sprint is a real sprint in the app (status, cards in run order); every gate leaves evidence in its ledger, and its papers are notes in the project's notes storage (on the app's Notes tagged `sprint-{name}`, in the sprint's folder under its board; the notes file and the data file in `.sprint/`). No sprint card, no tag; cards with no due date get the sprint date at commit (this week's Sunday when none is given), so the Execution board shows them.
 > `plugin` · Claude Code only, from the repo · needs `dev: true`, a `board:` project and `prefix` in the repo `CLAUDE.md` Project Context · 💬 "plan a sprint", "run the waves", "debug the sprint", "close the sprint"
 
 | Command                        | ⚙️ Modifiers                                          | Does                                                                                                                                                                                       |        | 📚 Reads      |

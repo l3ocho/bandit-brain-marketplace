@@ -30,8 +30,9 @@
 | 2.2.0 | v0.56.0 | same |
 | 2.3.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools | same |
 | 2.4.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools | same |
-| 2.6.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools | same |
 | 2.5.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools | same |
+| 2.6.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools | same |
+| 2.7.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`) | same |
 | 1.1.0 | v0.55.0 | same |
 | 1.0.2 | v0.55.0 | same |
 | 1.0.1 | v0.55.0 | same |

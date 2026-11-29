@@ -8,7 +8,7 @@ Contents: Papers · Notes file · The sprint in the app · Step comment · Plan 
 
 A sprint's papers are notes, written and read through bandit:notes in the project's storage (`references/model.md` there → Which storage; `references/other-skills.md` → Who writes what). `{project}` is the project slug, `{name}` the sprint name in kebab-case.
 
-Each paper is a note on the project's board (`board:` in the Project Context) with the tag `sprint-{name}` and the kind below, written straight in: filed with `notes_file` into the column the sprint's cards sit in (the first card's in run order when they sit in several). The sprint's papers are the board's notes with that tag (`notes_list`, and with `archived: true` once the sprint is closed). No folder.
+Each paper is a note on the project's board (`board:` in the Project Context) with the tag `sprint-{name}` and the kind below, written straight in: filed with `notes_file` into the column the sprint's cards sit in (the first card's in run order when they sit in several). **Every paper goes in its sprint's folder:** `notes_create` takes the sprint record's id as `sprintId` (with `boardId`; the id from `get_sprints`, the sprint named on the ledger's `Sprint record:` line), so the paper shows under the board's sprint row in the Notes tree and on the sprint's notes page with no move; the sprint's WBS note too. A paper that exists without it is put in with `notes_set_fields { noteId, sprintId }` (a note linked to a card keeps showing under its card). The sprint's papers are the board's notes with that tag (`notes_list`, and with `archived: true` once the sprint is closed): the tag stays, the folder is where they show.
 
 | Paper | Title | Kind |
 |---|---|---|

@@ -45,6 +45,7 @@ The third is the rule that enforces it, if one does.
 | `plugins/bandit-dev/skills/sprint/scripts/sprint_targets.py` | `tests/fixture-notes/SprintData/**` (the targets note) · `tests/fixture-expected/sprint-targets-*.md` · `plugins/bandit-dev/skills/sprint/scripts/sprint_data.py` (its measures list and their directions) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Sprint targets, the Targets block, Lessons) · `plugins/bandit-dev/skills/sprint/references/execute.md` · `plugins/bandit-dev/skills/sprint/references/close.md` · `docs/decisions.md` (RS28) | 🔒 KP1 |
 | `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` | `tests/fixture-notes/**` · `plugins/bandit-dev/hooks/hooks.json` (the Stop hook) · `plugins/bandit-dev/skills/sprint/references/templates.md` (the ledger and wave report shapes, the Notes file section) · `plugins/bandit-dev/skills/sprint/references/plan.md` (Closed-sprint check) · `plugins/bandit-dev/skills/sprint/references/close.md` (step 4) · `plugins/bandit/skills/audit/references/structure-rulebook.md` (what the sprint checker scores) · `docs/decisions.md` (RS32, RS36) | 🔒 SP7 · SP8 · SP9 · SP11 · SP12 · SP15 |
 | `plugins/bandit-dev/skills/sprint/references/plan.md` (step 7: Already there, Build steps, Handover map) | `plugins/bandit-dev/skills/sprint/references/templates.md` (Plan note) · `plugins/bandit-dev/skills/sprint/references/execute.md` (The wave, step 4) · `plugins/bandit-dev/agents/plan-reviewer.md` (pass 3, Instructions) · `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` (SP16) · `tests/fixture-notes/InstructionsGood/**`, `tests/fixture-notes/InstructionsBad/**` · `docs/decisions.md` (RS60) | 🔒 SP16 |
+| `plugins/bandit-dev/skills/sprint/references/templates.md` (Papers: the sprint folder, `sprintId`) | `plugins/bandit-dev/agents/wave-records.md` (Handover report) · `plugins/bandit/skills/notes/references/storage-app.md` (Create without a duplicate, step 4) · `docs/decisions.md` (RS63) · the README and install compatibility rows (app v0.61.0) | 🔒 SF1 |
 | `plugins/bandit-dev/skills/sprint/scripts/release_guard.py` | `plugins/bandit-dev/skills/sprint/references/release.md` · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `tests/fixture-app/bandit.notes-after-bump.yaml` · `docs/decisions.md` (RS33) | 🔒 RG1 · Y2 |
 | `plugins/bandit-dev/skills/sprint/scripts/staging_wait.py` | `plugins/bandit-dev/skills/sprint/references/execute.md` (Pushing, Staging step) · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/decisions.md` | 🔒 SW1 · ST1 |
 | `plugins/bandit-dev/hooks/hooks.json` (the Stop and SubagentStop hooks) | `plugins/bandit-dev/skills/sprint/references/execute.md` (The wave, step 4b) · `tests/fixture-gate/**` · `README.md` · `docs/decisions.md` (HK5) | 🔒 GW1 |
@@ -71,7 +72,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `CLAUDE.md` — this repo's settings say nothing about where a sprint's papers sit
 
 ## ✅ Before saying done
 

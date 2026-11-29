@@ -50,7 +50,7 @@ per write. A note write answers you in a few lines (the note's headings and whet
    test command}`, run in the repository. A wave of two cards or more gets its section with the Flow and Tokens
    blocks pasted as printed; a wave of one card gets no section: its card row's Numbers cell is the same command with
    `--row`. Rebuild Open calls, Decided, Flow trend and Lessons as templates.md → Wave report says.
-4. **Handover report.** One line per card, how to test it (Report); create the report, marked draft, if this is the
+4. **Handover report.** One line per card, how to test it (Report); create the report, marked draft, in the sprint's folder (`sprintId`, `references/templates.md` → Papers), if this is the
    first wave.
 5. **Debug card.** One `Expected:` line per issue of the summary the user will meet in testing, and the last card's
    test plan entry when the summary's `Test plan:` line gives a new one (Debug card).

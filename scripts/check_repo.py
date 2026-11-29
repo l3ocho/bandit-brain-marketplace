@@ -1292,6 +1292,24 @@ def check_sp16():
            f"StepsGood → {old[0]}; missing {words} (BM-41)")
 
 
+# ── SF1 · a sprint's papers are written into its sprint folder (BM-39) ─
+def check_sprint_folder():
+    s = PLUGINS / "bandit-dev" / "skills" / "sprint" / "references" / "templates.md"
+    papers = " ".join(s.read_text(encoding="utf-8").split("## Papers", 1)[-1].split("\n## ", 1)[0].split())
+    records = " ".join((PLUGINS / "bandit-dev" / "agents" / "wave-records.md").read_text(encoding="utf-8").split())
+    storage = " ".join((PLUGINS / "bandit" / "skills" / "notes" / "references" / "storage-app.md").read_text(encoding="utf-8").split())
+    bad = [w for w, ok in (
+        ("templates.md → Papers: notes_create takes the sprint's id as sprintId", "takes the sprint record's id as `sprintId`" in papers),
+        ("templates.md → Papers: a paper without it is put in with notes_set_fields", "`notes_set_fields { noteId, sprintId }`" in papers),
+        ("templates.md → Papers: the old 'No folder.' is gone", "No folder." not in papers),
+        ("wave-records: the handover report is created in the sprint's folder", "in the sprint's folder (`sprintId`" in records),
+        ("bandit:notes storage-app: notes_create names sprintId and folderId", "with `sprintId` for a note that belongs to one of the board's sprints" in storage
+         and "`folderId` for a private note" in storage)) if not ok]
+    report("SF1", not bad, "; ".join(bad) + " (BM-39)" if bad else
+           "a sprint's papers are created in the sprint's folder (sprintId), one left outside is put in with notes_set_fields; "
+           "the records agent and bandit:notes create notes in their place")
+
+
 # ── SP15 · a closed sprint keeps no paper and no WBS note unarchived (BB-437, BB-601) ─
 def check_sp15():
     s = PLUGINS / "bandit-dev" / "skills" / "sprint"
@@ -3239,6 +3257,7 @@ def main(argv):
     check_sp14()
     check_sp15()
     check_sp16()
+    check_sprint_folder()
     check_notes_file_build()
     check_app_compat()
     check_wave_order()

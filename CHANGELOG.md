@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.7.0 · 2026-11-29
 
 ### Changed
 - **A sprint's papers are written straight into its sprint folder** (BM-39). The plan, ledger, execution prompt, wave notes, wave report, handover report, review record and WBS note are created with the sprint's id (`sprintId`, the app's v0.61.0), so they show under the board's sprint row in the Notes tree and on the sprint's notes page with no move. A paper that exists without it is put in with `notes_set_fields`. bandit:notes creates a note straight in its place too: a sprint's folder, or one of the person's private folders. The open sprints' papers left outside (project-1 and project-2) were moved in.

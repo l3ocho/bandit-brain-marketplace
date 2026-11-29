@@ -72,7 +72,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `CLAUDE.md` — this repo's settings say nothing about where a sprint's papers sit
+- none yet
 
 ## ✅ Before saying done
 

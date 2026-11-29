@@ -2,6 +2,11 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
+## Unreleased
+
+### Changed
+- **A sprint chat is no longer held while a code review or browser check runs** (BM-40). The hook that refused to end a turn while one of those checks was still running in the background is removed, from the main chat and from wave agents: on a release night it kept a chat waiting in loops for hours instead of answering. The rule it guarded stays as the wave's own step: nothing that depends on a check's verdict (ticking its line, the merge, completing the card, its ledger line) happens before the verdict is back. With nothing else left to do, the chat now says which verdict it waits for and ends its turn; the verdict arrives as a notification and the wave goes on from there. It never waits in a loop. A wave agent under `run`, which is not woken by a notification once it has ended, launches such a check in the foreground and gets the verdict in the same turn; if one ends early anyway, the orchestrator passes the verdict to the same agent. A sprint whose execution prompt still carries the old sentence follows the new step. Checker rule GW1 now fails if any stop hook of `bandit-dev` holds a turn while an agent runs.
+
 ## 2.4.0 · 2026-11-27
 
 ### Added

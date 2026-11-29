@@ -86,6 +86,8 @@ The order is the execution prompt's Gate order (`templates.md`): review and its 
 2. It sends the UI verdict back to the same wave agent, which fixes any UI blocker, commits the cards' notes and status, runs `verify` (`bandit.yaml`) once, last, only when `code_changed.py` says needed, then merges, moves the cards and ticks the wave as `execute` says.
 3. Then it sets the board and checks the wave (loop steps 2 and 3) as usual.
 
+**A wave agent that ended with a gate still running** (`execute.md` → The wave, step 4b): the gate's verdict comes to the orchestrator, not to that agent. The orchestrator sends the verdict to the same wave agent (SendMessage to that agent, not a new one), which goes on from it, and loop step 2 starts only at that agent's next report.
+
 ## Stop and resume
 
 **Stop the whole run** on: a wave that fails the check, a red `verify` on `development`, or a gate the agent cannot pass after one fix round; and on a `BLOCKED` or `NEEDS DECISION` report once no wave is workable (put the question to the user as it came, in their terms). The current wave stays as it is. A later wave that depends on the held card does not start; one that does not depend on it still runs. Later sprints do not start while any wave of the sprint is open. Report what stopped it and what only the user can supply.

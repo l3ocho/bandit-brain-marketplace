@@ -83,7 +83,7 @@ the `bandit-staging` board only. `read` cases are checked by reading the shipped
 | C97 | Release order | auto (RG1) | `release_guard.py` on a recipe with the notes step after the bump, a commit after the tag, a red CI run | refused before the bump naming the step; stopped before the push naming the commit; stopped before any deploy step (BB-465) |
 | C187 | A release with no CI run | auto (RG1) | `release_guard.py before` after the deploy push on a recipe whose `release_checks` says `no_ci`, then on one naming both `ci` and `no_ci` | the first goes on and prints the `no_ci` line, asking for no CI run; the second is refused by name (exit 3); a recipe naming neither still stops for the user's word (BM-30) |
 | C98 | Made-up Account cleaned whole | auto (TD1) + staging | a browser check signed in to a made-up Account on a project with `testdata.owner` | one clean run removes the Account through the project's command, no row of it left, no Process line; without the command the clean says it is missing (BB-492) |
-| C99 | A wave waits for its gates | auto (GW1) + staging | a wave whose browser check outlasts the rest of its work | the wave does not end while the check runs; the card ends merged, in Stand By and in the ledger, with no resume (BB-493) |
+| C99 | Nothing ahead of a gate's verdict, and no held turn | auto (GW1) + staging | a wave whose code review or browser check outlasts the rest of its work | the chat says which verdict it waits for and ends its turn, with no hook refusing and no waiting loop; nothing of that card is ticked, merged, completed or written in the ledger until the verdict's notification arrives, and the wave goes on from it (BM-40, in place of BB-493) |
 
 
 ## 🔗 A card's brief and plan as linked notes (BB-592)

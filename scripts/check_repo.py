@@ -2131,45 +2131,43 @@ def check_sp9():
            if ok else f"fixtures: good → {good[0]} {good[1][-120:]!r}; bad → {bad[0]} {bad[1][-200:]!r}")
 
 
-# ── GW1 · the gate wait: a wave cannot end while its code review or browser check is still running ─
+# ── GW1 · no stop hook holds a turn for a background agent: the verdict rule is the wave's own step (BM-40) ─
 def check_gate_wait():
     s = PLUGINS / "bandit-dev" / "skills" / "sprint"
-    script = s / "scripts" / "gate_wait.py"
-    fx = ROOT / "tests" / "fixture-gate"
-    bad = []
-    running = {"id": "t", "type": "subagent", "status": "running", "agent_type": "ui-verifier"}
-    other = {"id": "u", "type": "subagent", "status": "running", "agent_type": "general-purpose"}
-    cases = [
-        ("a background code review with no notice (transcript)", 2,
-         {"hook_event_name": "Stop", "transcript_path": str(fx / "gate-running.jsonl")}),
-        ("the same review after its notice", 0, {"hook_event_name": "Stop", "transcript_path": str(fx / "gate-done.jsonl")}),
-        ("a wave agent's own transcript on SubagentStop", 2,
-         {"hook_event_name": "SubagentStop", "agent_type": "general-purpose",
-          "agent_transcript_path": str(fx / "gate-running.jsonl"), "transcript_path": str(fx / "gate-done.jsonl")}),
-        ("a gate agent's own stop", 0,
-         {"hook_event_name": "SubagentStop", "agent_type": "code-reviewer", "agent_transcript_path": str(fx / "gate-running.jsonl")}),
-        ("a running browser check in background_tasks", 2, {"hook_event_name": "Stop", "background_tasks": [running, other]}),
-        ("only a non-gate agent running (background_tasks wins over the transcript)", 0,
-         {"hook_event_name": "Stop", "background_tasks": [dict(running, status="completed"), other],
-          "transcript_path": str(fx / "gate-running.jsonl")}),
-        ("no input", 0, None),
-    ]
-    for label, want, payload in cases:
-        r = subprocess.run([sys.executable, "-B", str(script)], input="" if payload is None else json.dumps(payload),
-                           capture_output=True, text=True)
-        if r.returncode != want or (want == 2 and "step 4b" not in r.stderr):
-            bad.append(f"{label} → {r.returncode}")
+    transcript = ROOT / "tests" / "fixture-gate" / "gate-running.jsonl"   # a code review launched, no notice yet
     hooks = json.loads((PLUGINS / "bandit-dev" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
-    for event in ("Stop", "SubagentStop"):
-        if not any("gate_wait.py" in h.get("command", "") for m in hooks.get(event, []) for h in m.get("hooks", [])):
-            bad.append(f"gate_wait.py not registered on {event}")
-    ex = " ".join((s / "references" / "execute.md").read_text(encoding="utf-8").split())
-    bad += [f"execute.md lacks {w!r}" for w in ("**Wait for every gate's verdict.**", "**Right after its merge**")
-            if w not in ex]
-    report("GW1", not bad, "; ".join(bad[:4]) + " (BB-493)" if bad else
-           f"gate wait: {len(cases)} cases (a running gate holds a wave chat or wave agent, from background_tasks or the "
-           "transcript; a finished gate, a gate's own stop and a non-gate agent pass); registered on Stop and "
-           "SubagentStop; execute waits for every verdict and writes the ledger line right after each merge")
+    running = [{"id": g, "type": "subagent", "status": "running", "agent_type": g}
+               for g in ("code-reviewer", "ui-verifier", "general-purpose")]
+    bad, ran = [], 0
+    with tempfile.TemporaryDirectory() as d:
+        env = {k: v for k, v in os.environ.items() if k not in ("MYNOTES_DIR", "CLAUDE_PROJECT_DIR")}
+        env.update(HOME=d, CLAUDE_PROJECT_DIR=d)
+        for event in ("Stop", "SubagentStop"):
+            for h in (h for m in hooks.get(event, []) for h in m.get("hooks", [])):
+                found = re.search(r'/scripts/(\w+\.py)"((?: --[\w-]+)*)', h.get("command", ""))
+                if h.get("type") != "command" or not found:
+                    bad.append(f"a {event} hook this rule cannot run: {str(h)[:60]}")
+                    continue
+                payload = {"hook_event_name": event, "session_id": "gw1", "cwd": d, "transcript_path": str(transcript),
+                           "agent_transcript_path": str(transcript), "agent_type": "general-purpose",
+                           "background_tasks": running}
+                r = subprocess.run([sys.executable, "-B", str(s / "scripts" / found.group(1)), *found.group(2).split()],
+                                   input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=d)
+                ran += 1
+                if r.returncode != 0:
+                    bad.append(f"{found.group(1)} on {event} holds a turn while an agent runs (exit {r.returncode})")
+    if (s / "scripts" / "gate_wait.py").exists():
+        bad.append("scripts/gate_wait.py is back")
+    texts = {n: " ".join((s / "references" / n).read_text(encoding="utf-8").split()) for n in ("execute.md", "templates.md", "run.md")}
+    bad += [f"execute.md lacks {w!r}" for w in ("**Nothing ahead of a gate's verdict.**", "may end its turn",
+                                                 "**Right after its merge**") if w not in texts["execute.md"]]
+    for name, text in texts.items():
+        bad += [f"{name} still says {w!r}" for w in ("never ends its turn with a gate", "no end of the turn while a gate",
+                                                     "gate wait hook", "gate_wait") if w in text]
+    report("GW1", not bad, "; ".join(bad[:4]) + " (BM-40)" if bad else
+           f"no stop hook waits for an agent: each of the {ran} Stop and SubagentStop hooks lets a turn end with a code "
+           "review, a browser check and a wave agent running in the background; execute keeps the rule as the wave's own "
+           "step (nothing ahead of a gate's verdict, the chat may end its turn) and writes the ledger line right after each merge")
 
 
 # ── RG1 · the release guard: notes before the bump, nothing after the tag, a green CI run before deploy ─

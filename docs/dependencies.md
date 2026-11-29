@@ -46,7 +46,7 @@ The third is the rule that enforces it, if one does.
 | `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` | `tests/fixture-notes/**` · `plugins/bandit-dev/hooks/hooks.json` (the Stop hook) · `plugins/bandit-dev/skills/sprint/references/templates.md` (the ledger and wave report shapes, the Notes file section) · `plugins/bandit-dev/skills/sprint/references/plan.md` (Closed-sprint check) · `plugins/bandit-dev/skills/sprint/references/close.md` (step 4) · `plugins/bandit/skills/audit/references/structure-rulebook.md` (what the sprint checker scores) · `docs/decisions.md` (RS32, RS36) | 🔒 SP7 · SP8 · SP9 · SP11 · SP12 · SP15 |
 | `plugins/bandit-dev/skills/sprint/scripts/release_guard.py` | `plugins/bandit-dev/skills/sprint/references/release.md` · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `tests/fixture-app/bandit.notes-after-bump.yaml` · `docs/decisions.md` (RS33) | 🔒 RG1 · Y2 |
 | `plugins/bandit-dev/skills/sprint/scripts/staging_wait.py` | `plugins/bandit-dev/skills/sprint/references/execute.md` (Pushing, Staging step) · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/decisions.md` | 🔒 SW1 · ST1 |
-| `plugins/bandit-dev/skills/sprint/scripts/gate_wait.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/execute.md` (The wave, step 4b) · `tests/fixture-gate/**` · `README.md` · `docs/decisions.md` (HK5) | 🔒 GW1 |
+| `plugins/bandit-dev/hooks/hooks.json` (the Stop and SubagentStop hooks) | `plugins/bandit-dev/skills/sprint/references/execute.md` (The wave, step 4b) · `tests/fixture-gate/**` · `README.md` · `docs/decisions.md` (HK5) | 🔒 GW1 |
 | `plugins/bandit-dev/skills/sprint/scripts/stop_gate.py` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `docs/decisions.md` | 🔒 SG1 |
 | `plugins/bandit-dev/skills/sprint/scripts/credential_guard.py` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `docs/decisions.md` | 🔒 CG1 |
 | `scripts/check_repo.py` | `docs/decisions.md` · `docs/dependencies.md` · `CHANGELOG.md` | — |
@@ -70,7 +70,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `CLAUDE.md` — names no `bandit-dev` hook and no rule about waiting for a gate agent; the change is plugin matter (BM-40)
 
 ## ✅ Before saying done
 

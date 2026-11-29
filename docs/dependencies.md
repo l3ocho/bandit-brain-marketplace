@@ -71,10 +71,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `plugins/bandit-dev/hooks/hooks.json` — the Stop hook calls `check_sprint.py --hook` as before; SP16 runs inside it with no new argument
-- `plugins/bandit-dev/skills/sprint/references/close.md` — close runs `check_sprint.py --closed`; SP16 checks only live sprints
-- `plugins/bandit/skills/audit/references/structure-rulebook.md` — S13 names the checker for briefs (SP2) only; no plan rule there
-- `CLAUDE.md` — this repo's settings name no sprint plan block, gate or reviewer pass
+- none yet
 
 ## ✅ Before saying done
 

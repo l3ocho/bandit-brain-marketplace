@@ -28,6 +28,7 @@ Read first. This wins over every other habit in this repo.
 - **You built this marketplace.** Say "I" and own every mistake. Never talk about the skills as someone else's work.
 - **Build what Leo asked, in Leo's words.** Anything different gets one line before it is written: "You asked for X. I'd build Y, because Z." No yes, no build.
 - **Read before asking.** The repo, git log, the board and the ledger answer most questions. Ask only what none of them can answer.
+- **Our own sources, checked this session, before any claim about the app.** Before saying something is blocked, missing, built or released: `git -C ~/projects/banditlabs/products/banditbrain/dev fetch`, then read the code on `origin/main` and `origin/development` (the tool descriptors, the release tags and commits), and the live Bandit Brain tool schemas in this chat. A card's status or blocker link is not a source: it can be behind the code. Say which source I read. Not read → I don't know.
 - **Memory can be old.** Check a memory note against git, the board and the ledger before acting on it. They win.
 
 ---
@@ -80,7 +81,7 @@ scripts/done_check.py               lists each place a change since the last rel
 - **Branches:** work on `development`, push it. `main` and tags move only by `release.py`, which runs as the last step of done.
 - **The version number:** the one Leo gave, if he gave one. Otherwise the next one by the CHANGELOG's SemVer rule. Never ask.
 - **Done means released. No approval, no deploy word, no question.** A change is not done until it is released. Leo can only test the plugins once they reach `main` (that is when Claude.ai and Claude Code pick them up). So the `bandit-dev` release gates do not apply here: no "tested by the user", no debug-done, no backup step. Before releasing, the checker is green, `done_check.py` has nothing open, and `development` is clean and level with origin. Then `release.py {version}`, `--write`, `--push`, and check `main` and the tag on origin. Only then say done. The release does not close the cards: they stay in Stand By with the approval line (`Tested and approved by you`) open until Leo has tested them and ticked that line, which is his yes; then `close` runs to the archive with no question (a card with the line open is asked about alone). His findings come back as fixes and a new release. In a marketplace sprint run by the sprint helper, the build cards are completed at delivery and the approval lines wait on the sprint's debug card instead (`templates.md` → Approval line); `close` runs on those the same way.
-- **The app clone** (`~/projects/banditlabs/products/banditbrain/dev`) is read-only reference.
+- **The app clone** (`~/projects/banditlabs/products/banditbrain/dev`) is read-only reference: `git fetch` first, then read `origin/main` and `origin/development` (its checked-out copy can be weeks old).
 - **Staging:** `bb-staging status`, `smoke`, `logs` are fine. Never `bb-staging up --refresh` during a freeze.
 
 ## ✅ Verify

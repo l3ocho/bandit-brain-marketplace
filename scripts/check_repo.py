@@ -1136,7 +1136,8 @@ GATE_ORDER = ("Per card, in this order: code review and every fix first; then on
               "then one full check, last, after the card's notes and status are committed, only when `code_changed.py` says "
               "\"full check: needed\"; then merge. "
               "A browser check never starts while code review is still open.")
-TRUNK_DONE = 'the trunk check counts as done when the project\'s full check prints "already passed"'
+TRUNK_DONE = ('After the merge, the trunk runs no full check of its own: `code_changed.py --since {the commit the card\'s full check '
+              'passed on}` decides, and "full check: not needed" is the trunk\'s check. The whole suite runs once per card.')
 
 
 def check_gate_order():
@@ -1147,12 +1148,14 @@ def check_gate_order():
                    .split("## Gates the wave agent cannot run", 1)[-1].split("\n## ", 1)[0].split())
     push = " ".join((s / "execute.md").read_text(encoding="utf-8").split("## Pushing", 1)[-1].split("\n## ", 1)[0].split())
     bad = [w for w, ok in (("execution prompt: the gate order word for word", GATE_ORDER in prompt),
-                           ("execution prompt: the trunk check's \"already passed\"", TRUNK_DONE in prompt),
-                           ("execute.md Pushing: \"already passed\"", "already passed" in push),
+                           ("execution prompt: the trunk runs no full check of its own", TRUNK_DONE in prompt),
+                           ("execute.md Pushing: code_changed decides, verify only on needed", '"full check: not needed" is the green run' in push
+                            and "already passed" not in push and "already passed" not in prompt),
                            ("run.md fallback: UI check only once review is closed", "Only once review is closed" in run),
                            ("run.md fallback: verify once, last", "runs `verify` (`bandit.yaml`) once, last" in run)) if not ok]
     report("GO1", not bad, "; ".join(bad) + " (BB-373)" if bad else
-           "gate order: review and fixes, one UI check, one full check last, then merge; \"already passed\" ends the trunk check")
+           "gate order: review and fixes, one UI check, one full check last, then merge; after the merge and before the push "
+           "code_changed.py decides, so the whole suite runs once per card")
 
 
 # ── FC1 · a full check runs only when code changed: docs, notes and comments need none (BB-452) ─
@@ -1165,7 +1168,7 @@ def check_code_changed():
              "debug.md": "only when `python3 ${CLAUDE_SKILL_DIR}/scripts/code_changed.py` says \"full check: needed\"",
              "release.md": "A step that runs the recipe's `verify` runs only when",
              "run.md": "one full check (only when `code_changed.py` says needed)",
-             "execute.md": "printing \"full check: not needed\""}
+             "execute.md": "\"full check: not needed\" is the green run"}
     bad += [f"{n}: missing \"{w}\"" for n, w in homes.items()
             if w not in " ".join((s / "references" / n).read_text(encoding="utf-8").split())]
     with tempfile.TemporaryDirectory() as d:
@@ -1261,6 +1264,32 @@ def check_sp14():
            "close makes no commit"
            if ok else f"SP14: StepsGood → {good[0]} {good[1][-120:]!r}; OwedBad → {bad[0]} {bad[1][-160:]!r}; "
            f"ClosedPlanLinked → {closed[0]} {closed[1][-160:]!r}; missing {words} (BB-450, BM-20)")
+
+
+# ── SP16 · the plan is the build's instruction: Already there, Build steps with files, the Handover map (BM-41) ─
+def check_sp16():
+    s = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    script = s / "scripts" / "check_sprint.py"
+    good = run_script(script, "--notes", notes_fixture("InstructionsGood"))
+    bad = run_script(script, "--notes", notes_fixture("InstructionsBad"))
+    old = run_script(script, "--notes", notes_fixture("StepsGood"))   # committed before the rule: left alone
+    plan = " ".join((s / "references" / "plan.md").read_text(encoding="utf-8").split())
+    execute = " ".join((s / "references" / "execute.md").read_text(encoding="utf-8").split())
+    reviewer = " ".join((PLUGINS / "bandit-dev" / "agents" / "plan-reviewer.md").read_text(encoding="utf-8").split())
+    words = [w for w, ok in (
+        ("plan.md step 7: the three blocks written by planning", all(x in plan for x in (
+            "`### Already there`", "`### Handover map`", "`### Build steps`", "never handed to the build to work out"))),
+        ("execute.md: the build makes no change no step names", "A change no step names is not made" in execute),
+        ("plan-reviewer: the Instructions pass, major when missing", "**3 · Instructions.**" in reviewer
+         and "is **major**" in reviewer),
+        ("plan-reviewer: still the top model at high effort", "model: fable" in reviewer and "effort: high" in reviewer)) if not ok]
+    ok = (good[0] == 0 and old[0] == 0 and bad[0] == 1 and bad[1].count("SP16") == 3 and "Handover map" in bad[1]
+          and "names no file" in bad[1] and "Already there" in bad[1] and not words)
+    report("SP16", ok, "check_sprint refuses a plan whose card lacks Already there, a build step with its file, or a screen "
+           "card's Handover map, and leaves plans committed before the rule alone; planning writes the three blocks, the "
+           "build changes nothing no step names, and the plan reviewer on the top model checks them as major"
+           if ok else f"SP16: InstructionsGood → {good[0]} {good[1][-120:]!r}; InstructionsBad → {bad[0]} {bad[1][-240:]!r}; "
+           f"StepsGood → {old[0]}; missing {words} (BM-41)")
 
 
 # ── SP15 · a closed sprint keeps no paper and no WBS note unarchived (BB-437, BB-601) ─
@@ -3135,7 +3164,7 @@ def check_side_by_side():
     bad = []
     side = refs["run.md"].split("\n## Side by side\n", 1)[-1].split("\n## ", 1)[0] if "\n## Side by side\n" in refs["run.md"] else ""
     for need in ("git worktree add .claude/worktrees/{card}", "READY TO MERGE", "one at a time, in the wave's order",
-                 "never ends its turn while a card agent runs", "at most one card that adds a migration", "The trial.",
+                 "says which ones it waits for and ends its turn", "at most one card that adds a migration", "The trial.",
                  "clearly under its cards' sum"):
         if need not in side:
             bad.append(f"run.md → Side by side lacks `{need}`")
@@ -3209,6 +3238,7 @@ def main(argv):
     check_sp13()
     check_sp14()
     check_sp15()
+    check_sp16()
     check_notes_file_build()
     check_app_compat()
     check_wave_order()

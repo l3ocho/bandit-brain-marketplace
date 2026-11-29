@@ -40,6 +40,11 @@ Rules (each one a failure, not a warning):
        fails while a note with its tag, or its WBS note {project}-sprint-{name}-wbs, has a status other than archived;
        a plan linked to a card with status done is settled too (the app keeps such a plan at its card's state and
        refuses to archive it)
+  SP16 a live sprint (plan not archived, sprint not closed) committed on or after 2026-11-30 has, in its plan, a
+       `## {card} …` section for every card in its ## Batch table holding `### Already there` (what earlier work
+       delivered and the card keeps), `### Build steps` (numbered lines, each naming a file in backticks) and, on a
+       card that names the design handover (a `Design:` line or the "matches the design handover" row), `### Handover map`
+       (one `→` line per handover part): the plan is the build's instruction, nothing left to the build to work out
 Retired with app 0.56.0, whose sprint page draws the map: SP12 (the sprint map page beside the notes file).
 Retired with the vault (2.0.0): SP4 (a vault note's frontmatter). Retired with the vault folder: SP5 (the project folder's root; bandit:audit's S16, retired with it) and the `--listing`
 mode; SP8 is the repo checker's rule on this script's Stop hook.
@@ -92,7 +97,11 @@ OWED = re.compile(r"trigger\s*:[^)\n]*\b(?:close|closing|release)\b|\b(?:at|on|d
 WAVE_ROW = re.compile(r"^\|\s*Wave\s+(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*((?:[^|\\]|\\.)*?)\s*\|\s*$", re.M)
 SPRINT_TAG = re.compile(r"^sprint-(.+)$")
 NOTES_NAME = "{project}-sprint-notes.json"
-RULES = "SP1-SP3, SP6, SP7, SP9-SP11, SP13-SP15"
+RULES = "SP1-SP3, SP6, SP7, SP9-SP11, SP13-SP16"
+# SP16 holds for sprints committed on or after the release that brought the plan's three blocks.
+INSTRUCTIONS_FROM = "2026-11-30"
+FILE_REF = re.compile(r"`[^`\n]*(?:/|\.[A-Za-z0-9]{1,6}\b)[^`\n]*`")
+DESIGN_CARD = re.compile(r"^\W*Design:|matches the design handover", re.M | re.I)
 FIELDS = ("title", "kind", "status", "tags", "cards", "text")
 
 
@@ -295,6 +304,44 @@ def check_wave_report(where, ledger_text: str, title: str, report) -> list[str]:
     return errors
 
 
+def block(text: str, heading: str) -> str | None:
+    """The text under a `### {heading}` line, up to the next heading; None when there is no such line."""
+    m = re.search(rf"^###\s+{re.escape(heading)}\b[^\n]*$", text, re.M)
+    if not m:
+        return None
+    nxt = re.search(r"^#{1,3}\s", text[m.end():], re.M)
+    return text[m.end(): m.end() + nxt.start() if nxt else None]
+
+
+def check_instructions(where, ledger_text: str, plan_text: str) -> list[str]:
+    """SP16: every Batch card's plan section carries Already there, Build steps with files and, on a screen card, a Handover map."""
+    on = COMMITTED_ON.search(ledger_text)
+    if not on or on.group(1) < INSTRUCTIONS_FROM:
+        return []
+    errors = []
+    for card in dict.fromkeys(BATCH_CARD.findall(section(ledger_text, "Batch"))):
+        m = re.search(rf"^##\s+{re.escape(card)}\b[^\n]*$", plan_text, re.M)
+        if not m:
+            errors.append(f"SP16 {where}: the plan has no `## {card} …` section to hold its Already there and Build steps")
+            continue
+        nxt = re.search(r"^##\s", plan_text[m.end():], re.M)
+        part = plan_text[m.end(): m.end() + nxt.start() if nxt else None]
+        if block(part, "Already there") is None:
+            errors.append(f"SP16 {where}: {card} has no `### Already there` (what earlier work delivered there and the card keeps)")
+        steps = block(part, "Build steps")
+        lines = [ln for ln in (steps or "").splitlines() if re.match(r"\s*\d+[.)]\s", ln)]
+        if not lines:
+            errors.append(f"SP16 {where}: {card} has no `### Build steps` with numbered lines")
+        errors += [f"SP16 {where}: {card} build step names no file in backticks: \"{ln.strip()[:100]}\""
+                   for ln in lines if not FILE_REF.search(ln)]
+        if DESIGN_CARD.search(part):
+            hmap = block(part, "Handover map")
+            if hmap is None or "→" not in hmap:
+                errors.append(f"SP16 {where}: {card} builds from the design handover but has no `### Handover map` "
+                              "with one `→` line per handover part (planning writes it, never the build)")
+    return errors
+
+
 def check_owed(where, plan_text: str) -> list[str]:
     """SP14: the plan's Items to register leaves no item for the close, the release or after the sprint."""
     m = re.search(r"^#+[^\n]*Items to register[^\n]*$", plan_text, re.M)
@@ -420,6 +467,7 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
             errors.extend(check_wave_report(where, ledger_text, report_title, mine.get(report_title)))
         if not is_archived(plan) and not sprint_closed(project, name, mine, closed_in_app):
             errors.extend(check_owed(where, plan_text))
+            errors.extend(check_instructions(where, ledger_text, plan_text))
         cards, detached = set(), set()
         for start, ids in card_rows(ledger_text):
             line_end = ledger_text.find("\n", start)

@@ -474,11 +474,11 @@ The order is `project` → `wbs` → the board (`/bandit:tasks load`, or the dev
 > | 4  | Size and classify                 | Every card at most L (XL split), lane and boundaries checked                                    |
 > | 5  | Cross-card analysis               | Migrations, shared files, hidden order, docs regeneration written down                          |
 > | 6  | Sequence                          | Waves with reasons, split with the WBS (`/bandit:plan wbs`, sprint mode)                        |
-> | 7  | Write the one technical plan      | Plan note filed; every card's Technical plan filled; each live check's data from `/bandit-dev:testdata make` |
+> | 7  | Write the one technical plan      | Plan note filed, every card with its Already there, Build steps (each naming its file and change) and, on a screen card, Handover map: the build does only what they say; every card's Technical plan filled; each live check's data from `/bandit-dev:testdata make` |
 > | 8  | Risk and rollback                 | Per card and for the sprint, in the plan                                                        |
 > | 9  | Definition of ready, per card     | Each Spec reconciled; stage moved on; fix rows for failures                                     |
 > | 10 | Approval gate                     | Your explicit approval, quoted in the ledger                                                    |
-> | 11 | Independent plan review           | The `plan-reviewer` agent's record with the sprint's papers; majors applied; no blocker open (the only stop) |
+> | 11 | Independent plan review           | The `plan-reviewer` agent (top model, high effort) checks architecture, scope and the instructions (code references, the handover mapped, nothing redone); its record with the sprint's papers; majors applied; no blocker open (the only stop) |
 > | 12 | Commit the sprint                 | Assignee, the sprint's expected date, Ready to execute, execution prompt, ledger with `Committed:` and one Waves row per wave, one wave note per wave, the debug card assigned to you |
 
 > [!warning] Gates

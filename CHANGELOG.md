@@ -2,6 +2,15 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
+## Unreleased
+
+### Changed
+- **The sprint plan tells the build exactly what to do** (BM-41). Planning now writes three blocks for every card itself, instead of leaving the build to work them out: **Already there** (what earlier work delivered in the files, screens and decisions the card touches, and what the card keeps, so a new card never redoes or undoes it), **Build steps** (each naming the file it changes and the exact change) and, on a card built from a design handover, the **Handover map** (every part of the handover, the file and component it becomes, its values as the handover gives them: the card is done when the screen is what the map says). The build makes no change a step does not name; one it cannot do without stops the card and is asked. The plan reviewer stays on the top model at high effort and checks the three blocks as a third pass, each gap a major finding fixed before the sprint is committed, and the sprint check refuses to commit a plan missing any of them (sprints committed from 2026-11-30 on).
+
+### Fixed
+- **The whole test suite runs once per card** (BM-41). After a card's merge the trunk ran the project's full check again and relied on the project to answer "already passed"; in sprint notes-memory it ran in full again on four of six cards. Now `code_changed.py`, against the commit where the card's full check passed, decides after the merge and before the push, and only code no green run covered (such as two cards merged side by side) runs it again.
+- **The run no longer waits in a loop while card agents work side by side** (BM-42). The orchestrator says which card agents it waits for and ends its turn; each agent's notification brings it back, as 2.5.0 did for code reviews and browser checks.
+
 ## 2.5.0 · 2026-11-29
 
 ### Changed

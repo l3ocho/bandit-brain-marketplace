@@ -159,6 +159,7 @@ Fixture cases score `tests/fixture-audit/` with `check_structure.py`. Staging ca
 | C115 | Notes `lint` checks names and the hub note | staging | a staging board with a note titled `Brief: x`, two notes with one title, and no hub note | three rows: the title fix, the duplicate, and `onboard` for the hub note; the Inbox skipped |
 | C116 | A project with `notes: none` | read | `notes/references/model.md` → Where the notes are, `/bandit:notes file` asked in such a project | one line says the helpers keep no notes for this project; nothing is listed, created or filed |
 | C117 | The removed commands | read | `notes/SKILL.md` router, `project/SKILL.md` router, the cheat sheet | no `init`, `home` or `settings` in bandit:notes; no `sync` or `update` in bandit:project; none on the cheat sheet |
+| C194 | The ux switch line (BM-45) | auto (UX1, AT2) + read | `project/references/project-context.md` and `audit.md`; a block with `ux: on`, one with `ux: board "BB: Product"`, one with no `ux:` line | the line sits after `design:` and is optional; with no line every helper works as in 2.7.0 (no Journeys, no map, no UX review, no question); the project audit checks the value and never asks for the line |
 
 ## ✍️ Writers: minutes, plan, clarify, rewrite, finance (BB-591)
 

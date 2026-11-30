@@ -564,13 +564,16 @@ def check_copies():
     head = "## 🧭 Project Context\n\ndomain: Acme\nproject: home-reno\ntype: workflow\nboard: none\nprefix: hr\n"
     for sample, ok in ((head + "notes: app\n\nRead by every skill.", True),
                        (head + "notes: none\n\nRead by every skill.", True),
+                       (head + "ux: on\nnotes: none\n\nRead by every skill.", True),
+                       (head + 'ux: board "BB: Product"\n\nRead by every skill.', True),
+                       (head + "notes: none\nux: on\n\nRead by every skill.", False),
                        (head + "notes: vault\n\nRead by every skill.", False),
                        (head + "  bogus: 1\n\nRead by every skill.", False),
                        ("domain: Acme\n## 🧭 Project Context section\nRead by every skill.", False)):
         if (not context_keys_bad(context_keys(sample), canon_keys)) != ok:
             bad.append(f"the key parser {'refuses a good' if ok else 'passes a broken'} block: {sample[:60]!r}")
     report("AT2", not bad, "; ".join(bad) or "project audit lists the current tools; Project Context lines and keys "
-           "match in CLAUDE.md, the templates and their shipped copies (4 broken key lists and 3 broken blocks refused, the two good ones pass)")
+           "match in CLAUDE.md, the templates and their shipped copies (4 broken key lists and 4 broken blocks refused, the four good ones pass, two with a ux line)")
 
 
 # ── CL1 · a plugin change since the last release has an Unreleased CHANGELOG entry ──────
@@ -1103,6 +1106,26 @@ def check_design_card():
         bad.append("bandit:tasks reads a bandit.yaml design key (core never reads bandit.yaml)")
     report("DC1", not bad, "; ".join(bad) or "design card: one home (dev-workflow.md), planning flags an open one, "
            "the Project Context lists the optional line")
+
+
+# ── UX1 · the ux switch: one optional Project Context line, and without it nothing changes (BM-45) ─
+def check_ux_switch():
+    project = PLUGINS / "bandit" / "skills" / "project" / "references"
+    context = (project / "project-context.md").read_text(encoding="utf-8")
+    flat = " ".join(context.split())
+    bad = []
+    if "| `ux` *(optional)*" not in context:
+        bad.append("project-context.md lacks the optional ux row")
+    if "{ux: on" not in context:
+        bad.append("the Project Context block lacks the optional ux line")
+    if "a missing `ux` line → no Journeys, no map, no UX review" not in flat:
+        bad.append("project-context.md does not say a missing ux line changes nothing")
+    if "never refuses" not in flat.split("| `ux` *(optional)*", 1)[-1].split("\n", 1)[0]:
+        bad.append("the ux row does not say it never refuses")
+    if "A `ux:` line must read `on` or `board" not in (project / "audit.md").read_text(encoding="utf-8"):
+        bad.append("the project audit does not check a ux line")
+    report("UX1", not bad, "; ".join(bad) or "ux switch: one optional line after design:, a missing line changes "
+           "nothing, the project audit checks its value")
 
 
 # ── SP11 · a done wave has its section, Flow and Tokens blocks in the wave report ─
@@ -3243,6 +3266,7 @@ def main(argv):
     check_staging_step()
     check_staging_wait()
     check_design_card()
+    check_ux_switch()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

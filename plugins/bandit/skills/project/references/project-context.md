@@ -24,6 +24,7 @@ prefix: {prefix}
 {dev: true — this line only when the project opted in}
 {finance: accounts "{name}", "{name}" — this line only when the project limits Finance to some accounts}
 {design: column "{name}" — this line only when the project turns design cards on}
+{ux: on — this line only when the project turns UX journeys on; or ux: board "{name}"}
 {write: board "{name}", board "{name}" column "{name}" — this line only when the project writes on fewer boards or columns than its domain}
 {notes: none — this line only when the helpers keep no notes for this project}
 
@@ -42,6 +43,7 @@ Names only: skills resolve IDs live via `get_context`. No hardcoded IDs, ever.
 | `dev` *(optional)* | `true`, or the line is absent | Phase 1 dev question (`references/interview.md`). Only for technical development projects that use the dev card workflow (bandit:tasks, bandit:notes) and sprints (bandit-dev:sprint, Claude Code). Their home board is Technical: bandit:tasks' dev rules follow the board's profile, and this line marks the project for sprints and onboarding's dev board shape |
 | `finance` *(optional)* | `accounts "{name}", "{name}"`: Finance account names exactly as `finance_get_context` returns them, quoted, comma-separated; or the line is absent | Phase 1 Finance question (`references/interview.md`). Limits bandit:finance to those accounts; absent = every account the member can see (bandit:finance `references/scope.md` owns the rule) |
 | `design` *(optional)* | `column "{name}"`, or `column "{name}" on board "{board}"`: a column name exactly as `get_context` returns it, quoted; or the line is absent | Added when the user turns design cards on (an instructions update); onboarding does not ask. A screen-changing card then gets its own design card in that column, whose handover unblocks the build (bandit:tasks `references/dev-workflow.md` → Design card owns the rule) |
+| `ux` *(optional)* | `on` (the experience map is on the home board), or `board "{name}"` (it is on that board: a board name exactly as `get_context` returns it, quoted); or the line is absent | Added when the user turns UX journeys on (an instructions update); onboarding does not ask. Then a dev card's Spec carries its Journeys (bandit:tasks `references/dev.md` → Card sections, `references/dev-workflow.md` → Journeys), the product keeps one experience map on that board, and a batch of cards gets the UX review (bandit-dev:sprint `references/ux.md`). It reports what is owed and never refuses |
 | `write` *(optional)* | `board "{name}"` or `board "{name}" column "{name}"`, comma-separated: board and column names exactly as `get_context` returns them, quoted; or the line is absent | Added on the user's word in an instructions update; onboarding does not ask. The project writes only on those boards, and on a board named with a column only in that column; it still reads its whole domain. Absent = it writes across its domain (bandit:tasks `references/scope.md` owns the rule) |
 | `notes` *(optional)* | `none`, `app`, or the line is absent | Phase 1 Notes question (`references/interview.md`). The project's notes are in the app's Notes, on its board: that is what an absent line means, and what `app` says in a block written before 2.0.0 (valid, never a finding, never added to a new block). `none` = the helpers write no note for this project and say so when asked to: its records are kept elsewhere by the project's own rules. bandit:notes owns what the storage does (`references/model.md` there) |
 
@@ -50,7 +52,7 @@ Context`; one `key: value` per line; these five required keys, lower-case, plus 
 `dev: true` line right after `prefix` (written only when the project opted in; otherwise
 omit the line, never `dev: false`) the optional `finance:` line after it (written only when
 the project limits Finance; never empty, never `all`), the optional `design:` line after that
-(written only when the project turns design cards on), the optional `write:` line after it (written only when the project writes on fewer boards or columns than its domain; never empty) and the optional `notes:` line last
+(written only when the project turns design cards on), the optional `ux:` line after it (written only when the project turns UX journeys on; `on` or `board "{name}"`, never `off`), the optional `write:` line after it (written only when the project writes on fewer boards or columns than its domain; never empty) and the optional `notes:` line last
 (`none`, or the older `app`; never any other value); nothing else
 inside the block except the closing lines. `domain`
 and `board` together set the board scope: the domain is the board folder the `domain:` line names
@@ -58,7 +60,7 @@ and `board` together set the board scope: the domain is the board folder the `do
 write, and nothing outside it is (bandit:tasks `references/scope.md` owns the rule).
 
 **How readers treat it:** a missing required key → ask; a missing `dev` line → not a dev project
-(never ask); a missing `finance` line → every visible account (never ask); a missing `design` line → the design step runs on the build card itself (never ask); a missing `write` line → the project writes across its domain (never ask); a missing `notes` line → the notes are in the app's Notes (never ask); `notes: none` → no note is written or filed for this project, and the helper says so in one line; a value that doesn't check out (the board name no
+(never ask); a missing `finance` line → every visible account (never ask); a missing `design` line → the design step runs on the build card itself (never ask); a missing `ux` line → no Journeys, no map, no UX review: everything works as without it (never ask); a missing `write` line → the project writes across its domain (never ask); a missing `notes` line → the notes are in the app's Notes (never ask); `notes: none` → no note is written or filed for this project, and the helper says so in one line; a value that doesn't check out (the board name no
 longer resolves, the domain is not a board folder) → stop and say so, never guess at the nearest
 match. `board: none` or `pending` → bandit:tasks reads the domain and writes nothing (except
 `/bandit:tasks load` on `pending`).

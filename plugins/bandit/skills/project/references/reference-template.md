@@ -100,7 +100,7 @@ State the project classification at the top of the overview. It shapes smart def
 **Concern:** Context
 **Purpose:** Tell every other skill which project this is: domain, slug, type, board scope and prefix.
 
-**Must contain:** the five required keys (plus the optional `dev: true`, `finance:`, `design:` and `notes:` lines), in the fixed format defined in `references/project-context.md` (not restated here).
+**Must contain:** the five required keys (plus the optional `dev: true`, `finance:`, `design:`, `ux:` and `notes:` lines), in the fixed format defined in `references/project-context.md` (not restated here).
 
 **Audit criteria:**
 - Present, directly after Project Overview

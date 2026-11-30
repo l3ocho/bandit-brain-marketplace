@@ -33,8 +33,8 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
 | `debug` | Sprint | Turns the user's adjustments into verified fixes | `references/debug.md` |
 | `release` | Sprint, with the user's deploy word | Preconditions (cards tested, debug done, deploy word, migration tail, backup), then the project's `bandit.yaml` recipe; plugin release for Marketplace cards | `references/release.md` |
 | `close` | Sprint | Releasing is optional (no app release: `Release: deferred`, the next release covers it; helpers changed: their release first); once every approval line on the debug card is ticked, sizes and completes the debug card, closes the sprint, archives the sprint's papers | `references/close.md` |
-| `ux-map` | Nothing | Drafts the product's experience map from its repository, or updates it; the user's review makes it verified | `references/ux.md` |
-| `ux-review` | A sprint (any status) or a list of card ids | Reads the batch as the user would: the `ux-reviewer` agent gets only the experience map and each card's Outcome, Scope and Journeys, and returns findings with severity; plan step 2 runs it too. Reports, never refuses | `references/ux.md` |
+| `ux-map` | Nothing | Drafts the product's experience map from its repository, or updates it; then the review session with the user, group by group, makes it verified | `references/ux.md` |
+| `ux-review` | A sprint (any status) or a list of card ids | Reads the batch as the user would: the `ux-reviewer` agent gets only the experience map and each card's Outcome, Scope and Journeys, and returns findings with severity; a closed sprint's findings are checked in the repository first; every review goes in the review log; plan step 2 runs it too. Reports, never refuses | `references/ux.md` |
 
 | Read | When |
 |---|---|

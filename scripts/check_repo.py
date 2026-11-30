@@ -1273,6 +1273,58 @@ def check_ux_map():
            f"connected and the menu it could not read; {len(broken)} broken copies fail")
 
 
+# ── UX4 · the batch UX review: an agent with no way to the plan or the code, its command, plan step 2's call (BM-45) ─
+UX_REVIEWER_DENY = ("Read", "Glob", "Grep", "Bash", "Monitor", "Edit", "Write", "NotebookEdit", "Agent", "Skill",
+                    "WebFetch", "WebSearch", "ListMcpResourcesTool", "ReadMcpResourceTool", "ReadMcpResourceDirTool", "mcp__*")
+
+
+def check_ux_review():
+    dev = PLUGINS / "bandit-dev"
+    agent = (dev / "agents" / "ux-reviewer.md").read_text(encoding="utf-8")
+    front = agent.split("---", 2)[1]
+    bad = []
+    if re.search(r"^tools:", front, re.M):
+        bad.append("ux-reviewer has a tools list (it inherits nothing it may read only through disallowedTools)")
+    deny = re.search(r"^disallowedTools: (.+)$", front, re.M)
+    missing = [d for d in UX_REVIEWER_DENY if not deny or d not in [x.strip() for x in deny.group(1).split(",")]]
+    if missing:
+        bad.append(f"ux-reviewer's disallowedTools lacks {missing}")
+    flat = " ".join(agent.split())
+    for want in ("you have no tool, and you never see a technical plan or the code", "| **No path** |",
+                 "| **Long path** |", "| **Unlike its twin** |", "| **Unknown place** |", "**major**", "UX owed:",
+                 "Refuse, block or hold anything"):
+        if want not in flat:
+            bad.append(f"ux-reviewer.md lacks {want!r}")
+    s = dev / "skills" / "sprint"
+    ux = " ".join((s / "references" / "ux.md").read_text(encoding="utf-8").split())
+    rv = ux.split("## `ux-review`", 1)[-1].split("## Owed lines", 1)[0]
+    for want in ("closed and cancelled ones included", "Outcome, Scope in, Scope out and Journeys",
+                 "Never the Technical plan, the plan note, the brief", "It never refuses", "`No map`"):
+        if want not in rv:
+            bad.append(f"ux.md → ux-review lacks {want!r}")
+    step2 = " ".join((s / "references" / "plan.md").read_text(encoding="utf-8")
+                     .split("## 2 · Spec completeness check", 1)[-1].split("\n## ", 1)[0].split())
+    for want in ("**UX review, with a `ux:` line in the Project Context.**", "Each finding becomes a fix row",
+                 "It never stops the step", "Without a `ux:` line nothing here runs"):
+        if want not in step2:
+            bad.append(f"plan.md step 2 lacks {want!r}")
+    if "| `ux-review` |" not in (s / "SKILL.md").read_text(encoding="utf-8"):
+        bad.append("SKILL.md router lacks ux-review")
+    batch = (ROOT / "tests" / "fixture-ux" / "batch-swap-papers.md").read_text(encoding="utf-8")
+    keep = batch.split("### GD-11", 1)[-1].split("### GD-12", 1)[0]
+    follow = batch.split("### GD-12", 1)[-1]
+    told = [w for w in ("swap's page", "swap page", "Seeds", "link") if w.lower() in keep.lower()]
+    told += [w for w in ("Journal", "papers", "agreement", "link") if w.lower() in follow.lower()]
+    if told:
+        bad.append(f"the swap-papers batch names its own gap ({told}): the review must find it unaided")
+    if re.search(r"^\| (Swap|Journal entry) \| (Swap|Journal entry) \|", (ROOT / "tests" / "fixture-ux" / "expected-map.md")
+                 .read_text(encoding="utf-8"), re.M):
+        bad.append("the fixture map already connects Swap and Journal entry")
+    report("UX4", not bad, "; ".join(bad) or "UX review: the agent has no tools list and denies every reading, running "
+           "and board tool; it gets the map and Outcome, Scope and Journeys only, from ux-review and plan step 2, closed "
+           "sprints too; never refuses; the swap-papers batch keeps its gap unnamed")
+
+
 # ── SP11 · a done wave has its section, Flow and Tokens blocks in the wave report ─
 def check_sp11():
     script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py"
@@ -3414,6 +3466,7 @@ def main(argv):
     check_ux_switch()
     check_ux_journeys()
     check_ux_map()
+    check_ux_review()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

@@ -1,11 +1,11 @@
-# 🧭 UX: the experience map
+# 🧭 UX: the experience map and the batch review
 
-Part of `bandit-dev:sprint`. Read before `/bandit-dev:sprint ux-map`. The `ux:` line is bandit:project's
+Part of `bandit-dev:sprint`. Read before `/bandit-dev:sprint ux-map` and `ux-review`, and at plan step 2 in a project with a `ux:` line. The `ux:` line is bandit:project's
 (`references/project-context.md` there); Journeys in a Spec are bandit:tasks' (`references/dev-workflow.md`
-→ Journeys); notes are written through bandit:notes. This file owns the map's shape and the command that
-drafts and updates it.
+→ Journeys); notes are written through bandit:notes. This file owns the map's shape, the command that
+drafts and updates it, and the batch UX review.
 
-Contents: The map · `ux-map` · Owed lines
+Contents: The map · `ux-map` · `ux-review` · Owed lines
 
 ## The map
 
@@ -93,6 +93,30 @@ the product's repository. Gate 0 applies without its Sprints step.
 7. **Report** in a few lines: where the map is, what changed, the Could not read lines, and the owed
    lines (below). Then offer the review session; on the user's corrections, write them and set
    `Last verified`.
+
+## `ux-review`
+
+`/bandit-dev:sprint ux-review {sprint | card…}` reads a batch of cards as the user would, through the
+`ux-reviewer` agent. Any sprint of the home board, closed and cancelled ones included, or any list of
+cards; plan step 2 runs the same steps on the batch it is planning. Gate 0 applies; its Sprints step only
+for a sprint. It changes no card, no Spec and no sprint.
+
+1. **The batch.** A sprint: `get_sprints { sprintId }` (resolved by name, `get_sprints { boardId }`, any
+   status) and its cards. A list: the cards given. `get_task` each.
+2. **The map** (The map → Where), read whole with `notes_get`. None → the review goes on with `No map`
+   and the owed line.
+3. **What the agent gets, and only that.** For each card: its id, its title, and from its Spec the
+   Outcome, Scope in, Scope out and Journeys sections as they are written (a card with none: `No Journeys
+   section`, and the owed line). Never the Technical plan, the plan note, the brief, sub-tasks, comments or
+   any file: the agent's value is that it reads as the user would.
+4. **Launch `ux-reviewer`** in the foreground (it is the step's result), with the map's text, or `No map`,
+   then the cards in that order. Its report comes back in the shape its definition fixes.
+5. **Record it.** In plan step 2, each finding becomes a fix row and the owed lines go in the step's row
+   (`references/plan.md`). On its own, the report is the result: shown whole, with the owed lines, and
+   written as a note on the user's word only (through bandit:notes, kind `log` on the home board,
+   `{project}-ux-review-{date}`).
+6. **It never refuses.** No finding holds a card, a stage, a step or a sprint. A major finding is a fix
+   row or a line for the user to decide, never a stop.
 
 ## Owed lines
 

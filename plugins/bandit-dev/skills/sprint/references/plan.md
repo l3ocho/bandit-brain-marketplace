@@ -23,7 +23,7 @@ The ledger's **Plan steps** table carries the steps in this order (`references/t
 | # | Step | Done when |
 |---|---|---|
 | 1 | Select and freeze the batch | The sprint created in Planning with the batch as its cards, in no other sprint; the previous open sprint blocks it |
-| 2 | Spec completeness check, per card | Every card read against its brief; gaps as fix rows |
+| 2 | Spec completeness check, per card | Every card read against its brief; gaps as fix rows; with a `ux:` line, the batch UX review's findings as fix rows too |
 | 3 | Close the open questions | The open questions the cards list answered and recorded; none listed: "none", no stop |
 | 4 | Size and classify | Every card at most L (XL split), lane and boundaries checked |
 | 5 | Cross-card analysis | Migrations, shared files, hidden order, docs regeneration written down |
@@ -55,6 +55,8 @@ The ledger's **Plan steps** table carries the steps in this order (`references/t
 For each card: `get_task`; find its brief (bandit:notes lookup: the note linked to the card, the title the Spec's `Brief:` line names); compare card and brief; check Outcome, Scope in and out, Acceptance, Decisions and Open questions exist; check referenced cards, files and idea ids resolve; note sub-tasks, tags, effort, complexity, lane and stage.
 
 **Fix rows for:** missing sections, card and brief disagreement, an unresolved reference, a `Brief:` line carrying a folder or a path (the note's title only), a screen-changing card without its linked, approved design (bandit:tasks `dev-workflow.md` → Design step), a screen-changing card whose `Design:` line is missing or is not a full web address (`https://…`, the Claude.ai design page), and, when the Project Context has a `design:` line, a screen-changing card whose design card is still open (`get_task` → `blockedBy`; bandit:tasks `dev-workflow.md` → Design card). No fix row for Spec or brief wording older than a decision on the card: the decision wins.
+
+**UX review, with a `ux:` line in the Project Context.** Once every card is read, the batch UX review runs once over the whole batch (`references/ux.md` → `ux-review`, steps 2 to 4). Each finding becomes a fix row (`UX {severity}: {finding}`, its recommended change as the recommendation); each owed line, and the review's Tasks walked, go in the step's row. It never stops the step: a fix row the user declines is recorded and planning goes on. Without a `ux:` line nothing here runs.
 
 ## 3 · Close the open questions
 

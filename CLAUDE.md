@@ -50,7 +50,8 @@ Decide this before every change. Leo, 2026-11-26.
 
 ```
 .claude-plugin/marketplace.json     name: bandit-brain
-.claude/settings.json               build-session guardrails (G2–G4)
+.claude/settings.json               build-session guardrails (G2–G4) · the cheat-sheet note hooks
+.claude/hooks/cheat_sheet_note.py   refreshes Leo's cheat-sheet note at each release (BM-44)
 .githooks/pre-commit                runs the checker
 .github/                            CI gate, release publishing, issue and PR templates
 assets/                             the Bandit Brain logo
@@ -81,6 +82,7 @@ scripts/done_check.py               lists each place a change since the last rel
 - **Branches:** work on `development`, push it. `main` and tags move only by `release.py`, which runs as the last step of done.
 - **The version number:** the one Leo gave, if he gave one. Otherwise the next one by the CHANGELOG's SemVer rule. Never ask.
 - **Done means released. No approval, no deploy word, no question.** A change is not done until it is released. Leo can only test the plugins once they reach `main` (that is when Claude.ai and Claude Code pick them up). So the `bandit-dev` release gates do not apply here: no "tested by the user", no debug-done, no backup step. Before releasing, the checker is green, `done_check.py` has nothing open, and `development` is clean and level with origin. Then `release.py {version}`, `--write`, `--push`, and check `main` and the tag on origin. Only then say done. The release does not close the cards: they stay in Stand By with the approval line (`Tested and approved by you`) open until Leo has tested them and ticked that line, which is his yes; then `close` runs to the archive with no question (a card with the line open is asked about alone). His findings come back as fixes and a new release. In a marketplace sprint run by the sprint helper, the build cards are completed at delivery and the approval lines wait on the sprint's debug card instead (`templates.md` → Approval line); `close` runs on those the same way.
+- **The cheat-sheet note** (Leo, 2026-11-29): the one copy of `docs/cheat-sheet.md` outside the repo is Leo's private note "BB Marketplace" (folder "🤥 Cheat Sheets", tag `bandit-brain-marketplace`). When `release.py --push` lands a tagged `main`, the hook `.claude/hooks/cheat_sheet_note.py` names the sections to write: write each through the BanditBrain connector, then `python3 .claude/hooks/cheat_sheet_note.py done --chars {bodyChars}`. A release is not done until it says nothing is open; the Stop hook holds the chat once while it is. Never edit the note by hand, never make a second copy: change the repo file.
 - **The app clone** (`~/projects/banditlabs/products/banditbrain/dev`) is read-only reference: `git fetch` first, then read `origin/main` and `origin/development` (its checked-out copy can be weeks old).
 - **Staging:** `bb-staging status`, `smoke`, `logs` are fine. Never `bb-staging up --refresh` during a freeze.
 

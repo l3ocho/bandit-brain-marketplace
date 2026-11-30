@@ -29,6 +29,30 @@
       "Skill(bandit-dev:testdata)"
     ]
   },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/cheat_sheet_note.py\" hook post", "timeout": 60 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/cheat_sheet_note.py\" hook stop", "timeout": 30 }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/cheat_sheet_note.py\" hook start", "timeout": 30 }
+        ]
+      }
+    ]
+  },
   "skillOverrides": {
     "anthropic-skills:bandit-tasks": "off",
     "anthropic-skills:bandit-notes": "off",

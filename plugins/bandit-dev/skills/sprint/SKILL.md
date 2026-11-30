@@ -3,7 +3,7 @@ name: "sprint"
 description: "Plans, runs, debugs and closes a sprint on a dev project's Bandit Brain board: a real sprint in the app, one approved plan in waves, one subagent per wave, evidence in the sprint's notes. Claude Code only. Use to plan a sprint, run its waves, or debug or close it."
 ---
 
-# 🏃 Sprint
+# Sprint
 
 Turns a set of existing cards into one planned, approved sprint that a fresh chat can execute, test
 and debug from documents alone. The cards stay on the board; the sprint is a **real sprint** in the
@@ -20,7 +20,7 @@ Execution board shows it; a card with its own date keeps it.
 > Spec, the card's decisions or how the product already works, and goes in the plan; it is not a
 > question for the user.
 
-## 🧭 Router
+## Router
 
 `/bandit-dev:sprint <command> {sprint}`, `{sprint}` the sprint's name on the home board (resolved
 live, `get_sprints { boardId }`). No command → offer the table and ask which.
@@ -46,7 +46,7 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
 
 **A wave reads less.** `execute` and a `run` wave agent read what `references/execute.md` → Start lists, and nothing beyond it.
 
-## 🗺️ Gate 0: before step 1
+## Gate 0: before step 1
 
 1. **Surface.** Claude Code only. On Claude.ai say so and stop
 2. **Project Context** from the repo `CLAUDE.md` (owner: bandit:project): `dev: true`, a `board:`
@@ -58,13 +58,13 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
    so and keep every commit for the trunk
 5. **Tools.** Board server and a browser tool. A missing server stops the run
 
-## 🔄 The plan cycle
+## The plan cycle
 
 Twelve steps, one row each in the ledger's **Plan steps** table, and one row per wave in its **Waves**
 table from step 12: the table and every step are in `references/plan.md`. **Mark a step done only
 with its evidence in its row**; the checker (SP9, SP10) refuses a done row without it.
 
-## 🔒 Hard rules
+## Hard rules
 
 1. **The checker is the proof.** `python3 ${CLAUDE_SKILL_DIR}/scripts/check_sprint.py` enforces the
    sprint rules (SP1–SP3, SP6, SP7, SP9–SP11, SP13–SP16) on the project's notes file, built fresh before each run
@@ -79,11 +79,11 @@ with its evidence in its row**; the checker (SP9, SP10) refuses a done row witho
 5. **Rules have owners:** board rules are bandit:tasks', note rules bandit:notes', the Project Context
    bandit:project's. Name the owner; never copy the rule (`references/homes.md`)
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once at the start of any command.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Run any command on a project without `dev: true`, or from Claude.ai

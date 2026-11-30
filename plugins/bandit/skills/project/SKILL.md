@@ -3,13 +3,13 @@ name: "project"
 description: "Onboards a project in one approval (hub note, board and settings rows), writes and audits its one instructions file (Claude.ai instructions, or CLAUDE.md and .claude/ in Claude Code), and owns the Project Context block every skill reads. Use for project setup, instructions, or the Project Context."
 ---
 
-# 🛠️ Project
+# Project
 
 The one way a project gets onboarded, and the owner of its instructions and its Project Context.
 A project has **one** configuration, on the surface it runs on. bandit:notes and bandit:tasks keep
 their own rules: this skill runs their onboarding steps, never restates them.
 
-## 🧭 Router
+## Router
 
 `/bandit:project <command>`. No command → detect the mode (`references/audit.md` → Mode Detection).
 
@@ -28,7 +28,7 @@ their own rules: this skill runs their onboarding steps, never restates them.
 | `references/workdir.md` | A project in Claude Code without `dev: true`: its working-folder guard, onboarding, an S12 row |
 | `references/gotchas.md` | Once, before onboarding or an audit |
 
-## 🔒 Hard rules
+## Hard rules
 
 1. **Length gate first.** Count the instructions' words before any interview, audit or write; over
    the tier's budget (never above 1,000) → the trim is row 1
@@ -45,11 +45,11 @@ their own rules: this skill runs their onboarding steps, never restates them.
    copy for another surface is never created (`references/surfaces.md`)
 7. **No IDs, ever.** Names and paths only, resolved live
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once before onboarding or an audit.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Leave a finding without a fix row, or stop an audit at a question when the fix is known

@@ -3,13 +3,13 @@ name: "skill"
 description: "Builds, evaluates and lints the marketplace skills: create or improve a skill, run evals with baselines, optimize a description's triggering, and run the house gate (lint) over skills. Use for \"make a skill\", \"lint the skills\" or \"make it house-standard\". Not for prompts or project instructions."
 ---
 
-# 🛠️ Skill
+# Skill
 
 Creates skills and improves them in a loop: draft, run test prompts, evaluate with the user, rewrite,
 repeat. Forked from the upstream skill creator: the reference files keep its text so upstream
 updates merge as a diff; this page is the house layer.
 
-## 🧭 Router
+## Router
 
 `/bandit-maker:skill <command>`. Figure out where the user is in the loop and jump in there.
 
@@ -28,7 +28,7 @@ updates merge as a diff; this page is the house layer.
 | `references/schemas.md` | Writing `evals.json`, `grading.json` or benchmark files |
 | `agents/grader.md` · `agents/comparator.md` · `agents/analyzer.md` | Spawning a grader, a blind comparison, or an analysis |
 
-## 🏠 House standard
+## House standard
 
 Every skill built or edited here passes `references/rulebook.md`. In this marketplace also:
 
@@ -39,19 +39,19 @@ Every skill built or edited here passes `references/rulebook.md`. In this market
 - **One home per rule** (L3), **no project details** (L4): names, IDs, paths come from the Project
   Context or `bandit.yaml`
 - **Short names:** the plugin namespace is the brand (`bandit:tasks`); a skill's name never repeats it
-- **`## ⚠️ Gotchas`** (one line per real failure, "what went wrong → what to do instead"; a new skill
-  starts with `None logged yet.`) and a **`## 🚫 Never`** section; an emoji-anchored H2 per section
+- A `## Gotchas` section (one line per real failure, "what went wrong → what to do instead"; a new skill
+  starts with `None logged yet.`) and a `## Never` section; plain headings in sentence case, no emoji
 - **The gate is code:** `scripts/house_lint.py` and the repo's `scripts/check_repo.py` must pass
   before a commit. Marketplace skills ship by commit to the repo, never as an uploaded copy
 - **Command names are unique (R15)** across every skill in `plugins/*/skills/`
 
-## ⚠️ Gotchas
+## Gotchas
 
 - Ran `quick_validate.py` inside the installed skill folder and left `__pycache__` there → run scripts from a copy (or `python3 -B`), and delete any stray cache.
 - Sent a skill-update card with a short summary as `description` → it replaced the full trigger description; always send the complete text.
 - Built a new skill with plain H2s, no Gotchas and no not-for line → apply the 🏠 House standard before the first draft goes to the user.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Run scripts inside an installed skill folder

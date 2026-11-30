@@ -2185,7 +2185,8 @@ def check_hard_rules():
     skills = sorted(PLUGINS.glob("*/skills/*/SKILL.md"))
     for f in skills:
         body = f.read_text(encoding="utf-8")
-        never = body.split("## 🚫 Never", 1)[1] if "## 🚫 Never" in body else ""
+        parts = re.split(r"^## (?:🚫 )?Never[ \t]*$", body, maxsplit=1, flags=re.M)  # the old emoji heading still passes
+        never = parts[1] if len(parts) > 1 else ""
         if "bandit:tasks `references/hard-rules.md`" not in never:
             bad.append(f"{f.relative_to(ROOT)}: its Never section does not point to the hard-rules page")
     homes = {"bandit:notes": PLUGINS / "bandit" / "skills" / "notes", "bandit:project": PLUGINS / "bandit" / "skills" / "project",

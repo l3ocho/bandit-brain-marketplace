@@ -3,11 +3,11 @@ name: "plan"
 description: "Plans a project in two modes: project (idea → Project Plan → Architecture Document, saved as notes) and wbs (docs or a batch of cards → a numbered, gap-checked Work Breakdown Structure). Use to plan a project, write its architecture or break it down. Not for loading the board."
 ---
 
-# 🧭 Plan
+# Plan
 
 One skill, two modes. Each mode's whole procedure lives in its reference file: read it before acting.
 
-## 🧭 Router
+## Router
 
 `/bandit:plan <mode>`. No mode → offer the table as a numbered list and ask.
 
@@ -18,13 +18,13 @@ One skill, two modes. Each mode's whole procedure lives in its reference file: r
 
 The order is `project` → `wbs` → the board (`/bandit:tasks load`, or the dev route on a Technical home board).
 
-## ⚠️ Gotchas
+## Gotchas
 
 - **Reported 2026-10-09 · A WBS draft stayed in the inbox.** It was saved to the inbox and the final
   went to the project, leaving a leftover. → Save only the final note, in the place bandit:notes
   names (`references/wbs.md` → **💾 Saving the WBS as a Note**).
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Put tasks on the board: that's `/bandit:tasks load` (and `/bandit:tasks spec` on dev projects)

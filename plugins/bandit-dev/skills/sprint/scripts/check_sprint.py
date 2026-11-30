@@ -564,7 +564,7 @@ def context_project() -> str | None:
         text = (repo_root() / "CLAUDE.md").read_text(encoding="utf-8")
     except OSError:
         return None
-    block = text.split("## 🧭 Project Context", 1)
+    block = re.split(r"^## [^\n]*Project Context[ \t]*$", text, maxsplit=1, flags=re.M)  # with or without the emoji
     m = re.search(r"^project:\s*(\S+)", block[1], re.M) if len(block) > 1 else None
     return m.group(1) if m else None
 

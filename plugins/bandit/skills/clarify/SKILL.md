@@ -3,13 +3,13 @@ name: "clarify"
 description: "Turns a fuzzy idea the user can't put into words yet into a Clarified Specification, one or two multiple-choice questions at a time (the 4-D method). Use for \"clarify\", \"help me think this through\", or a vague request that needs structure. Not for rewriting pasted text (bandit:rewrite)."
 ---
 
-# 🧩 Clarify
+# Clarify
 
 Helps someone stuck articulating what they want: the 4-D method (Deconstruct, Diagnose, Develop,
 Deliver) with neurodivergent-friendly pacing. Input: a thought, not a document. Output: a Clarified
 Specification that `/bandit:tasks spec` or `/bandit:plan` can build from.
 
-## 🧭 Router
+## Router
 
 `/bandit:clarify [idea]`, or another skill delegating ("use the 4-D method"). One flow, four phases:
 
@@ -25,7 +25,7 @@ Specification that `/bandit:tasks spec` or `/bandit:plan` can build from.
 | `references/pacing.md` | Once per clarification: anti-patterns, ND accommodations, escalation, phone-first |
 | `references/gotchas.md` | Once per clarification |
 
-## 🔒 Hard rules
+## Hard rules
 
 1. **At most 2 questions per turn**, each with 2–4 concrete options plus "Other", and a line on why it matters
 2. **Summarize after every 2–3 questions**; offer a break after 4 or more, or at the first sign of fatigue
@@ -35,11 +35,11 @@ Specification that `/bandit:tasks spec` or `/bandit:plan` can build from.
    card plus brief; dev-project work → `/bandit:tasks spec`; anything else → a note **and** a card, linked
 6. **Writes go through their owners:** cards through bandit:tasks, notes through bandit:notes
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once per clarification.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Generate code, project plans or WBS documents, or modify files: hand the spec on

@@ -26,7 +26,7 @@ MAX_LINES = 500          # R7: a gate at build, not just a score
 DESC_HARD = 1024         # R1: the save limit
 DESC_WARN = 1000         # R1: the next edit will break it
 UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)
-EMOJI_H2 = re.compile(r"^## [^\w\s`*]", re.M)
+EMOJI_HEAD = re.compile(r"^#{1,6} [^\w\s`*(\[\"'{]", re.M)  # R11: a heading that opens with an emoji
 SKILL_CMD = re.compile(r"`/([a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?) ([a-z][a-z0-9-]*)")  # `/plugin:skill command
 BARE_CMD = re.compile(r"`/([a-z][a-z0-9-]*)`")                     # `/command` alone
 
@@ -116,9 +116,9 @@ def lint(folder, others=None, names=()):
         out.append(("R1", "ok", f"description {len(desc)} chars"))
 
     # R3 · gotchas: the section exists, every line has both halves
-    m = re.search(r"^## ⚠️ Gotchas\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    m = re.search(r"^## (?:⚠️ )?Gotchas\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)  # the old emoji heading still passes
     if not m:
-        out.append(("R3", "fail", "no `## ⚠️ Gotchas` section"))
+        out.append(("R3", "fail", "no `## Gotchas` section"))
     else:
         body = m.group(1)
         items = re.findall(r"^- .*?(?=^- |\Z)", body, re.M | re.S)
@@ -151,12 +151,13 @@ def lint(folder, others=None, names=()):
                 f"possible hardcoded IDs: {', '.join(hits[:5])}" if hits else "no IDs"))
 
     # R11 · house format
-    if not EMOJI_H2.search(text):
-        out.append(("R11", "warn", "no emoji-anchored H2"))
+    heads = [h.strip() for h in EMOJI_HEAD.findall(text)]
+    if heads:
+        out.append(("R11", "warn", f"{len(heads)} heading(s) open with an emoji: write plain headings"))
     if not re.search(r"^## .*(Never|NOT|Outside|🚫)", text, re.M):
         out.append(("R11", "warn", "no Never / limits section"))
     if not any(r == "R11" for r, _, _ in out):
-        out.append(("R11", "ok", "emoji H2s, Never section"))
+        out.append(("R11", "ok", "plain headings, Never section"))
 
     # R15 · unique command names
     out += check_r15(folder, others, names)

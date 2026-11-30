@@ -1,7 +1,7 @@
 ---
 type: reference
 summary: House standard for the user's own skills. Audits score against these 15 rules; Curate and Portfolio review apply them.
-updated: 2026-10-13
+updated: 2026-11-30
 
 ---
 # 📏 Skill Rulebook
@@ -142,11 +142,11 @@ Every section either moves Claude off a default or holds a the user-specific fac
 
 ### R11 · House format
 
-- ND-friendly: an **emoji-anchored H2** per section, tables for structured facts, short lines, no walls of text.
+- ND-friendly: a plain H2 per section, in sentence case and naming what the section holds; tables for structured facts, short lines, no walls of text. No emoji in a heading or list item and no bold labels ("**Speed:** ..."): text a skill writes follows the same rule (`bandit:humanize`). Skills written before 2026-11-30 keep their emoji headings until their next edit, and the lint still passes them.
 - Somewhere near the top: what the skill is for and its modes or commands. Somewhere: a **Never / limits** section, and the gotchas (R3).
 - Section order is otherwise free.
-- **Forked upstream skills** (`bandit-maker:skill`) keep the upstream body format so upstream updates merge as a diff. They need only the house layer: Gotchas, a Never section, and any house-specific sections, each with an emoji H2.
-- **Check:** scan the H2s alone. They should tell the skill's story. For a fork, check only the house layer.
+- **Forked upstream skills** (`bandit-maker:skill`) keep the upstream body format so upstream updates merge as a diff. They need only the house layer: Gotchas, a Never section, and any house-specific sections, each with a plain H2.
+- **Check:** scan the H2s alone. They should tell the skill's story. `house_lint.py` warns on a heading that opens with an emoji. For a fork, check only the house layer.
 
 ---
 
@@ -169,3 +169,4 @@ These don't apply to Claude.ai skills. They apply only to a plugin skill used in
 - A rule gets added when the same gotcha turns up in **two or more skills**. That's the signal it's a house rule, not a one-skill quirk.
 - A rule the lint checks changes in `house_lint.py` in the same proposal.
 - **2026-10-13 · Moved into the bandit-brain-marketplace repo** (sprint marketplace-v1): skill names follow the plugin namespaces, the R1 prefix rule became the short-name rule, and the gate also runs in the repo checker.
+- 2026-11-30, the house style without emoji (BM-47): R11 asks for plain headings and warns on one that opens with an emoji; R3 and the Never check accept the plain headings and still pass the old ones.

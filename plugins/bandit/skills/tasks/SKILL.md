@@ -3,14 +3,14 @@ name: "tasks"
 description: "Works the Bandit Brain task board and Rewards: capture, triage, today, the week, repeats, audits, email to tasks, WBS load, coins, the reward shop, goal games and, on dev projects, the card workflow. Use to add, file, schedule, complete or review tasks, or for coins, rewards or games."
 ---
 
-# 🗂️ Tasks
+# Tasks
 
 One skill for the board. The router names each command's reference file: **read it before acting**.
 
 > **The sleep test.** Go to bed knowing everything has been *addressed*: captured, sized correctly,
 > and sitting somewhere it will surface on its own. Nothing floating in your head as the only copy.
 
-## 🧭 Router
+## Router
 
 `/bandit:tasks <command> [args]`. No command → offer this table as a numbered list and ask which.
 Natural language always works; a request that spans two surfaces reads both files.
@@ -42,7 +42,7 @@ On a Workflow board a Dev command says so and stops. Surface roles: `references/
 
 **Only Load and Onboard create boards.** Only Load, and the dev board shape's `PM` step, create columns.
 
-## 🔒 Hard rules
+## Hard rules
 
 1. 📅 **Date is king.** A due date is the single strongest signal on a task. The app's rank already
    counts it, so the order inside a group is the app's (`references/board.md` → Size, band and Rank)
@@ -61,11 +61,11 @@ On a Workflow board a Dev command says so and stops. Surface roles: `references/
 9. 🛡️ **Write freely, confirm destructive.** Every `delete_tasks` / `delete_board_items` entry and
    every inbox group delete is confirmed, a dependency link aside; archive before delete (`references/board.md` → Safety)
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once at the start of a session that writes.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Design a board freehand inside a procedure: board structure is a conversation (`references/board.md` → Outside this skill)

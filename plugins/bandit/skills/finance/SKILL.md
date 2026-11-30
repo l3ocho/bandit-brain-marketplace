@@ -3,7 +3,7 @@ name: "finance"
 description: "Works the Bandit Brain Finance module: setup, logging, bank CSV import, sorting, the budget month, bills, reconciling, investments, money reviews and a clean-up audit. Use for any request about accounts, transactions, budgets, bills, investments or money reports. Not for board tasks (bandit:tasks)."
 ---
 
-# 💰 Finance
+# Finance
 
 One skill for the Finance module. The router names each command's reference file: **read it before acting**.
 
@@ -11,7 +11,7 @@ One skill for the Finance module. The router names each command's reference file
 > write was seen before it happened. Nothing is guessed, converted or rounded by Claude; the one
 > converted figure is the app's net worth estimate (`references/money.md` → Currencies).
 
-## 🧭 Router
+## Router
 
 `/bandit:finance <command> [args]`. No command → offer this table as a list and ask which.
 Natural language always works ("spent R$40 on Uber yesterday" is `log`).
@@ -39,7 +39,7 @@ Natural language always works ("spent R$40 on Uber yesterday" is `log`).
 Every command starts with `finance_get_context` once, then works by id. `MODULE_DISABLED` →
 Finance is off for this member: say so and stop.
 
-## 🔒 Hard rules
+## Hard rules
 
 1. 🗺️ **Scope first** (`references/scope.md`). A `finance:` line in the Project Context names the
    accounts; no line, or a plain chat, means every account the member can see. A name that doesn't
@@ -61,7 +61,7 @@ Finance is off for this member: say so and stop.
 9. 🗂️ **No board cards.** A bill that needs the person gets the app's own "needs action" setting,
    which makes the app create the task. Board work is bandit:tasks'
 
-## 🗣️ How it talks
+## How it talks
 
 - Amounts the way the account writes them (`R$ 39,21`, `$12.50`), from the cents the app returned
 - Tables for anything with more than two rows; one line per refusal, naming the row
@@ -69,11 +69,11 @@ Finance is off for this member: say so and stop.
   table shown, nothing more
 - Dry and direct. No judgement about spending
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once at the start of a session that writes.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Convert, estimate or round between currencies itself (`references/money.md` → Currencies)

@@ -3,14 +3,14 @@ name: "audit"
 description: "Audits domain and project structure across the Bandit Brain boards, each project's Project Context and its working folder against the structure rulebook, scored by a script into a replayable report of fix rows run through their owner skills. Use to check a project, audit a domain, or close a report."
 ---
 
-# 🧱 Audit
+# Audit
 
 Keeps every domain on one pattern. It checks, scores and **fixes**: every finding is a numbered fix
 row in the same report, and every row runs through the skill that owns that thing. It never makes
 a change with its own calls. **One command does it all:** `check` and `audit` run every row they
 can reach in the same turn and report what they did. Nothing waits for a yes.
 
-## 🧭 Router
+## Router
 
 `/bandit:audit <command>`. No command → offer the table as a numbered list and ask. Natural language
 works too: "is this project in sync" → `check`.
@@ -27,7 +27,7 @@ works too: "is this project in sync" → `check`.
 | `references/fix-rows.md` | Building fix rows, and before running them: owners, linked rows, order |
 | `references/gotchas.md` | Once, before a `check` or an `audit` |
 
-## 🗄️ Where things live
+## Where things live
 
 | Thing | Where | Written by |
 |---|---|---|
@@ -41,7 +41,7 @@ works too: "is this project in sync" → `check`.
 checks in with `check`, and `audit` scores the domain from the stamps and the boards. A board no
 stamp names → **unchecked**, never a guess. A domain is a top-level board folder.
 
-## 🔒 Hard rules
+## Hard rules
 
 1. **Scoring is the script's.** Build the snapshot, run `scripts/check_structure.py`, show its output
    as printed. Never score, count or reword a result by hand. No script run → no report
@@ -58,11 +58,11 @@ stamp names → **unchecked**, never a guess. A domain is a top-level board fold
 5. **A project changes only itself.** `check` never edits another project's stamp section, and
    `audit` never edits a project's instructions or folder from outside it
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once before a `check` or an `audit`.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Leave a finding without a fix row, or list a problem as a note and walk away

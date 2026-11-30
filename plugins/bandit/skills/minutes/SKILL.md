@@ -3,7 +3,7 @@ name: "minutes"
 description: "Turns a meeting transcript, or a recording when there is none, into professional minutes (a two-column Subject Item / Summary table, full and/or short), saved as two minutes notes through bandit:notes. Use when a transcript or a recording comes with a request for minutes, action items or decisions."
 ---
 
-# 🎙️ Minutes
+# Minutes
 
 Turns a meeting into professional, human-sounding minutes in markdown. **It starts from a
 transcript.** A recording is transcribed where recordings are kept, by whatever does that there,
@@ -11,7 +11,7 @@ and the transcript is what reaches this skill; transcribing in the chat is the f
 recording that has no transcript yet. Note conventions are bandit:notes' (conventions §4 names,
 §5 fields, §12 body), and so is every write: this skill adds only what is specific to minutes.
 
-## 🧭 Router
+## Router
 
 `/bandit:minutes [transcript]`. One flow, and it runs unattended (rule 1):
 
@@ -23,7 +23,7 @@ recording that has no transcript yet. Note conventions are bandit:notes' (conven
 | Write | Read the whole transcript, write the chosen versions | `references/formats.md` |
 | Verify and save | Re-check every number, date, name, owner; scrub customer data; save | `references/workflow.md` · `references/notes.md` |
 
-## ⛔ Hard limits (verified, don't re-test)
+## Hard limits (verified, don't re-test)
 
 - **Connectors can't carry audio**: a file-storage connector returns empty content for a large
   file (5 MB on the one tested), and the Google Drive connector caps at 10 MB. A transcript is
@@ -32,7 +32,7 @@ recording that has no transcript yet. Note conventions are bandit:notes' (conven
   and diarization at ~0.3×, unreliable on single-mic room recordings. Say the expected time before
   starting it, and that a transcript made where the recording is kept avoids it
 
-## 🔒 Hard rules
+## Hard rules
 
 1. **Ask the setup questions once, before processing**; with nobody to answer (an unattended
    run started by a transcript's arrival): both versions, saved as notes when the domain is known,
@@ -42,11 +42,11 @@ recording that has no transcript yet. Note conventions are bandit:notes' (conven
 4. **No customer data, ever,** even when spoken: describe the case or use a placeholder
 5. **Notes are written through bandit:notes:** two drafts that wait for review, then filed (`references/notes.md`)
 
-## ⚠️ Gotchas
+## Gotchas
 
 None logged yet.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Put customer data in the minutes (names, account numbers, addresses, call contents)

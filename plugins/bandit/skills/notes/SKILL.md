@@ -3,14 +3,14 @@ name: "notes"
 description: "Owns the note conventions and their storage, the app's Notes: kinds, fields, status, names, places, archiving. Files inbox notes, lints, archives, restores, deletes, onboards a project's hub note, and is read before any skill writes a note."
 ---
 
-# 🗂️ Notes
+# Notes
 
 **The single definition of the note conventions and of the storage behind them:** the app's Notes.
 Every project's notes are there, on its board, unless its Project Context says `notes: none`
 (`references/model.md` → Where the notes are). To change a convention, change this skill; never
 patch around it in a chat, project instructions or another skill.
 
-## 🧭 Router
+## Router
 
 `/bandit:notes <command> [args]`. The slash command is the guaranteed trigger: use it for scheduled
 and unattended runs. No command → offer the table as a numbered list and ask which.
@@ -40,7 +40,7 @@ Project, and on every board of the domain's folder when it is Domain.
 "Conventions §N" (or "Part 2 §N") means that section of `references/conventions.md`; "Part 3"
 means `references/commands.md`.
 
-## 🔒 Hard rules
+## Hard rules
 
 1. **Resolve the project and the domain first** from the Project Context; never guess the nearest
    match. `notes: none` → say in one line that this project keeps no notes here, and stop
@@ -57,11 +57,11 @@ means `references/commands.md`.
 5. **Look before creating, read before editing, a note known by its id, delete to the Trash only
    on the user's word** (`references/storage-app.md`)
 
-## ⚠️ Gotchas
+## Gotchas
 
 The full list is `references/gotchas.md`: read it once before a session's first note write.
 
-## 🚫 Never
+## Never
 
 - Break a hard rule (bandit:tasks `references/hard-rules.md`): names, tool limits, field limits, where information goes
 - Invent a module, a kind, a status value or a field that isn't in the conventions: propose a change to this skill

@@ -9,6 +9,7 @@ All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace s
 
 ### Added
 - The map's review session is a procedure of `/bandit-dev:sprint ux-map` (BM-46): one group per turn (a module, or about twelve places), three things per group (places; long or wrong-landing connections; not-connected pairs answered fix, leave or wrong), corrections written after each group, the fix list shown once at the end and made into cards as the user groups them, principles last and never proposed, `Last verified` on the user's word only.
+- The UX review keeps a record and checks closed sprints (BM-46): every review adds one entry to `{project}-ux-review-log` (date, batch, findings by severity, what was kept, the cards made); when the batch is a closed sprint, `ux-review` checks each major and minor finding in the repository through the search agent and marks it `open` or `already so: {where}`, open ones first. The reviewer gains the kind "Wrong landing" and a Known column; "No path" means no way to that same record (the navigation is not a path); a `leave` pair is a fact, a `fix` pair is known with its card. The reviewer still has no tool.
 
 ## 2.8.1 · 2026-11-30
 

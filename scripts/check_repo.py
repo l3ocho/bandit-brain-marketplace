@@ -1309,7 +1309,7 @@ def check_ux_map():
            f"swap and the menu it could not read; {len(broken)} broken copies fail")
 
 
-# ── UX4 · the batch UX review: an agent with no way to the plan or the code, its command, plan step 2's call (BM-45) ─
+# ── UX4 · the batch UX review: an agent with no way to the plan or the code, its command, plan step 2's call, the map's decisions, the closed sprint's check and the review log (BM-45, BM-46) ─
 UX_REVIEWER_DENY = ("Read", "Glob", "Grep", "Bash", "Monitor", "Edit", "Write", "NotebookEdit", "Agent", "Skill",
                     "WebFetch", "WebSearch", "ListMcpResourcesTool", "ReadMcpResourceTool", "ReadMcpResourceDirTool", "mcp__*")
 
@@ -1328,19 +1328,26 @@ def check_ux_review():
     flat = " ".join(agent.split())
     for want in ("you have no tool, and you never see a technical plan or the code", "| **No path** |",
                  "| **Long path** |", "| **Unlike its twin** |", "| **Unknown place** |", "**major**", "UX owed:",
-                 "Refuse, block or hold anything"):
+                 "Refuse, block or hold anything", "| **Wrong landing** |", "the navigation (a rail, a header, a navbar, "
+                 "a menu) is not a path", "is a fact the user chose: never a finding", "`known: {card id}`",
+                 "| Recommended change | Known |", "A map in an earlier shape (no Decision column, no module names) is read as it is"):
         if want not in flat:
             bad.append(f"ux-reviewer.md lacks {want!r}")
     s = dev / "skills" / "sprint"
     ux = " ".join((s / "references" / "ux.md").read_text(encoding="utf-8").split())
     rv = ux.split("## `ux-review`", 1)[-1].split("## Owed lines", 1)[0]
     for want in ("closed and cancelled ones included", "Outcome, Scope in, Scope out and Journeys",
-                 "Never the Technical plan, the plan note, the brief", "It never refuses", "`No map`"):
+                 "Never the Technical plan, the plan note, the brief", "It never refuses", "`No map`",
+                 "this command (never the reviewer, which stays without tools) checks each major and minor finding",
+                 "read-only through the search agent", "`open` or `already so: {where", "the open findings first",
+                 "the note `{project}-ux-review-log`, kind `log`", "Every review, on its own or in plan step 2",
+                 "written as its own note on the user's word only"):
         if want not in rv:
             bad.append(f"ux.md → ux-review lacks {want!r}")
     step2 = " ".join((s / "references" / "plan.md").read_text(encoding="utf-8")
                      .split("## 2 · Spec completeness check", 1)[-1].split("\n## ", 1)[0].split())
     for want in ("**UX review, with a `ux:` line in the Project Context.**", "Each finding becomes a fix row",
+                 "its entry in the review log, step 7",
                  "It never stops the step", "Without a `ux:` line nothing here runs"):
         if want not in step2:
             bad.append(f"plan.md step 2 lacks {want!r}")
@@ -1348,7 +1355,7 @@ def check_ux_review():
         bad.append("SKILL.md router lacks ux-review")
     batch = (ROOT / "tests" / "fixture-ux" / "batch-swap-papers.md").read_text(encoding="utf-8")
     keep = batch.split("### GD-11", 1)[-1].split("### GD-12", 1)[0]
-    follow = batch.split("### GD-12", 1)[-1]
+    follow = batch.split("### GD-12", 1)[-1].split("### GD-13", 1)[0]
     told = [w for w in ("swap's page", "swap page", "Seeds", "link") if w.lower() in keep.lower()]
     told += [w for w in ("Journal", "papers", "agreement", "link") if w.lower() in follow.lower()]
     if told:
@@ -1356,9 +1363,32 @@ def check_ux_review():
     if re.search(r"^\| (Swap|Journal entry) \| (Swap|Journal entry) \|", (ROOT / "tests" / "fixture-ux" / "expected-map.md")
                  .read_text(encoding="utf-8"), re.M):
         bad.append("the fixture map already connects Swap and Journal entry")
+    fx = ROOT / "tests" / "fixture-ux"
+    if "{the whole of reviewed-map.md}" not in batch:
+        bad.append("the batch is not given the reviewed map (its decisions)")
+    if "waiting swap" not in follow or "### GD-13" not in batch or "latest" not in batch.split("### GD-13", 1)[-1]:
+        bad.append("the batch lacks the waiting-swap journey (Wrong landing) or the card on the latest entry (known fix pair)")
+    rv_map = (fx / "reviewed-map.md").read_text(encoding="utf-8")
+    for row in (r"^\| Home \| Journal entry \|[^\n]*\| fix → GD-9 \|$", r"^\| Journal entry \| Seeds \|[^\n]*\| leave \|$",
+                r"^\| Home \| Swap \| [^|]*lands on the newest swap"):
+        if not re.search(row, rv_map, re.M):
+            bad.append(f"reviewed-map.md lacks the row {row!r}")
+    closed = (fx / "closed-sprint-review.md").read_text(encoding="utf-8")
+    seeds = (fx / "app" / "pages" / "seeds.html").read_text(encoding="utf-8")
+    swap = (fx / "app" / "pages" / "swap.html").read_text(encoding="utf-8")
+    if not re.search(r"^\| 2 \| already so: `app/pages/seeds\.html`", closed, re.M) or "{{ swap.status }}" not in seeds:
+        bad.append("the closed sprint's finding 2 is not already so in app/pages/seeds.html")
+    if not re.search(r"^\| 1 \| open \|$", closed, re.M) or "/journal" in swap:
+        bad.append("the closed sprint's finding 1 is not open, or the swap page already reaches the journal")
+    log = (fx / "expected-review-log.md").read_text(encoding="utf-8")
+    if not (log.startswith("# garden-ux-review-log\n") and "\n## Reviews\n" in log
+            and re.search(r"^### \d{4}-\d{2}-\d{2} · garden-s3\n- Findings: 1 major, 1 minor, 0 note; 1 already so\n- Kept: 1\n- Cards: GD-14$", log, re.M)):
+        bad.append("expected-review-log.md is not the log with garden-s3's entry")
     report("UX4", not bad, "; ".join(bad) or "UX review: the agent has no tools list and denies every reading, running "
            "and board tool; it gets the map and Outcome, Scope and Journeys only, from ux-review and plan step 2, closed "
-           "sprints too; never refuses; the swap-papers batch keeps its gap unnamed")
+           "sprints too; never refuses; the swap-papers batch keeps its gap unnamed; No path means that same record, "
+           "Wrong landing, leave is a fact and fix is known; the command checks a closed sprint's findings (one already "
+           "so in seeds.html) and every review adds its entry to the review log")
 
 
 # ── UX5 · the map's review session: steps in ux.md; the fixture review ends verified on the user's word (BM-46) ─

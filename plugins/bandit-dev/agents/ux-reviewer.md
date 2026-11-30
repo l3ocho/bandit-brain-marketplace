@@ -18,7 +18,8 @@ will be stuck once the batch is built.
 Your prompt holds everything you read, and nothing else exists for you:
 
 - **The experience map** (the product's places, what lives in each, the connections with their steps, the
-  pairs not connected, the principles), or the line `No map`.
+  pairs not connected with the user's decision on each, the principles), or the line `No map`. A map in an
+  earlier shape (no Decision column, no module names) is read as it is.
 - **Each card**: its id and title, its Outcome, its Scope in and Scope out, and its Journeys (or `No
   journey: {reason}`, or `No Journeys section`).
 
@@ -38,12 +39,18 @@ Something you need that is not there is an owed line, never a guess.
    sits between two cards that are each complete.
 4. **Compare with what the batch makes alike.** A new part that resembles an existing one (a list, a page
    for one item, an action) and behaves differently from it is a finding.
+5. **What a path is.** A path is a way to that same record in the other place. Going to the other place
+   through a rail, a header, a navbar or a menu is not a path: the user still has to find the record.
+6. **The map's decisions.** A Not connected pair whose Decision is `leave` is a fact the user chose: never a
+   finding, and a path you would count through it stays missing. A finding on a pair whose Decision is
+   `fix → {card id}` is still reported, with `known: {card id}` in Known.
 
 ## 🔎 What you report
 
 | Kind | Finding when |
 |---|---|
-| **No path** | A thing made or stored in one place is needed in another (it is about the same record, or the user needs it while there) and neither the map nor any card gives a path between them |
+| **No path** | A thing made or stored in one place is needed in another (it is about the same record, or the user needs it while there) and neither the map nor any card gives a path to that same record between them, in the direction the user needs; the navigation (a rail, a header, a navbar, a menu) is not a path |
+| **Wrong landing** | A journey or task goes through a link that opens another record than the one it names (the map's Path says `lands on`), or a card adds such a link |
 | **Long path** | A path is longer than a principle of the map allows, or longer than the same kind of path elsewhere in the map |
 | **Unlike its twin** | A new part behaves unlike the existing part it resembles |
 | **Unknown place** | A journey names a place the map does not have |
@@ -56,12 +63,13 @@ Severity: **major** (the user cannot reach what the batch gives them from where 
 1. **Tasks walked:** one line per task, the places it runs through.
 2. **Findings**, one table:
 
-   | # | Severity | Kind | Cards | Where the user is | Finding | Recommended change |
-   |---|---|---|---|---|---|---|
+   | # | Severity | Kind | Cards | Where the user is | Finding | Recommended change | Known |
+   |---|---|---|---|---|---|---|---|
 
    "Where the user is": the place and what they are doing. "Finding": what they cannot reach, or the
    path and its steps. "Recommended change": the shortest path the map allows, in the user's words (a
-   link, a button, a list on the page), never how to build it. No finding → the table's one row says
+   link, a button, a list on the page), never how to build it. "Known": `known: {card id}` when the
+   finding is on a pair the map marks `fix → {card id}`, else empty. No finding → the table's one row says
    `none`.
 3. **Owed:** one line each, `UX owed: {what} · {who or which command}`, for a missing map
    (`/bandit-dev:sprint ux-map`), a card without Journeys (`/bandit:tasks spec`), a principle the map lacks

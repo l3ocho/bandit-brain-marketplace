@@ -165,11 +165,30 @@ for a sprint. It changes no card, no Spec and no sprint.
    any file: the agent's value is that it reads as the user would.
 4. **Launch `ux-reviewer`** in the foreground (it is the step's result), with the map's text, or `No map`,
    then the cards in that order. Its report comes back in the shape its definition fixes.
-5. **Record it.** In plan step 2, each finding becomes a fix row and the owed lines go in the step's row
-   (`references/plan.md`). On its own, the report is the result: shown whole, with the owed lines, and
-   written as a note on the user's word only (through bandit:notes, kind `log` on the home board,
-   `{project}-ux-review-{date}`).
-6. **It never refuses.** No finding holds a card, a stage, a step or a sprint. A major finding is a fix
+5. **A closed sprint's findings are checked before they are shown.** When the batch is a closed sprint,
+   this command (never the reviewer, which stays without tools) checks each major and minor finding
+   against the repository, read-only through the search agent (the built-in Explore agent): does the
+   product already give that path or behave that way? It adds a column Checked, `open` or `already so:
+   {where: the file and what is there}`, and orders the table with the open findings first. A finding it
+   cannot settle from the code is `open`. Notes and any other batch are shown as the reviewer gave them.
+6. **Show it.** In plan step 2, each open finding becomes a fix row and the owed lines go in the step's
+   row (`references/plan.md`). On its own, the report is the result: shown whole, with the owed lines;
+   the user says which findings they keep. A finding marked `known` needs no new card: its card exists.
+7. **Log it.** Every review, on its own or in plan step 2, adds one entry to the project's review log: the
+   note `{project}-ux-review-log`, kind `log`, status `active`, linked to no card, on the map's board
+   (The map → Where), created at the first review and filed in the map's column. One section `Reviews`,
+   newest entry first, written with `notes_update_section`:
+
+   ```markdown
+   ### {YYYY-MM-DD} · {the batch: sprint name, or the card ids}
+   - Findings: {n} major, {n} minor, {n} note{; closed sprint: {n} already so}{; {n} known}
+   - Kept: {the finding numbers the user kept, or "not decided in this session"}
+   - Cards: {the card ids made from it, or "none"}
+   ```
+
+   The full report is written as its own note on the user's word only (through bandit:notes, kind `log`
+   on the map's board, `{project}-ux-review-{date}`); the log entry then names it.
+8. **It never refuses.** No finding holds a card, a stage, a step or a sprint. A major finding is a fix
    row or a line for the user to decide, never a stop.
 
 ## Owed lines

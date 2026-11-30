@@ -1,0 +1,5 @@
+<h1>Seeds</h1>
+<section id="packets"><h2>Packets</h2><p>Every packet you hold, with its variety and year.</p></section>
+<section id="swaps"><h2>Swaps</h2>
+  {% for swap in swaps %}<a href="/seeds/swaps/{{ swap.id }}">{{ swap.title }}</a>{% endfor %}
+</section>

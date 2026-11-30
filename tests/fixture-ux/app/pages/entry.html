@@ -1,0 +1,4 @@
+<h1>{{ entry.title }}</h1>
+<p>{{ entry.text }}</p>
+<p>Packets sown: {% for p in entry.packets %}{{ p.variety }} {% endfor %}</p>
+<a href="/journal">Back to Journal</a>

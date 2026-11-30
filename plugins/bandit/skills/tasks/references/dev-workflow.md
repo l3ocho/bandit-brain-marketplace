@@ -136,7 +136,7 @@ owns it). Without it nothing here runs and `spec` writes what it always has. On 
 2. **The map.** Read the product's experience map: the note `{project}-experience-map` on the board
    the `ux:` line names (the home board for `ux: on`), through bandit:notes. Places are named as the
    map names them. No map → the places are named as the user says them, and the report carries
-   `UX owed: the experience map · /bandit-dev:sprint ux-map, in Claude Code`.
+   `UX owed: the experience map · /bandit-dev:sprint ux-map (Claude Code)`.
 3. **One journey per place.** For each thing the card gives the user: each place the user is in when
    they need it, and the path from there with its count of steps (each click, tap or typed command is
    one). One `<li>` each under `<h3>Journeys</h3>`, between Scope out and Acceptance:

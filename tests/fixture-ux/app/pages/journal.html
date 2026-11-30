@@ -1,0 +1,3 @@
+<h1>Journal</h1>
+{% for entry in entries %}<a href="/journal/{{ entry.id }}">{{ entry.date }} {{ entry.title }}</a>{% endfor %}
+<button>New entry</button>

@@ -1201,6 +1201,78 @@ def check_ux_journeys():
            f"line per journey, never a refusal; 2 fixture cards pass and the description gate, {len(broken)} broken copies fail")
 
 
+# ── UX3 · the experience map: one shape in ux.md, a board document never verified as a draft; the fixture map fits (BM-45) ─
+UX_MAP_HEADINGS = ["Places", "Connections", "Not connected", "Principles", "Could not read", "Change log"]
+UX_FIXTURE_PLACES = {"/": "Home", "/seeds": "Seeds", "/seeds/swaps/<swap_id>": "Swap", "/journal": "Journal",
+                     "/journal/<entry_id>": "Journal entry", "/settings": "Settings"}
+
+
+def ux_map_bad(text, routes=None):
+    """A map against the shape: its opening lines, its headings in order, a row per route, a Not connected row,
+    a Could not read section. Empty string = good."""
+    lines = text.splitlines()
+    if not lines or not re.match(r"^# [a-z0-9-]+-experience-map$", lines[0]):
+        return "title is not {project}-experience-map"
+    if not re.search(r"^Board document · Owner: .+ · Last verified (never|\d{4}-\d{2}-\d{2})$", text, re.M):
+        return "no Board document line with its owner and Last verified"
+    if "How verified: " not in text:
+        return "no How verified line"
+    heads = re.findall(r"^## (.+)$", text, re.M)
+    if heads != UX_MAP_HEADINGS:
+        return f"headings {heads} ≠ {UX_MAP_HEADINGS}"
+    sec = lambda h: text.split(f"## {h}\n", 1)[-1].split("\n## ", 1)[0]
+    rows = lambda h: [l for l in sec(h).splitlines() if l.startswith("| ") and not l.startswith(("| Place |", "| From |"))]
+    places = {r.split("|")[1].strip() for r in rows("Places")}
+    for route, place in (routes or {}).items():
+        if place not in places:
+            return f"no place for route {route} ({place})"
+    if not rows("Not connected"):
+        return "Not connected has no row"
+    if "not reviewed" in text and "Last verified never" not in text:
+        return "a draft called verified"
+    if not sec("Could not read").strip():
+        return "Could not read is empty"
+    return ""
+
+
+def check_ux_map():
+    sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    ux = (sprint / "references" / "ux.md").read_text(encoding="utf-8")
+    flat = " ".join(ux.split())
+    bad = []
+    shape = ux.split("```markdown", 1)[-1].split("```", 1)[0]
+    if re.findall(r"^## (.+)$", shape, re.M) != UX_MAP_HEADINGS:
+        bad.append("ux.md → The map: the body's headings are not the six in order")
+    for want in ("a note of kind `reference`, status `active`, linked to no card, tagged `board-doc`",
+                 "titled `{project}-experience-map`", "A draft is never called verified", "**Could not read**",
+                 "Last verified` stays `never` on a draft", "the built-in Explore agent", "never refuses"):
+        if want not in flat:
+            bad.append(f"ux.md lacks {want!r}")
+    skill = (sprint / "SKILL.md").read_text(encoding="utf-8")
+    if "| `ux-map` |" not in skill or "`references/ux.md`" not in skill:
+        bad.append("SKILL.md router lacks ux-map → references/ux.md")
+    fx = ROOT / "tests" / "fixture-ux"
+    routes = re.findall(r'^\s+"(/[^"]*)":', (fx / "app" / "routes.py").read_text(encoding="utf-8"), re.M)
+    if sorted(routes) != sorted(UX_FIXTURE_PLACES):
+        bad.append(f"fixture routes {routes} ≠ the checker's place list")
+    good = (fx / "expected-map.md").read_text(encoding="utf-8")
+    if why := ux_map_bad(good, UX_FIXTURE_PLACES):
+        bad.append(f"expected-map.md: {why}")
+    if "menu_service.py" not in good.split("## Could not read", 1)[-1]:
+        bad.append("expected-map.md does not name the menu it could not read")
+    broken = (("a route with no place", good.replace("| Settings | Name", "| Preferences | Name")),
+              ("no Not connected row", re.sub(r"\| Journal entry \| Seeds \|[^\n]*\n", "", good)),
+              ("a draft called verified", good.replace("Last verified never", "Last verified 2026-11-30")),
+              ("a section missing", good.replace("## Principles\n- none written yet\n\n", "")),
+              ("an empty Could not read", re.sub(r"(## Could not read\n)[^#]*", r"\1\n", good)))
+    for label, text in broken:
+        if not ux_map_bad(text, UX_FIXTURE_PLACES):
+            bad.append(f"the map check passes {label}")
+    report("UX3", not bad, "; ".join(bad) or f"experience map: one shape in ux.md, a board document (reference, "
+           f"board-doc, no card) never verified as a draft; the fixture app's map has a place per route, its pair not "
+           f"connected and the menu it could not read; {len(broken)} broken copies fail")
+
+
 # ── SP11 · a done wave has its section, Flow and Tokens blocks in the wave report ─
 def check_sp11():
     script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py"
@@ -3341,6 +3413,7 @@ def main(argv):
     check_design_card()
     check_ux_switch()
     check_ux_journeys()
+    check_ux_map()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

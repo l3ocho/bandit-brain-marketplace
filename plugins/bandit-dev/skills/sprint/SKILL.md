@@ -33,6 +33,7 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
 | `debug` | Sprint | Turns the user's adjustments into verified fixes | `references/debug.md` |
 | `release` | Sprint, with the user's deploy word | Preconditions (cards tested, debug done, deploy word, migration tail, backup), then the project's `bandit.yaml` recipe; plugin release for Marketplace cards | `references/release.md` |
 | `close` | Sprint | Releasing is optional (no app release: `Release: deferred`, the next release covers it; helpers changed: their release first); once every approval line on the debug card is ticked, sizes and completes the debug card, closes the sprint, archives the sprint's papers | `references/close.md` |
+| `ux-map` | Nothing | Drafts the product's experience map from its repository, or updates it; the user's review makes it verified | `references/ux.md` |
 
 | Read | When |
 |---|---|
@@ -50,7 +51,7 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
 2. **Project Context** from the repo `CLAUDE.md` (owner: bandit:project): `dev: true`, a `board:`
    project and `prefix`. Missing or not dev → say which and stop. Resolve the board, its columns
    and members **live**. The board must be Technical (sprints live only there)
-3. **Sprints on.** `get_sprints { boardId }` answers. `MODULE_DISABLED` → say Sprints is off and who
+3. **Sprints on** (not for `ux-map`). `get_sprints { boardId }` answers. `MODULE_DISABLED` → say Sprints is off and who
    turns it on (bandit:tasks `references/errors.md`), and stop
 4. **Repo state.** `git branch --show-current`, `git status --short`. Work on the deploy branch → say
    so and keep every commit for the trunk

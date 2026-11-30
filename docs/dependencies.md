@@ -73,20 +73,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `docs/pipeline.md` — it already says `ux-map` and `ux-review` run in Claude Code at any time, on any sprint or list of cards; no stage changes
-- `CLAUDE.md` — this project's settings name no UX rule; the change is plugin matter
-- `plugins/bandit/skills/minutes/references/notes.md` — minutes are not touched; only the map and the review log rows were added to Who writes what
-- `plugins/bandit/skills/plan/references/project.md` — the plan's notes are not touched
-- `plugins/bandit/skills/plan/references/wbs.md` — the WBS is not touched
-- `plugins/bandit/skills/clarify/references/deliver.md` — clarify's notes are not touched
-- `plugins/bandit-dev/skills/sprint/references/templates.md` — no sprint paper's shape changes; the review log is a project note whose entry shape lives in `ux.md`
-- `plugins/bandit-dev/skills/sprint/references/execute.md` — the build is not touched
-- `plugins/bandit-dev/agents/plan-reviewer.md` — plan step 2 still writes UX findings as fix rows; nothing it checks changes
-- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` — no new sprint paper and no new ledger field
-- `tests/fixture-notes/InstructionsGood/**` — no paper shape changed
-- `tests/fixture-notes/InstructionsBad/**` — no paper shape changed
-- `plugins/bandit/skills/tasks/references/dev-workflow.md` — Journeys count the user's steps on any path, the navigation included; the map's meaning of a path is for its Not connected pairs and the reviewer's No path
-- `plugins/bandit/skills/project/references/project-context.md` — the ux line is unchanged
+- none yet
 
 ## ✅ Before saying done
 

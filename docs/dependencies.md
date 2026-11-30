@@ -51,6 +51,7 @@ The third is the rule that enforces it, if one does.
 | `plugins/bandit-dev/hooks/hooks.json` (the Stop and SubagentStop hooks) | `plugins/bandit-dev/skills/sprint/references/execute.md` (The wave, step 4b) · `tests/fixture-gate/**` · `README.md` · `docs/decisions.md` (HK5) | 🔒 GW1 |
 | `plugins/bandit-dev/skills/sprint/scripts/stop_gate.py` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `docs/decisions.md` | 🔒 SG1 |
 | `plugins/bandit-dev/skills/sprint/scripts/credential_guard.py` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `docs/decisions.md` | 🔒 CG1 |
+| `plugins/bandit-dev/skills/sprint/references/ux.md` · `plugins/bandit-dev/agents/ux-reviewer.md` | `plugins/bandit-dev/skills/sprint/references/plan.md` (step 2, the UX review) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (Journeys, the owed lines) · `plugins/bandit/skills/project/references/project-context.md` (the `ux:` line) · `tests/fixture-ux/**` · `docs/pipeline.md` · `docs/cheat-sheet.md` | 🔒 UX1–UX4 |
 | `scripts/check_repo.py` | `docs/decisions.md` · `docs/dependencies.md` · `CHANGELOG.md` | — |
 | `scripts/release.py` | `docs/install.md` · `CONTRIBUTING.md` | — |
 | `.claude/settings.json` | `docs/decisions.md` | 🔒 G6 (skill denies) |

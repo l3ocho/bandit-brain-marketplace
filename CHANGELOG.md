@@ -6,6 +6,7 @@ All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace s
 
 ### Added
 - **UX journeys, switched on per project** (BM-45). A new optional line in the Project Context, `ux: on` (the experience map is on the project's own board) or `ux: board "{name}"` (it is on that board), turns the UX part of the pipeline on for that project. Without the line nothing changes. It reports what is owed and never refuses.
+- **Journeys in the Spec** (BM-45). With the `ux:` line on, `/bandit:tasks spec` writes a Journeys section on every card whose result a user reads or acts on, screen or not: for each thing the card gives, each place the user is in when they need it (named as the experience map names them) and the path from there with its number of steps. Each journey is also an Acceptance line, so the sprint's proof table, the debug card's test plan and the debug list carry it with nothing new. A card with none says `No journey: {reason}`. Missing Journeys or a missing map is reported as owed, never a stop.
 
 ## 2.7.0 · 2026-11-29
 

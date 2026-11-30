@@ -1128,6 +1128,79 @@ def check_ux_switch():
            "nothing, the project audit checks its value")
 
 
+# ── UX2 · Journeys in the Spec: one home, one Acceptance line per journey, the fixtures pass the description gate (BM-45) ─
+JOURNEY_RE = re.compile(r"^(.+?) · from (.+?): (.+) \((\d+) steps?\)$")
+ACCEPT_JOURNEY_RE = re.compile(r"^Journey: from (.+?), (.+) reaches (.+) in (\d+) steps?$")
+
+
+def journeys_bad(html):
+    """A card's Journeys against its Acceptance: the section sits between Scope and Acceptance, each journey has its
+    Acceptance line (same place, same steps), or the section says No journey. Empty string = good."""
+    spec = html.split("<h2>Spec</h2>", 1)[-1].split("<h2>", 1)[0]
+    heads = re.findall(r"<h3>(.*?)</h3>", spec)
+    if "Journeys" not in heads:
+        return "no Journeys section"
+    i = heads.index("Journeys")
+    if i == 0 or not heads[i - 1].startswith("Scope") or heads[i + 1:i + 2] != ["Acceptance"]:
+        return f"Journeys not between Scope and Acceptance: {heads}"
+    sec = lambda h: spec.split(f"<h3>{h}</h3>", 1)[-1].split("<h3>", 1)[0]
+    body = sec("Journeys")
+    if re.fullmatch(r"<p>No journey: .+</p>", body.strip()):
+        return ""
+    lines = re.findall(r"<li>(.*?)</li>", body)
+    accept = [m.groups() for m in (ACCEPT_JOURNEY_RE.match(l) for l in re.findall(r"<li>(.*?)</li>", sec("Acceptance"))) if m]
+    if not lines:
+        return "Journeys holds no journey and no No journey line"
+    for l in lines:
+        m = JOURNEY_RE.match(l)
+        if not m:
+            return f"journey line not in shape: {l!r}"
+        if not any(a[0] == m.group(2) and a[3] == m.group(4) for a in accept):
+            return f"no Acceptance line for the journey from {m.group(2)} ({m.group(4)} steps)"
+    if len(accept) != len(lines):
+        return f"{len(lines)} journeys, {len(accept)} Journey acceptance lines"
+    return ""
+
+
+def check_ux_journeys():
+    tasks = PLUGINS / "bandit" / "skills" / "tasks" / "references"
+    wf = (tasks / "dev-workflow.md").read_text(encoding="utf-8")
+    homes = [p.name for p in tasks.glob("*.md") if "### Journeys" in p.read_text(encoding="utf-8")]
+    bad = []
+    if homes != ["dev-workflow.md"]:
+        bad.append(f"Journeys rule homes: {homes or 'none'} (one: dev-workflow.md)")
+    rule = " ".join(wf.split("### Journeys", 1)[-1].split("\n### ", 1)[0].split())
+    for want in ("Only when the project's Project Context has a `ux:` line", "Without it nothing here runs",
+                 "`{what the user gets} · from {place}: {path} ({n} steps)`", "<li>Journey: from {place}",
+                 "No journey: {reason}", "It never refuses", "UX owed:"):
+        if want not in rule:
+            bad.append(f"dev-workflow.md → Journeys lacks {want!r}")
+    if "| Journeys | **Only with a `ux:` line**" not in (tasks / "dev.md").read_text(encoding="utf-8"):
+        bad.append("dev.md → Card sections lacks the Journeys row")
+    fx = ROOT / "tests" / "fixture-ux"
+    good = {f: (fx / f).read_text(encoding="utf-8") for f in ("card-journeys.html", "card-no-journey.html")}
+    for f, html in good.items():
+        if why := journeys_bad(html):
+            bad.append(f"{f}: {why}")
+    j = good["card-journeys.html"]
+    broken = (("a journey without its Acceptance line", re.sub(r"<li>Journey: from Home,[^<]*</li>", "", j)),
+              ("Journeys after Acceptance", j.replace("<h3>Journeys</h3>", "<h3>Later</h3>").replace(
+                  "<h3>Decisions</h3>", "<h3>Journeys</h3><p>x</p><h3>Decisions</h3>")),
+              ("a step count that differs", j.replace("in 2 steps", "in 3 steps")),
+              ("no Journeys section", j.replace("<h3>Journeys</h3>", "<h3>Paths</h3>")))
+    for label, html in broken:
+        if not journeys_bad(html):
+            bad.append(f"the fixture check passes {label}")
+    script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "description_gate.py"
+    for f, html in good.items():
+        payload = {"tool_name": "mcp__board__create_tasks", "tool_input": {"items": [{"description": html}]}}
+        r = subprocess.run([sys.executable, "-B", str(script)], input=json.dumps(payload), capture_output=True, text=True)
+        if r.returncode != 0:
+            bad.append(f"the description gate refuses {f}: {r.stderr[-120:]!r}")
+    report("UX2", not bad, "; ".join(bad) or f"Journeys: one home (dev-workflow.md), only with a ux line, one Acceptance "
+           f"line per journey, never a refusal; 2 fixture cards pass and the description gate, {len(broken)} broken copies fail")
+
+
 # ── SP11 · a done wave has its section, Flow and Tokens blocks in the wave report ─
 def check_sp11():
     script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py"
@@ -3267,6 +3340,7 @@ def main(argv):
     check_staging_wait()
     check_design_card()
     check_ux_switch()
+    check_ux_journeys()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

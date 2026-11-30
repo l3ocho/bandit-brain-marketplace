@@ -107,7 +107,8 @@ runbook needs no plan note: its `Technical plan` carries `Runbook: {repo path} �
    (filters combine with AND). An open card with the same outcome → propose adding a subtask to it
    instead. Title match is a judgment call: show both, the user decides.
 4. **Propose** the card: title, every Card fields value, and the description built from
-   `get_context → laneTemplates` (`references/dev.md` → Card sections).
+   `get_context → laneTemplates` (`references/dev.md` → Card sections); with a `ux:` line in the
+   Project Context, its Journeys too (**Journeys**, below).
    Effort XL → propose the split into L-or-smaller cards before anything is created (B7).
 5. **On yes:** one `create_tasks` entry with `boardId` and every Card fields value (subtasks and
    dependencies included); a screen-changing card gets `stage/spec` only through the Design step's gate. Read its result (refused → report `code`, `reason` and `field`), then `get_task` and check it.
@@ -123,6 +124,34 @@ runbook needs no plan note: its `Technical plan` carries `Runbook: {repo path} �
 7. **WBS link:** the card cites a `WBS-X.Y.Z` → hand bandit:notes one approval row adding the
    Card links row to the project's WBS note (bandit:notes finds it and owns the write, bandit:plan
    the name and the format).
+
+### Journeys — with a `ux:` line, written by `spec`
+
+Only when the project's Project Context has a `ux:` line (bandit:project `references/project-context.md`
+owns it). Without it nothing here runs and `spec` writes what it always has. On both surfaces.
+
+1. **Which cards.** Every card whose result a user reads or acts on: what it shows, stores, sends or
+   changes for a person, whether or not it changes a screen. Any other card (a refactor, a dependency,
+   a change nobody sees) gets `<h3>Journeys</h3><p>No journey: {reason}</p>`.
+2. **The map.** Read the product's experience map: the note `{project}-experience-map` on the board
+   the `ux:` line names (the home board for `ux: on`), through bandit:notes. Places are named as the
+   map names them. No map → the places are named as the user says them, and the report carries
+   `UX owed: the experience map · /bandit-dev:sprint ux-map, in Claude Code`.
+3. **One journey per place.** For each thing the card gives the user: each place the user is in when
+   they need it, and the path from there with its count of steps (each click, tap or typed command is
+   one). One `<li>` each under `<h3>Journeys</h3>`, between Scope out and Acceptance:
+   `{what the user gets} · from {place}: {path} ({n} steps)`. A command-line product: the place is
+   where the user types, the path is what they type.
+4. **Each journey is an Acceptance line** too: `<li>Journey: from {place}, {path} reaches {what the
+   user gets} in {n} steps</li>`. It is an ordinary Acceptance line, so the sprint plan's proof table,
+   the debug card's test plan and the debug list carry it as they carry every other one.
+5. **Where it comes from.** The user's words, the map and the product as it is today. A place or path
+   none of them gives is asked once, in plain words, with the shortest path the map allows as the
+   recommendation (Baseline, above). Never invented.
+6. **It never refuses.** A card written without Journeys (the user left them open, or the card is
+   older) keeps its stage; the report carries `UX owed: Journeys on {card} · /bandit:tasks spec`. On a
+   card whose Spec is locked, Journeys are added like any other settled change (`references/dev.md` →
+   Spec lock), never assumed.
 
 ### Design step — screen-changing cards, before `stage/spec`
 

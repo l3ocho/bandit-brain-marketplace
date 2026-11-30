@@ -1,6 +1,6 @@
 ---
 name: "rewrite"
-description: "Rewrites text the user already has (messy notes, docs, brain dumps, transcripts) into clean, scannable, ND-friendly markdown with emoji-anchored headings, in one pass, nothing added. Use to clean up, restructure, deduplicate or make text readable. Not for clarifying a vague idea (bandit:clarify)."
+description: "Rewrites text the user already has (messy notes, docs, brain dumps, transcripts) into clean, scannable, ND-friendly markdown in one pass, nothing added. Use to clean up, restructure, deduplicate or make text readable. Not for clarifying a vague idea (bandit:clarify)."
 ---
 
 # ✍️ Rewrite

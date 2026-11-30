@@ -11,7 +11,7 @@
     {
       "name": "bandit",
       "source": "./plugins/bandit",
-      "description": "Core skills for everyone: tasks, notes, project setup, audit, clarify, rewrite, plan, minutes and finance. Claude.ai and Claude Code."
+      "description": "Core skills for everyone: tasks, notes, project setup, audit, clarify, rewrite, humanize, plan, minutes and finance. Claude.ai and Claude Code."
     },
     {
       "name": "bandit-dev",

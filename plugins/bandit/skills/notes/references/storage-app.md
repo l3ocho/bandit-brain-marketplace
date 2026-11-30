@@ -99,7 +99,8 @@ The app creates a second note with the same title without complaint. So, before 
 4. None found → `notes_create` on its board (`boardId`; left out for a private note; with `sprintId` for a note that belongs to one of the board's sprints, and `folderId` for a private note going into one of the person's folders, so it is written in its place), with its
    kind, its summary (a card's plan: none, Status and filing), its tags, the kind's fields and its
    text. It starts in that place's Inbox.
-5. Then its place: a draft for the user's review stays in the Inbox. A note written straight in
+5. Then its place: a draft for the user's review stays in the Inbox, except the experience map, a board
+   document from its first draft (bandit-dev:sprint `references/ux.md`). A note written straight in
    (`references/other-skills.md`) is filed in the same step with `notes_file` into its column.
    A note that belongs to a card is linked with `notes_link_card`; a draft of it stays in the Inbox
    until the review files it into its card's column (Status and filing says what a link does to a

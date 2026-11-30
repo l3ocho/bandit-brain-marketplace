@@ -5,7 +5,7 @@ Part of `bandit-dev:sprint`. Read before `/bandit-dev:sprint ux-map` and `ux-rev
 → Journeys); notes are written through bandit:notes. This file owns the map's shape, the command that
 drafts and updates it, and the batch UX review.
 
-Contents: The map · `ux-map` · `ux-review` · Owed lines
+Contents: The map · `ux-map` · The review session · `ux-review` · Owed lines
 
 ## The map
 
@@ -15,19 +15,25 @@ Journeys name places, and the only thing besides the cards that the UX review re
 
 - **Where.** On the board the `ux:` line names: the home board for `ux: on`, the named board for
   `ux: board "{name}"`. No `ux:` line → the home board, and the report carries the owed line for the switch.
-- **What it is.** A board document: a note of kind `reference`, status `active`, linked to no card, tagged
-  `board-doc`, titled `{project}-experience-map` (an evergreen title, bandit:notes conventions §4). It
-  holds how the product stands now, so it is changed in the session the product changes, never kept as
-  a dated copy.
+- **What it is.** A board document from its first draft: a note of kind `reference`, status `active`,
+  linked to no card, tagged `board-doc`, titled `{project}-experience-map` (an evergreen title,
+  bandit:notes conventions §4), filed in a column of its board, never left in the Inbox. `Last verified
+  never` is what marks it unreviewed. It holds how the product stands now, so it is changed in the session
+  the product changes, never kept as a dated copy.
+- **Its column** is the project's call: the one its settings name for the map, else its hub note's column,
+  else the board's first column. The report names the column.
 - **Its body**, in this order, these headings word for word:
 
 ```markdown
 # {project}-experience-map
 
+{the note's summary: one line, what the map holds}
 Board document · Owner: {who keeps it: the project's agent} · Last verified {YYYY-MM-DD, or "never"}
 How verified: {drafted by ux-map from {what was read}, at commit {short hash}, not reviewed | reviewed with the user on {date}}
 
 ## Places
+{with modules: Places and Connections are ordered by module; each place is named "{Module} › {Place}". With none: no line}
+
 | Place | What lives there | Reached from |
 |---|---|---|
 | {name the user knows it by} | {what the user finds or does there} | {places with a direct path, comma-separated} |
@@ -35,12 +41,14 @@ How verified: {drafted by ux-map from {what was read}, at commit {short hash}, n
 ## Connections
 | From | To | Path | Steps |
 |---|---|---|---|
-| {place} | {place} | {what the user does, in their words} | {n} |
+| {place} | {place} | {what the user does, in their words; "lands on {the record it opens}" when it opens another record than the one named} | {n} |
 
 ## Not connected
-| Place | Place | Why they belong together |
-|---|---|---|
-| {place} | {place} | {the same thing, seen or made in both; or "none found"} |
+A path is a way to that same record in the other place; reaching the other place through a rail, a header, a navbar or a menu is not a path. A pair connected in one direction only is listed too, with the missing direction named.
+
+| Place | Place | Why they belong together | Decision |
+|---|---|---|---|
+| {place} | {place} | {the same thing, seen or made in both; "one way only: {A} → {B} missing" for a one-way pair; or "none found"} | {empty on a draft; after the review "fix → {card id}" or "leave"} |
 
 ## Principles
 - {a standing rule of the product, e.g. "anything a member makes is reachable from where it was made in at most 2 steps"}
@@ -55,15 +63,28 @@ How verified: {drafted by ux-map from {what was read}, at commit {short hash}, n
 - **Places** are named as the user knows them: the label on screen, or for a command-line product the
   command the user types. A place is a page, a panel or a dialog with its own way in; a command-line
   product's places are its commands and their sub-commands, and a path is what the user types.
+- **Modules.** A product with modules (sections the user sees as separate, each with its own places)
+  names each place `{Module} › {Place}`, orders Places and Connections by module, and says so in the line
+  above the Places table. A product with no modules names its places plainly and has no such line.
+- **A path** is a way to that same record in the other place: a link, a button, a row that opens it. Going
+  to the other place through a rail, a header, a navbar or a menu is not a path, because the user still
+  has to find the record there. A link that opens another record than the one it names (the newest one,
+  the first one) is a path that lands wrong: its Path says `lands on {the record it opens}`.
 - **Not connected** lists two places that show or make the same thing (one stores what the other is about,
-  both show the same record) with no path between them. It is a fact of the product, not a finding: the
-  UX review reads it.
+  both show the same record) with no path between them, and a pair with a path one way only, naming the
+  missing direction. It is a fact of the product, not a finding: the UX review reads it.
+- **Decision** is empty on a draft. The review session fills it: `fix → {card id}` once the card exists, or
+  `leave`. The row is removed when the card that fixes it is delivered, with a Change log line. The UX
+  review reads a `leave` pair as a fact and a `fix` pair as known.
 - **Principles** come from the user, the project's own docs or its design system, each with where it came
   from. The draft proposes none of its own: no source → the section says `none written yet`.
 - **Verified.** A draft is never called verified: `Last verified never` until the user reviews it. A
   review session goes through the map with the user, writes their corrections and then
-  `Last verified {date}` with `reviewed with the user on {date}`. A later draft keeps every line the user
-  corrected unless the code removed that place, and names it when it does.
+  `Last verified {date}` with `reviewed with the user on {date}`, on the user's word only. A later draft
+  keeps every line the user corrected and every Decision unless the code removed that place, and names it
+  when it does.
+- **A map in an earlier shape** (no summary line, no Decision column, no module names) is read as it is:
+  nothing here fails on it. `ux-map` brings it to this shape at its next update, shown like any change.
 
 ## `ux-map`
 
@@ -82,13 +103,18 @@ the product's repository. Gate 0 applies without its Sprints step.
    cannot see from the code (a menu built at run time, a place behind a flag it cannot read, a page from
    another service) goes in **Could not read**, with where it is.
 4. **Build the body** in the shape above. Connections are counted from the code's own links: one click,
-   tap or command is one step. **Not connected**: for each place, the things it stores or shows; two
-   places about the same thing with no path between them, in either direction, are one row.
+   tap or command is one step. A link that opens another record than the one it names (the newest, the
+   first) says so in Path: `lands on {the record it opens}`. **Not connected**: for each place, the things
+   it stores or shows; two places about the same record with no path between them are one row, and so is
+   a pair with a path one way only, naming the missing direction. The navigation (a rail, a header, a
+   navbar, a menu) is never the path (The map → A path).
 5. **Update, not overwrite.** On an existing map, show old and new for each changed section, keeping the
    user's corrections (The map → Verified), and write only on the user's yes. A draft is written without a
    question: it is a draft.
-6. **Write through bandit:notes**: create or update the note with the kind, status, tag and title of The
-   map, linked to no card, each section in one write. `Last verified` stays `never` on a draft, and on an
+6. **Write through bandit:notes**: the kind, status, tag and title of The map, linked to no card. A first
+   draft is one write of the whole note (`notes_create`), then `notes_file` into its column (The map → Its
+   column): it never waits in the Inbox. An update writes each changed section on its own
+   (`notes_update_section`, one call per section). `Last verified` stays `never` on a draft, and on an
    update it is set back to `never` with the date of the draft in How verified. Read it back.
 7. **Report** in a few lines: where the map is, what changed, the Could not read lines, and the owed
    lines (below). Then offer the review session; on the user's corrections, write them and set

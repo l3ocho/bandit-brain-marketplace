@@ -1201,8 +1201,12 @@ def check_ux_journeys():
            f"line per journey, never a refusal; 2 fixture cards pass and the description gate, {len(broken)} broken copies fail")
 
 
-# ── UX3 · the experience map: one shape in ux.md, a board document never verified as a draft; the fixture map fits (BM-45) ─
+# ── UX3 · the experience map: one shape in ux.md, a board document never verified as a draft; the fixture map fits (BM-45, BM-46) ─
 UX_MAP_HEADINGS = ["Places", "Connections", "Not connected", "Principles", "Could not read", "Change log"]
+UX_NOT_CONNECTED_OPENING = ("A path is a way to that same record in the other place; reaching the other place through a "
+                            "rail, a header, a navbar or a menu is not a path. A pair connected in one direction only is "
+                            "listed too, with the missing direction named.")
+UX_NOT_CONNECTED_HEAD = "| Place | Place | Why they belong together | Decision |"
 UX_FIXTURE_PLACES = {"/": "Home", "/seeds": "Seeds", "/seeds/swaps/<swap_id>": "Swap", "/journal": "Journal",
                      "/journal/<entry_id>": "Journal entry", "/settings": "Settings"}
 
@@ -1215,6 +1219,9 @@ def ux_map_bad(text, routes=None):
         return "title is not {project}-experience-map"
     if not re.search(r"^Board document · Owner: .+ · Last verified (never|\d{4}-\d{2}-\d{2})$", text, re.M):
         return "no Board document line with its owner and Last verified"
+    head = [l for l in lines[1:] if l.strip()][:2]
+    if len(head) < 2 or head[0].startswith(("Board document", "How verified", "#")) or not head[1].startswith("Board document"):
+        return "no summary line between the title and the Board document line"
     if "How verified: " not in text:
         return "no How verified line"
     heads = re.findall(r"^## (.+)$", text, re.M)
@@ -1228,6 +1235,11 @@ def ux_map_bad(text, routes=None):
             return f"no place for route {route} ({place})"
     if not rows("Not connected"):
         return "Not connected has no row"
+    nc = sec("Not connected")
+    if not nc.strip().startswith(UX_NOT_CONNECTED_OPENING):
+        return "Not connected does not open with what a path is"
+    if UX_NOT_CONNECTED_HEAD not in nc:
+        return "Not connected has no Decision column"
     if "not reviewed" in text and "Last verified never" not in text:
         return "a draft called verified"
     if not sec("Could not read").strip():
@@ -1245,7 +1257,13 @@ def check_ux_map():
         bad.append("ux.md → The map: the body's headings are not the six in order")
     for want in ("a note of kind `reference`, status `active`, linked to no card, tagged `board-doc`",
                  "titled `{project}-experience-map`", "A draft is never called verified", "**Could not read**",
-                 "Last verified` stays `never` on a draft", "the built-in Explore agent", "never refuses"):
+                 "Last verified` stays `never` on a draft", "the built-in Explore agent", "never refuses",
+                 "A board document from its first draft", "never left in the Inbox", "**Its column** is the project's call",
+                 "{the note's summary: one line, what the map holds}", "each place is named \"{Module} › {Place}\"",
+                 "names its places plainly", UX_NOT_CONNECTED_OPENING, UX_NOT_CONNECTED_HEAD,
+                 "lands on {the record it opens}", "A first draft is one write of the whole note",
+                 "An update writes each changed section on its own (`notes_update_section`",
+                 "**A map in an earlier shape**", "nothing here fails on it"):
         if want not in flat:
             bad.append(f"ux.md lacks {want!r}")
     skill = (sprint / "SKILL.md").read_text(encoding="utf-8")
@@ -1260,17 +1278,35 @@ def check_ux_map():
         bad.append(f"expected-map.md: {why}")
     if "menu_service.py" not in good.split("## Could not read", 1)[-1]:
         bad.append("expected-map.md does not name the menu it could not read")
+    nc_rows = good.split("## Not connected", 1)[-1].split("\n## ", 1)[0]
+    if not re.search(r"^\| Journal entry \| Seeds \|[^\n]*one way only: Seeds → Journal entry missing", nc_rows, re.M):
+        bad.append("expected-map.md lacks the one-way pair with its missing direction (Journal entry → Seeds)")
+    if not re.search(r"^\| Home \| Journal entry \|[^\n]*only the bar", nc_rows, re.M):
+        bad.append("expected-map.md does not list the pair reached only through the bar (Home, Journal entry)")
+    if not re.search(r"^\| Home \| Swap \| [^|]*lands on the newest swap", good, re.M):
+        bad.append("expected-map.md's Connections lack the link that lands on the newest swap")
+    if re.search(r"^\| Journal entry \| Seeds \|[^\n]*\| (fix|leave)[^|]*\|$", nc_rows, re.M):
+        bad.append("expected-map.md is a draft with a Decision filled")
+    notes = PLUGINS / "bandit" / "skills" / "notes" / "references"
+    if "except the experience map" not in " ".join((notes / "storage-app.md").read_text(encoding="utf-8").split()):
+        bad.append("notes storage-app.md → Write does not name the map as the Inbox exception")
+    if "the experience map (`{project}-experience-map`)" not in (notes / "other-skills.md").read_text(encoding="utf-8"):
+        bad.append("notes other-skills.md → Who writes what has no row for the map")
     broken = (("a route with no place", good.replace("| Settings | Name", "| Preferences | Name")),
-              ("no Not connected row", re.sub(r"\| Journal entry \| Seeds \|[^\n]*\n", "", good)),
+              ("no Not connected row", re.sub(r"\| (Journal entry|Home) \| (Seeds|Journal entry) \|[^\n]*\n", "", good)),
               ("a draft called verified", good.replace("Last verified never", "Last verified 2026-11-30")),
               ("a section missing", good.replace("## Principles\n- none written yet\n\n", "")),
-              ("an empty Could not read", re.sub(r"(## Could not read\n)[^#]*", r"\1\n", good)))
+              ("an empty Could not read", re.sub(r"(## Could not read\n)[^#]*", r"\1\n", good)),
+              ("no summary line", re.sub(r"(# garden-experience-map\n\n)[^\n]*\n", r"\1", good)),
+              ("no Decision column", good.replace(UX_NOT_CONNECTED_HEAD, "| Place | Place | Why they belong together |")),
+              ("no opening sentence", good.replace(UX_NOT_CONNECTED_OPENING, "")))
     for label, text in broken:
         if not ux_map_bad(text, UX_FIXTURE_PLACES):
             bad.append(f"the map check passes {label}")
-    report("UX3", not bad, "; ".join(bad) or f"experience map: one shape in ux.md, a board document (reference, "
-           f"board-doc, no card) never verified as a draft; the fixture app's map has a place per route, its pair not "
-           f"connected and the menu it could not read; {len(broken)} broken copies fail")
+    report("UX3", not bad, "; ".join(bad) or f"experience map: one shape in ux.md (summary line, modules, what a path "
+           f"is, Decision column), a board document filed from its first draft, never verified as a draft; the fixture "
+           f"map has a place per route, a one-way pair, a pair reached only by the bar, a link landing on the newest "
+           f"swap and the menu it could not read; {len(broken)} broken copies fail")
 
 
 # ── UX4 · the batch UX review: an agent with no way to the plan or the code, its command, plan step 2's call (BM-45) ─

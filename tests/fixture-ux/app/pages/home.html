@@ -1,4 +1,5 @@
 <h1>Home</h1>
-<p>This season's packets and your latest journal entry.</p>
+<p>This season's packets and your latest journal entry: {{ latest.title }}.</p>
+<a href="/seeds/swaps/{{ swaps|last }}">A swap waiting on you: {{ waiting.title }}</a>
 <a href="/seeds">Seeds</a>
 <a href="/journal">Journal</a>

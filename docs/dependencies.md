@@ -73,17 +73,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `plugins/bandit/skills/tasks/references/errors.md` — BM-45 adds no app call and no refusal code
-- `templates/instructions/*.md` — the templates carry only the five required keys, no optional line (no `design:` either), so the ux line is not added
-- `plugins/bandit/skills/project/assets/instructions/*.md` — the shipped copies of the templates above, unchanged with them (L5)
-- `plugins/bandit/skills/finance/references/scope.md` — it reads only the finance line
-- `plugins/bandit-dev/skills/sprint/references/templates.md` — plan step 2's UX findings are fix rows in the step's row; no paper's shape changes; Journey lines reach the test plan as Acceptance lines already do
-- `plugins/bandit-dev/skills/sprint/references/execute.md` — the build reads the plan and the Spec as before; Journey lines are Acceptance lines
-- `plugins/bandit-dev/agents/plan-reviewer.md` — pass 2 already checks every acceptance line has its proof, Journey lines included
-- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` — no new paper and no new ledger field
-- `tests/fixture-notes/InstructionsGood/**` — no paper shape changed
-- `tests/fixture-notes/InstructionsBad/**` — no paper shape changed
-- `docs/install.md` — the README change names an agent; the requirements table is unchanged
+- none yet
 
 ## ✅ Before saying done
 

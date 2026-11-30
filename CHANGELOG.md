@@ -7,6 +7,9 @@ All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace s
 ### Changed
 - The experience map reads one way (BM-46): a summary line under the title; places named "{Module} › {Place}" in a product with modules; Not connected opens with what a path is (a way to that same record, never the navigation), lists one-way pairs with the missing direction, and gains a Decision column; a link that opens another record says "lands on" in its Path; the map is a board document from its first draft, filed in a column, never in the Inbox; a first draft is one write, an update one write per changed section. A map in the earlier shape still reads.
 
+### Added
+- The map's review session is a procedure of `/bandit-dev:sprint ux-map` (BM-46): one group per turn (a module, or about twelve places), three things per group (places; long or wrong-landing connections; not-connected pairs answered fix, leave or wrong), corrections written after each group, the fix list shown once at the end and made into cards as the user groups them, principles last and never proposed, `Last verified` on the user's word only.
+
 ## 2.8.1 · 2026-11-30
 
 ### Fixed

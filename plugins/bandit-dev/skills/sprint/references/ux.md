@@ -116,9 +116,37 @@ the product's repository. Gate 0 applies without its Sprints step.
    column): it never waits in the Inbox. An update writes each changed section on its own
    (`notes_update_section`, one call per section). `Last verified` stays `never` on a draft, and on an
    update it is set back to `never` with the date of the draft in How verified. Read it back.
-7. **Report** in a few lines: where the map is, what changed, the Could not read lines, and the owed
-   lines (below). Then offer the review session; on the user's corrections, write them and set
-   `Last verified`.
+7. **Report** in a few lines: where the map is, its column, what changed, the Could not read lines, and
+   the owed lines (below). Then offer the review session (below); on the user's yes, run it.
+
+## The review session
+
+The map goes through the user, group by group, with `ux-map` in the same chat. It is what makes the map
+right: only the user knows what belongs together. Every message is short enough to read on a tablet:
+tables, and one question block at the end.
+
+1. **Groups.** A product with modules: one module per turn. Otherwise groups of about twelve places, in
+   the order of the Places table. Say how many groups there are, then start.
+2. **One group per turn, three things only, then stop:**
+   1. Its places: a table of name and what lives there; ask what is missing, misnamed or wrong.
+   2. Its connections that take more than one step, and any that lands on another record than the one
+      named (`lands on` in Path). Nothing else of Connections.
+   3. Its Not connected pairs, the one-way ones included, numbered; the user answers each with one word:
+      `fix`, `leave` or `wrong`.
+3. **After the answers:** re-read in the repository (read-only, through the search agent) anything the user
+   called wrong, before changing it; then write the corrections into the map (`notes_update_section`, one
+   call per changed section) and `leave` into Decision. A `fix` goes on the fix list, not into Decision
+   yet, and no card is made. Say in two lines what changed, then wait for the user to say next.
+4. **After the last group:** show the whole fix list once, one row per pair. The user says which become
+   cards and how they group. Make those cards as the user grouped them (through bandit:tasks), then write
+   `fix → {card id}` into each pair's Decision. A pair the user drops from the list is `leave`.
+5. **Principles last.** Ask for the product's standing rules; propose none. The user's own words from this
+   review may be quoted back and offered as a principle, saying where they were said. Write the ones the
+   user keeps, each with where it came from.
+6. **Verified on the user's word only.** When the user says the map is right: `Last verified {date}`,
+   `How verified: reviewed with the user on {date}`, and a Change log line naming the groups reviewed and
+   the cards made. A session that stops before the last group keeps `Last verified never` and says in the
+   Change log which groups are done; the next session starts at the first group not done.
 
 ## `ux-review`
 

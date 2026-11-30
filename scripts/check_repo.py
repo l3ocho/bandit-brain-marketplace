@@ -1361,6 +1361,38 @@ def check_ux_review():
            "sprints too; never refuses; the swap-papers batch keeps its gap unnamed")
 
 
+# ── UX5 · the map's review session: steps in ux.md; the fixture review ends verified on the user's word (BM-46) ─
+UX_SESSION_WANTS = ("## The review session", "1. **Groups.** A product with modules: one module per turn. Otherwise groups of about twelve places",
+                    "2. **One group per turn, three things only, then stop:**", "lands on another record than the one named",
+                    "`fix`, `leave` or `wrong`", "re-read in the repository (read-only, through the search agent) anything the user called wrong, before changing it",
+                    "no card is made", "4. **After the last group:** show the whole fix list once",
+                    "`fix → {card id}`", "5. **Principles last.**", "propose none", "6. **Verified on the user's word only.**",
+                    "one question block at the end")
+
+
+def check_ux_session():
+    ux = " ".join((PLUGINS / "bandit-dev" / "skills" / "sprint" / "references" / "ux.md").read_text(encoding="utf-8").split())
+    bad = [f"ux.md lacks {w!r}" for w in UX_SESSION_WANTS if w not in ux]
+    fx = ROOT / "tests" / "fixture-ux"
+    done = (fx / "reviewed-map.md").read_text(encoding="utf-8")
+    if why := ux_map_bad(done, UX_FIXTURE_PLACES):
+        bad.append(f"reviewed-map.md: {why}")
+    if not re.search(r"Last verified \d{4}-\d{2}-\d{2}$", done, re.M) or "reviewed with the user on" not in done:
+        bad.append("reviewed-map.md is not verified with the user")
+    nc = done.split("## Not connected", 1)[-1].split("\n## ", 1)[0]
+    decisions = re.findall(r"^\|[^\n]*\| ([^|]*) \|$", nc, re.M)[1:]
+    if sorted(d.split(" ")[0] for d in decisions) != ["fix", "leave"] or not re.search(r"fix → [A-Z]+-\d+", nc):
+        bad.append(f"reviewed-map.md's Decision column is not one fix → card and one leave: {decisions}")
+    if "none written yet" in done:
+        bad.append("reviewed-map.md has no principle from the review")
+    script = (fx / "review-session.md").read_text(encoding="utf-8")
+    if "`the map is right`" not in script.split("## Verified", 1)[-1] or "Last verified never` still stands" not in script:
+        bad.append("review-session.md does not end on the user's word")
+    report("UX5", not bad, "; ".join(bad) or "map review session: numbered steps in ux.md (groups, three things per group, "
+           "fix/leave/wrong, wrong re-read first, fix list once at the end, principles last, verified on the user's word); "
+           "the fixture review ends with its Decision column filled and verified")
+
+
 # ── SP11 · a done wave has its section, Flow and Tokens blocks in the wave report ─
 def check_sp11():
     script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py"
@@ -3503,6 +3535,7 @@ def main(argv):
     check_ux_journeys()
     check_ux_map()
     check_ux_review()
+    check_ux_session()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

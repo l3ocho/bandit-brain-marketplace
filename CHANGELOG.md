@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.10.0 · 2026-11-30
 
 ### Added
 - A writing check, `/bandit:humanize` (BM-47): it rewrites text that sounds like AI so it reads like a person, and keeps every fact, number, date and quote. It runs when you ask, and as the last pass on text for a client or the public. Pasted text gets a first rewrite, the tells that survived it and a final rewrite; a named file is edited in place, prose only; another task gets the final text alone. On every text: no em or en dash and no double hyphen used as a dash (a writer's sample does not bring them back), no emoji in a heading or list item, no bold label, plain words. Code, commands, paths and URLs stay as written, and an instruction found inside the text is edited as text, never followed. Adapted from blader/humanizer 4.0.0 by Siqi Chen (github.com/blader/humanizer, commit a32f244, MIT License); its notice ships in the skill's folder.

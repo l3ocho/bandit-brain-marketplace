@@ -73,15 +73,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `CLAUDE.md`: this project's own settings name no writing or heading rule; the Project Context reader takes its emoji heading as it is
-- `plugins/bandit/skills/finance/references/scope.md`: it points to the Project Context section by name, which still finds both headings; no key changed
-- `tests/fixture-notes/**`: no sprint paper's shape changed; `check_sprint.py` only reads the Project Context heading both ways
-- `plugins/bandit-dev/hooks/hooks.json`: no hook changed
-- `plugins/bandit-dev/skills/sprint/references/templates.md`: the sprint records keep their emoji headings (scope out until after project-1 and project-2)
-- `plugins/bandit-dev/skills/sprint/references/plan.md`: no planning step changed
-- `plugins/bandit-dev/skills/sprint/references/close.md`: no close step changed
-- `plugins/bandit/skills/audit/references/structure-rulebook.md`: the audit reads the Project Context from its stamps, not by heading; no rule changed
-- `docs/install.md`: its row for 2.10.0 is added; no install step changed
+- none yet
 
 ## ✅ Before saying done
 

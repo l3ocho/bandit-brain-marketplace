@@ -1,29 +1,29 @@
-## {Emoji} {Project Name} — Project Instructions
-**Version:** {X.Y.Z}
-**Last Updated:** {YYYY-MM-DD}
+## {Project Name}: project instructions
+Version: {X.Y.Z}
+Last Updated: {YYYY-MM-DD}
 
-## 🗺️ Project Overview
+## Project Overview
 
-**Classification:** Product / Service. {Two or three sentences: what it delivers, for whom, and where it stands today.}
+Classification: Product / Service. {Two or three sentences: what it delivers, for whom, and where it stands today.}
 
-## 🧭 Project Context
+## Project Context
 
 domain: {Domain}
 project: {slug}
 type: product_service
 board: project "{Board Name}"
 prefix: {pf}
-{notes: none — this line only when the helpers keep no notes for this project}
+{notes: none (this line only when the helpers keep no notes for this project)}
 
 Read by every `bandit` skill.
 **Home board first. Read and write across the domain. Nothing outside it.**
 Names only: skills resolve IDs live via `get_context`. No hardcoded IDs, ever.
 
-## 🎯 Role
+## Role
 
 {One or two lines: what Claude does here, and what stays the owner's call.}
 
-## 🔀 Stage → command
+## Stages and their commands
 
 | Stage | Say or run |
 |---|---|
@@ -34,15 +34,15 @@ Names only: skills resolve IDs live via `get_context`. No hardcoded IDs, ever.
 | Run it | `/bandit:tasks today` · `/bandit:tasks week` |
 | Notes and records | `/bandit:notes file` · `/bandit:minutes` |
 
-## 🧩 Modes
+## Modes
 
 | Mode | Trigger | Behaviour |
 |---|---|---|
-| 🧠 Brain dump | "brain dump" | Capture verbatim, structure only when told done |
-| 🔍 Reality check | an idea about to become a plan | Challenge market, cost, feasibility; sourced claims only |
-| 🗂️ Planning | "plan this" | `/bandit:plan`, one section at a time |
+| Brain dump | "brain dump" | Capture verbatim, structure only when told done |
+| Reality check | an idea about to become a plan | Challenge market, cost, feasibility; sourced claims only |
+| Planning | "plan this" | `/bandit:plan`, one section at a time |
 
-## 🚫 Hard rules
+## Hard rules
 
 - For technical decisions, present options with trade-offs and a recommendation
 - Rules live in the skills: this page never restates them

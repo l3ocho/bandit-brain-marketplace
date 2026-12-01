@@ -495,7 +495,7 @@ def context_lines(text):
 
 
 CONTEXT_KEY_RE = re.compile(r"^\{?([a-z]+): (.*)$")
-CONTEXT_HEAD_RE = re.compile(r"^## 🧭 Project Context$", re.M)
+CONTEXT_HEAD_RE = re.compile(r"^## (?:🧭 )?Project Context$", re.M)  # the old emoji heading still reads
 
 
 def context_keys(text):
@@ -3295,9 +3295,11 @@ def check_l5():
         lines, words = body.count("\n") + 1, len(body.split())
         if lines > TEMPLATE_MAX_LINES or words > TEMPLATE_MAX_WORDS:
             bad.append(f"{n} {lines} lines / {words} words > one page ({TEMPLATE_MAX_LINES} / {TEMPLATE_MAX_WORDS})")
-        for need in ("## 🧭 Project Context", "Stage → command", "## 🧩 Modes"):
-            if need not in text:
+        for need in (r"^## Project Context$", r"^## Stages and their commands", r"^## Modes$"):
+            if not re.search(need, text, re.M):
                 bad.append(f"{n} lacks `{need}`")
+        if re.search(r"^#{1,6} [^\w\s`*(\[{]", text, re.M) or re.search("[\u2014\u2013]", text):
+            bad.append(f"{n} has an emoji heading or a dash: templates follow bandit:humanize's hard rules")
         if not (shipped / n).exists() or (shipped / n).read_bytes() != (canon / n).read_bytes():
             bad.append(f"{n}: project/assets/instructions copy differs from templates/")
     extra = sorted(p.name for p in shipped.glob("*")) if shipped.is_dir() else []

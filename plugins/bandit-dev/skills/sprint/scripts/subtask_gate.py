@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""PreToolUse hook (board writes): a sprint card gets its build steps as sub-tasks before anything else.
+"""PreToolUse hook (board writes): a card gets its build steps as sub-tasks before its Technical plan.
 
+The rule holds for every card, in a sprint or not. Its homes: bandit:tasks, the Technical plan step
+(references/dev-workflow.md), and bandit-dev:sprint plan steps 7 and 12 for a sprint's commit.
 Two calls are refused with exit 2 (the reason on stderr), so the call never runs:
 
-  1. The sprint's commit, `manage_sprints { action: "move", status: "ready_to_execute" }`, while any card
-     of that sprint has no build step on the board.
-  2. Writing a card's Technical plan (`update_tasks` or `create_tasks` with a description whose
+  1. Writing a card's Technical plan (`update_tasks` or `create_tasks` with a description whose
      `<h2>Technical plan</h2>` section is filled) while that card has no build step.
+  2. The sprint's commit, `manage_sprints { action: "move", status: "ready_to_execute" }`, while any card
+     of that sprint has no build step on the board.
+
+A refused card's line asks for its check lines (references/templates.md → Check lines) only when the record shows
+the card in a sprint: its `get_task` answer's `sprint`, a `get_sprints` answer, `add_cards`, or a card created with a
+`sprintId`. Every card at a sprint's commit is one. A card in no sprint is asked for its build steps alone.
 
 A build step is a sub-task that is not a `Gate:` line, a check line (references/templates.md → Check lines) or an
 approval line (`Tested and approved by you`, alone or followed by `: {card id} {title}`).
@@ -59,6 +65,7 @@ class Record:
 
     def __init__(self):
         self.steps, self.alias, self.sprints, self.titles, self.done = {}, {}, {}, {}, set()
+        self.in_sprint = {}  # card → True (in a sprint) / False (read as in none)
 
     def key(self, ref):
         if not isinstance(ref, str) or not ref.strip():
@@ -73,8 +80,9 @@ class Record:
             return None
         for ref in (uid, key):
             if isinstance(ref, str) and ref != key:
-                if ref in self.steps and key not in self.steps:
-                    self.steps[key] = self.steps.pop(ref)
+                for table in (self.steps, self.in_sprint):
+                    if ref in table and key not in table:
+                        table[key] = table.pop(ref)
                 for cards in self.sprints.values():
                     cards[:] = [key if c == ref else c for c in cards]
                 self.alias[ref] = key
@@ -97,11 +105,13 @@ class Record:
                 self.alias[asked.strip().upper() if SHORT.match(asked.strip()) else asked.strip()] = key  # a former id
             if key:
                 self.steps[key] = [s.get("title") for s in answer.get("subtasks") or [] if isinstance(s, dict)]
+                self.in_sprint[key] = bool(answer.get("sprint"))
                 (self.done.add if answer.get("completed") else self.done.discard)(key)
         elif tool == "get_sprints" and isinstance(answer, dict) and isinstance(answer.get("cards"), list):
             cards = [c for c in answer["cards"] if isinstance(c, dict)]
             self.sprints[answer.get("id") or given.get("sprintId")] = [
                 k for k in (self.learn(c.get("id"), c.get("shortId"), c.get("title")) for c in cards) if k]
+            self.in_sprint.update((k, True) for k in self.sprints[answer.get("id") or given.get("sprintId")])
             self.done |= {self.key(c.get("shortId") or c.get("id")) for c in cards if c.get("completed")}
         elif tool == "manage_subtasks" and given.get("action") == "add":
             self.add_steps(given.get("taskId"), [given.get("title")])
@@ -109,6 +119,8 @@ class Record:
             cards = self.sprints.setdefault(given.get("sprintId"), [])
             refs = given.get("taskIds") if isinstance(given.get("taskIds"), list) else [given.get("taskId")]
             for k in (self.key(r) for r in refs):
+                if k:
+                    self.in_sprint[k] = given["action"] == "add_cards"
                 if k and given["action"] == "add_cards" and k not in cards:
                     cards.append(k)
                 elif k in cards and given["action"] == "remove_card":
@@ -122,6 +134,7 @@ class Record:
                 key = self.learn(result.get("taskId"), result.get("shortId"), item.get("title"))
                 if key:
                     self.steps[key] = [t for t in item.get("subtasks") or [] if isinstance(t, str)]
+                    self.in_sprint[key] = bool(item.get("sprintId"))
                     if item.get("sprintId"):
                         self.sprints.setdefault(item["sprintId"], []).append(key)
 
@@ -178,15 +191,19 @@ def refusal(tool, given, transcript):
             return [f"- The chat has not read this sprint's cards: get_sprints {{ sprintId: \"{given.get('sprintId')}\" }}, "
                     "then get_task each card."]
         missing, unread = owed(record, cards)
+        sprinted = set(missing)
         what = "the sprint cannot be committed"
     elif kind in ("update_tasks", "create_tasks"):
         items = [i for i in given.get("items") or [] if isinstance(i, dict) and plan_filled(i.get("description"))]
         if kind == "create_tasks":
-            missing = [i.get("title") or "a new card" for i in items
-                       if not build_steps(i.get("subtasks")) and not str(i.get("title") or "").startswith(SKIP)]
+            bare = [i for i in items if not build_steps(i.get("subtasks")) and not str(i.get("title") or "").startswith(SKIP)]
+            missing = [i.get("title") or "a new card" for i in bare]
+            sprinted = {i.get("title") or "a new card" for i in bare if i.get("sprintId")}
             unread, what = [], "a card is created with its build steps in `subtasks` when its Technical plan is written"
         elif items:
-            missing, unread = owed(read_record(transcript), [i.get("taskId") for i in items])
+            record = read_record(transcript)
+            missing, unread = owed(record, [i.get("taskId") for i in items])
+            sprinted = {c for c in missing if record.in_sprint.get(c)}
             what = "its Technical plan is written only once its build steps exist"
         else:
             return None
@@ -194,9 +211,10 @@ def refusal(tool, given, transcript):
         return None
     if not missing and not unread:
         return None
+    checks = ", then its check lines last, as a card of a sprint (bandit-dev:sprint references/templates.md → Check lines)"
     return ([f"- {c}: no build step on the board, so {what}. Write its build steps from its plan section as sub-tasks "
              "(manage_subtasks { action: \"add\" }, one line each; an add lands at the top, so add them last to first "
-             "or reorder), then its check lines last (references/templates.md → Check lines), then get_task to read it back."
+             f"or reorder){checks if c in sprinted else ''}, then get_task to read it back."
              for c in missing]
             + [f"- {c}: not read in this chat. get_task {c}; if it already has its build steps, retry." for c in unread])
 
@@ -211,8 +229,9 @@ def main():
     lines = refusal(payload.get("tool_name"), payload.get("tool_input"), payload.get("transcript_path"))
     if not lines:
         return 0
-    print("\n".join(["🧩 Sub-task gate: every sprint card carries its build steps as sub-tasks before its Technical plan "
-                     "and before the sprint is committed (bandit-dev:sprint plan, steps 7 and 12).", *lines,
+    print("\n".join(["🧩 Sub-task gate: a card carries its build steps as sub-tasks before its Technical plan is written "
+                     "(bandit:tasks, the Technical plan step), and every card of a sprint before the sprint is committed "
+                     "(bandit-dev:sprint plan, steps 7 and 12).", *lines,
                      "Then retry this call. Say in your reply which cards got their build steps."]), file=sys.stderr)
     return 2
 

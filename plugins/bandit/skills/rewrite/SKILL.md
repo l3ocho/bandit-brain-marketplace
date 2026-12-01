@@ -15,18 +15,18 @@ there: no questions, no new ideas.
 | Step | Does | Reference |
 |---|---|---|
 | 1 · Ingest and audit | Inventory, structure, redundancy map, data type per chunk, unclear spots | `references/rewrite.md` |
-| 2 · Design the structure | Heading outline, H1–H4, one emoji landmark per heading | `references/rewrite.md` |
+| 2 · Design the structure | Heading outline, H1 to H4, plain headings that name each section | `references/rewrite.md` |
 | 3 · Write | Gather, merge, rewrite plainly, format by data type | `references/rewrite.md` |
-| 4 · Final pass | Dedup, heading scan, length, consistency; then output and open questions | `references/rewrite.md` |
+| 4 · Final pass | Dedup, heading scan, length, consistency, bandit:humanize's writing rules; then output and open questions | `references/rewrite.md` |
 
 ## Hard rules
 
-1. **Nothing added.** Expand only what is there; a gap goes into `## ❓ Open questions` at the end,
+1. Nothing added. Expand only what is there; a gap goes into `## Open questions` at the end,
    with an offer to run `/bandit:clarify` on it
-2. **Nothing dropped.** The final pass checks every inventory item made it in
-3. **Format follows the data:** tables for comparisons, numbered lists for sequences, checkboxes for actions
-4. **Code stays as written:** structure the text around it
-5. **Deliver the file** (inline for short input). Saving it as a note goes through bandit:notes
+2. Nothing dropped. The final pass checks every inventory item made it in
+3. Format follows the data: tables for comparisons, numbered lists for sequences, checkboxes for actions
+4. Code stays as written: structure the text around it
+5. Deliver the file (inline for short input). Saving it as a note goes through bandit:notes
 
 ## Gotchas
 

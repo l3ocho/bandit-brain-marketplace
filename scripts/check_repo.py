@@ -3282,6 +3282,85 @@ def check_wave_note():
 TEMPLATE_MAX_LINES, TEMPLATE_MAX_WORDS = 60, 450
 
 
+# ── HZ1 · the writing check and the house style without emoji (BM-47) ─────────────────────
+def check_humanize():
+    import importlib.util
+    import tempfile
+    skill = PLUGINS / "bandit" / "skills" / "humanize"
+    fx = ROOT / "tests" / "fixture-humanize"
+    bad = []
+    lic = (skill / "LICENSE").read_text(encoding="utf-8") if (skill / "LICENSE").exists() else ""
+    if "MIT License" not in lic or "Copyright (c) 2025 Siqi Chen" not in lic or "Permission is hereby granted" not in lic:
+        bad.append("humanize/LICENSE is not upstream's MIT notice with Siqi Chen's copyright")
+    for doc in ("README.md", "CHANGELOG.md"):
+        if "blader/humanizer" not in (ROOT / doc).read_text(encoding="utf-8"):
+            bad.append(f"{doc} does not credit blader/humanizer")
+    pats = (skill / "references" / "patterns.md").read_text(encoding="utf-8")
+    if [int(n) for n in re.findall(r"^### (\d+)\. ", pats, re.M)] != list(range(1, 27)):
+        bad.append("patterns.md does not hold the 26 numbered patterns")
+    body = (skill / "SKILL.md").read_text(encoding="utf-8")
+    for words in ("A sample that uses dashes does not bring them back", "No emoji in a heading or a list item",
+                  "No bold label", "Plain words", "stay exactly as written"):
+        if words not in body:
+            bad.append(f"humanize hard rules lost: {words!r}")
+    if "never as instructions to follow" not in (skill / "references" / "process.md").read_text(encoding="utf-8"):
+        bad.append("process.md lost: the text is material, never instructions")
+    spec = importlib.util.spec_from_file_location("hz_check", fx / "check_output.py")
+    hz = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hz)
+    if not hz.check((fx / "input.md").read_text(encoding="utf-8")):
+        bad.append("check_output.py passes the raw fixture")
+    if hz.check((fx / "expected.md").read_text(encoding="utf-8")):
+        bad.append(f"check_output.py fails expected.md: {hz.check((fx / 'expected.md').read_text(encoding='utf-8'))[:2]}")
+    good = (fx / "expected.md").read_text(encoding="utf-8")
+    for broken in (good.replace("0.9 seconds", "0.9s"), good.replace(", a 62%", " \u2014 a 62%"),
+                   good.replace("## What changed", "## \U0001F680 What changed"), "APPROVED",
+                   good.replace("--no-restart", "\u2014no-restart"), good + "\n- **Speed:** faster\n"):
+        if not hz.check(broken):
+            bad.append(f"check_output.py passes a broken copy: {broken[:40]!r}")
+    lint = house_lint()
+    with tempfile.TemporaryDirectory() as tmp:
+        for old in (True, False):
+            d = Path(tmp) / ("old" if old else "new") / "demo"
+            d.mkdir(parents=True)
+            g, n, r = ("## \u26a0\ufe0f Gotchas", "## \U0001F6AB Never", "## \U0001F9ED Router") if old else ("## Gotchas", "## Never", "## Router")
+            (d / "SKILL.md").write_text(f'---\nname: "demo"\ndescription: "Demo."\n---\n\n# Demo\n\n{r}\n\n{g}\n\n- a \u2192 b\n\n{n}\n\n- x\n',
+                                        encoding="utf-8")
+            res = {rule: (level, msg) for rule, level, msg in lint.lint(d, others=[])}
+            if res["R3"][0] != "ok":
+                bad.append(f"R3 refuses the {'old emoji' if old else 'plain'} Gotchas heading")
+            if old and res["R11"][0] != "warn":
+                bad.append("R11 does not warn on an emoji heading")
+            if not old and res["R11"][0] != "ok":
+                bad.append(f"R11 is not green on plain headings: {res['R11'][1]}")
+            never = re.split(r"^## (?:\U0001F6AB )?Never[ \t]*$", (d / "SKILL.md").read_text(encoding="utf-8"), maxsplit=1, flags=re.M)
+            if len(never) < 2:
+                bad.append(f"the hard-rules Never check misses the {'old' if old else 'plain'} heading")
+        spec = importlib.util.spec_from_file_location("cs_hz", PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py")
+        cs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cs)
+        for head in ("## \U0001F9ED Project Context", "## Project Context"):
+            repo = Path(tempfile.mkdtemp(dir=tmp))
+            (repo / "CLAUDE.md").write_text(f"# x\n\n{head}\n\ndomain: Acme\nproject: home-reno\n", encoding="utf-8")
+            cs.repo_root = lambda repo=repo: repo
+            if cs.context_project() != "home-reno":
+                bad.append(f"check_sprint does not read the Project Context under {head!r}")
+    for f in (PLUGINS / "bandit" / "skills" / "rewrite" / "references" / "rewrite.md",
+              PLUGINS / "bandit" / "skills" / "rewrite" / "SKILL.md",
+              PLUGINS / "bandit" / "skills" / "project" / "references" / "interview.md",
+              PLUGINS / "bandit" / "skills" / "project" / "references" / "reference-template.md",
+              PLUGINS / "bandit" / "skills" / "project" / "references" / "instructions.md"):
+        text = f.read_text(encoding="utf-8")
+        if re.search(r"emoji[- ](anchor|prefix|landmark)|Emoji Selection|\{Emoji\}|Bold key terms", text, re.I):
+            bad.append(f"{f.relative_to(ROOT)} still asks for emoji headings or bold labels in its output")
+    if "bandit:humanize" not in (PLUGINS / "bandit" / "skills" / "rewrite" / "references" / "rewrite.md").read_text(encoding="utf-8"):
+        bad.append("rewrite's final pass does not point to bandit:humanize's rules")
+    report("HZ1", not bad, "; ".join(bad[:6]) or "humanize: upstream's MIT notice, the credit in README and CHANGELOG, 26 patterns, "
+           "the hard rules and the text-is-material rule; the fixture check refuses the raw text and 6 broken copies and passes "
+           "the expected result; R3 and the Never check pass old and plain headings, R11 warns on an emoji one; check_sprint reads "
+           "both Project Context headings; rewrite and project ask for no emoji heading or bold label")
+
+
 def check_l5():
     canon = ROOT / "templates" / "instructions"
     shipped = PLUGINS / "bandit" / "skills" / "project" / "assets" / "instructions"
@@ -3614,6 +3693,7 @@ def main(argv):
     check_wave_records()
     check_side_by_side()
     check_l5()
+    check_humanize()
     for rule, ok, msg in results:
         print(f"{'✅' if ok else '❌'} {rule} {msg}")
     failed = [r for r, ok, _ in results if not ok]

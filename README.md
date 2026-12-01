@@ -25,7 +25,7 @@
 - 📥 **Capture and triage**: brain dumps become cards; every card leaves the inbox with its fields answered and its date set last
 - 🗺️ **Domain-aware**: each project works its own board first, reads and writes across its domain, and never sees anything outside it
 - 💰 **Money from chat**: log spending in plain words, import a bank CSV with a preview, sort the uncategorised, run the budget month, bills and reconciliation, track investments (room, market values, goals), and see net worth as the app's labelled estimate, never a figure Claude converted
-- 🗂️ **Notes that file themselves**: one set of note conventions in the app's Notes, meeting minutes from a recording, clean rewrites of messy text
+- 🗂️ **Notes that file themselves**: one set of note conventions in the app's Notes, meeting minutes from a recording, clean rewrites of messy text, and a writing check that makes text read like a person wrote it
 - 🧭 **From idea to plan**: clarify a fuzzy idea, write a project plan and architecture, break it into a gap-checked WBS
 - 🏃 **A sprint pipeline with gates**: plan in waves, an independent plan review, one subagent per wave, test, debug, release on your word
 - 🧱 **Rules as code**: structure audits are scored by a script, sprints by a checker, and this repo by its own gate
@@ -34,7 +34,7 @@
 
 | Plugin | For | Contents | Runs on |
 |---|---|---|---|
-| **`bandit`** | Everyone | 9 skills: `tasks` · `notes` · `project` · `audit` · `clarify` · `rewrite` · `plan` · `minutes` · `finance` | Claude.ai + Claude Code |
+| **`bandit`** | Everyone | 10 skills: `tasks` · `notes` · `project` · `audit` · `clarify` · `rewrite` · `humanize` · `plan` · `minutes` · `finance` | Claude.ai + Claude Code |
 | **`bandit-dev`** | Developers | Skills `sprint` and `testdata` · agents `plan-reviewer`, `ux-reviewer` and `wave-records` · hooks: sprint checker (Stop), credential guard (PreToolUse, on with a `guard` section in `bandit.yaml`), stop gate (Stop, on with a `stop` section), dependency gate (PostToolUse on board links, always on), sub-task gate (PreToolUse on the sprint commit and Technical plans, always on), completion gate (PreToolUse on card updates: a sprint card is completed only once every sub-task is ticked, always on), description gate (PreToolUse on card writes, always on), note reply (PostToolUse on note writes: on an app from before note writes answered short, the records agent still gets the short answer). Needs `bandit` | Claude Code |
 | **`bandit-maker`** | Maintainers | Skill `skill`: create, evaluate and lint skills to the house standard | Claude Code |
 
@@ -97,6 +97,7 @@ Then `/plugin` → Marketplaces → `bandit-brain` → **Enable auto-update** (o
 | 2.8.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the UX journeys use no newer tool | same |
 | 2.8.1 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the UX journeys use no newer tool | same |
 | 2.9.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the UX tooling (map, review session, review log) uses only note tools the app already has (`notes_file`, `notes_update_section`) | same |
+| 2.10.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the writing check (`humanize`) and the house style use no app tool | same |
 | 1.1.0 | v0.55.0 | same |
 | 1.0.2 | v0.55.0 | same |
 | 1.0.1 | v0.55.0 | same |
@@ -179,7 +180,7 @@ Work happens on `development`; `main` moves only at a release. Every skill stays
 
 ## 📄 License
 
-[MIT](LICENSE). `plugins/bandit-maker/skills/skill/` keeps its upstream Apache 2.0 [`LICENSE.txt`](plugins/bandit-maker/skills/skill/LICENSE.txt).
+[MIT](LICENSE). `plugins/bandit-maker/skills/skill/` keeps its upstream Apache 2.0 [`LICENSE.txt`](plugins/bandit-maker/skills/skill/LICENSE.txt). `plugins/bandit/skills/humanize/` is adapted from [blader/humanizer](https://github.com/blader/humanizer) 4.0.0 by Siqi Chen (MIT) and keeps its [`LICENSE`](plugins/bandit/skills/humanize/LICENSE).
 
 <div align="center">
 <sub>Made by <a href="https://banditlabs.ca">Bandit Labs</a> 🦝</sub>

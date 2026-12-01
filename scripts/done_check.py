@@ -50,7 +50,7 @@ def main(argv):
     tracked = set(git("ls-files").split()) | changed
     text = MAP.read_text(encoding="utf-8")
 
-    checked = dict(re.findall(r"^- `([^`]+)` — (.+)$", section(text, "## ☑️ Checked, nothing to change"), re.M))
+    checked = dict(re.findall(r"^- `([^`]+)`(?: — |: )(.+)$", section(text, "## ☑️ Checked, nothing to change"), re.M))  # a colon, or the older dash
     print(f"Changed since {base}: {len(changed)} files\n")
     open_rows = 0
     for when, also, enforced in rows(section(text, "## 📋 The map")):

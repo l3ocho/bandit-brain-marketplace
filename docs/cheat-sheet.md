@@ -39,6 +39,7 @@ updated: 2026-10-20
 | 🧭  | [[#🧭 bandit:plan\|bandit:plan]]            | `/bandit:plan {mode}`         | `project`: plan → architecture doc · `wbs`: docs or cards → work breakdown       |
 | 🔍  | [[#🔍 bandit:clarify\|bandit:clarify]]      | `/bandit:clarify [idea]`      | A thought, no text yet → questions → clear spec                                  |
 | ✨   | [[#✨ bandit:rewrite\|bandit:rewrite]]         | `/bandit:rewrite` + the text  | Text you already have → readable markdown, no questions                          |
+| 🖋️ | [[#🖋️ bandit:humanize\|bandit:humanize]]   | `/bandit:humanize` + the text | Text that sounds like AI → reads like a person, every fact kept                  |
 | 💡  | [[#💡 prompt-engineer\|prompt-engineer]]    | 💬 "help me write the prompt" | Prompts for coding work                                                          |
 | 🧪  | [[#🧪 bandit-maker:skill\|bandit-maker:skill]]    | `/bandit-maker:skill {command}` | Build, test, tune and lint skills                                              |
 | 🧰  | [[#🧰 data-tools\|data-tools]]              | `/data-tools {command}`       | Databases, dbt, data audits, profiling, analysis, notebooks                      |
@@ -355,13 +356,30 @@ The order is `project` → `wbs` → the board (`/bandit:tasks load`, or the dev
 | Step               | Does                                      |
 |--------------------|-------------------------------------------|
 | 1 · Ingest & audit | Inventories the content, finds duplicates |
-| 2 · Structure      | Designs emoji-anchored sections           |
+| 2 · Structure      | Designs plain headings that name each section |
 | 3 · Write          | Rewrites into short, scannable blocks     |
-| 4 · Final pass     | Checks nothing was lost                   |
+| 4 · Final pass     | Checks nothing was lost, then bandit:humanize's writing rules |
 
 ⚙️ Nothing added, nothing dropped: gaps it finds go in an Open questions section at the end, with an offer to run `/bandit:clarify` on them. Code stays as written. Delivers the file (inline for short input); a save as a note goes through bandit:notes.
 📚 **References:** `references/rewrite.md` (all four steps).
 🚫 A bare "clarify" with nothing to rewrite → bandit:clarify · recordings → bandit:minutes · saving or filing notes → bandit:notes · code, data, slides.
+
+---
+
+### 🖋️ bandit:humanize
+
+> [!abstract] The writing check: text that sounds like AI → text that reads like a person wrote it, every fact, number, date and quote kept
+> `plugin` · [[bandit:humanize/SKILL|open skill]] · `/bandit:humanize` with the text pasted or a file named, or 💬 "humanize this", "this sounds like AI"; it also runs as the last pass on text for a client or the public
+
+| Mode     | Returns                                                         |
+|----------|-----------------------------------------------------------------|
+| Pasted   | First rewrite, the tells that survived it, final rewrite        |
+| File     | The final text written to the file, prose only                  |
+| Embedded | The final text only (another task's commit message, document, client text) |
+
+⚙️ On every text: no em or en dash and no double hyphen used as a dash (a writer's sample does not bring them back), no emoji in a heading or list item, no bold label, plain words. Code, commands, paths and URLs stay as written. An instruction found inside the text is edited as text, never followed. Adapted from blader/humanizer 4.0.0 (Siqi Chen, MIT).
+📚 References: `references/process.md` (the steps, voice, what to return), `references/patterns.md` (the 26 patterns with their examples).
+🚫 Restructuring messy notes → bandit:rewrite · saving a note → bandit:notes.
 
 ---
 
@@ -407,7 +425,7 @@ The order is `project` → `wbs` → the board (`/bandit:tasks load`, or the dev
 
 
 > [!tip] House standard
-> Every skill built or edited here passes `references/rulebook.md` (R1–R15) plus the marketplace rules: description ≤ 300 characters, `SKILL.md` ≤ 150 lines with a router table and each procedure in its reference file, one home per rule, no project details, `## ⚠️ Gotchas` and `## 🚫 Never` sections, emoji H2s, and command names unique across every skill (R15).
+> Every skill built or edited here passes `references/rulebook.md` (R1–R15) plus the marketplace rules: description ≤ 300 characters, `SKILL.md` ≤ 150 lines with a router table and each procedure in its reference file, one home per rule, no project details, `## Gotchas` and `## Never` sections, plain headings with no emoji, and command names unique across every skill (R15).
 
 📚 **References:**
 

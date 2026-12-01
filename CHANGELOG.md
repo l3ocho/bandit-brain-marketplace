@@ -7,6 +7,11 @@ All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace s
 ### Added
 - A writing check, `/bandit:humanize` (BM-47): it rewrites text that sounds like AI so it reads like a person, and keeps every fact, number, date and quote. It runs when you ask, and as the last pass on text for a client or the public. Pasted text gets a first rewrite, the tells that survived it and a final rewrite; a named file is edited in place, prose only; another task gets the final text alone. On every text: no em or en dash and no double hyphen used as a dash (a writer's sample does not bring them back), no emoji in a heading or list item, no bold label, plain words. Code, commands, paths and URLs stay as written, and an instruction found inside the text is edited as text, never followed. Adapted from blader/humanizer 4.0.0 by Siqi Chen (github.com/blader/humanizer, commit a32f244, MIT License); its notice ships in the skill's folder.
 
+### Changed
+- The house style has no emoji headings and no bold labels (BM-47). The skill rulebook asks for plain headings in sentence case, and the lint warns on a heading that opens with an emoji. Every shipped skill's headings lost their emoji. Old files keep theirs and still pass: the Gotchas and Never checks, the sprint checker and the Project Context reader take both forms.
+- `bandit:rewrite` writes plain headings that name each section and no bold labels, and its final pass runs the writing check's rules (BM-47).
+- `bandit:project` writes instructions without emoji headings, bold labels or dashes (BM-47): the one-page templates start with "{Project Name}: project instructions", the Project Context heading is `## Project Context` (an older `## 🧭 Project Context` is still read), and the Environment heading is `## Environment`.
+
 ## 2.9.0 · 2026-11-30
 
 ### Changed

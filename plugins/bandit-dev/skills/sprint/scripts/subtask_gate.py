@@ -24,6 +24,10 @@ and an id `get_task` was asked for that the card no longer carries (a former or 
 A card the record has not read is refused too, with the read that settles it (`get_task`), so a card that
 already has its build steps passes on the next try.
 
+Which record: inside a helper agent the hook input carries `agent_id` and `transcript_path` still names the main
+chat's file, so the helper's own record is read, through the completion gate's `record_path` (one function for both
+gates); the main file when that record is missing.
+
 Skipped: the debug card (title `Debug: …`) and a completed card.
 Silent on every other call, and when the payload cannot be read.
 """
@@ -34,6 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dependency_gate import answer_of, refused  # noqa: E402  (one reader of a tool's answer)
+from completion_gate import record_path  # noqa: E402  (one finder of the calling chat's record)
 
 TOOL = re.compile(r"^mcp__.+__(manage_sprints|update_tasks|create_tasks|get_task|get_sprints|manage_subtasks)$")
 COMMIT = "ready_to_execute"
@@ -226,7 +231,7 @@ def main():
         return 0
     if not isinstance(payload, dict):
         return 0
-    lines = refusal(payload.get("tool_name"), payload.get("tool_input"), payload.get("transcript_path"))
+    lines = refusal(payload.get("tool_name"), payload.get("tool_input"), record_path(payload))
     if not lines:
         return 0
     print("\n".join(["🧩 Sub-task gate: a card carries its build steps as sub-tasks before its Technical plan is written "

@@ -152,7 +152,7 @@ class Record:
 
 
 def record_path(payload):
-    """The record of the chat making the call: a subagent's own file when the input names one."""
+    """The record of the chat making the call: a subagent's own file when the input names one. The sub-task gate uses it too."""
     main = payload.get("transcript_path")
     agent = payload.get("agent_id")
     if isinstance(main, str) and isinstance(agent, str) and agent.strip():

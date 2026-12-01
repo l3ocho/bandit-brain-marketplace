@@ -73,11 +73,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `plugins/bandit-dev/hooks/hooks.json`: BM-48 keeps both gates' scripts, events and matchers; nothing to register.
-- `plugins/bandit-dev/skills/sprint/references/plan.md`: steps 7 and 12 still say what the gate does at the commit and before a Technical plan; no wording quoted the old refusal.
-- `plugins/bandit-dev/skills/sprint/references/templates.md`: the four check lines are unchanged; the refusal now points to them only for a sprint card.
-- `plugins/bandit/skills/tasks/references/dev-workflow.md`: the Technical plan step already says the gate refuses a Technical plan written before the build steps, on any card; the refusal now names this step.
-- `README.md`: "sub-task gate (PreToolUse on the sprint commit and Technical plans, always on)" and the completion gate's line still hold.
+- none yet
 
 ## ✅ Before saying done
 

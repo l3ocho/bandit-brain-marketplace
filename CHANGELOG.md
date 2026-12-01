@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.10.1 · 2026-12-01
 
 ### Fixed
 - The sub-task gate says what it does (BM-48). It refuses a Technical plan on any card with no build step, in a sprint or not, as `bandit:tasks` says; its refusal spoke of "every sprint card" and asked every card for a sprint's check lines, so an agent on a card in no sprint took it for a fault. The refusal now names both homes of the rule (the Technical plan step of `bandit:tasks`, and sprint plan steps 7 and 12 for the commit) and asks for check lines only on a card the chat has read as in a sprint. What it refuses does not change.

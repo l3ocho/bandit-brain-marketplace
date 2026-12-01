@@ -2881,7 +2881,7 @@ def check_dependency_gate():
            "with its gate, a lands-after link and other tools; a card titled Sprint … gets its notice like any card)")
 
 
-# ── SB1 · a sprint card gets its build steps before its Technical plan and before the commit (BB-451) ─
+# ── SB1 · a card gets its build steps before its Technical plan, a sprint's cards before the commit (BB-451, BM-48) ─
 def check_subtask_gate():
     import tempfile
     sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
@@ -2896,20 +2896,23 @@ def check_subtask_gate():
     plan = " ".join((sprint / "references" / "plan.md").read_text(encoding="utf-8").split())
     if not re.search(r"\*\*first\*\* write its \*\*build steps\*\*.*?\*\*Only then\*\* fill the card's `Technical plan`", plan):
         bad.append("plan.md step 7: the build steps are not written before the Technical plan")
+    if "def record_path" in script.read_text(encoding="utf-8"):
+        bad.append("subtask_gate.py has its own record_path: it uses the completion gate's, one function for both")
 
-    def card(short, uid, subtasks=(), title="Build it", completed=False):
-        return {"id": uid, "shortId": short, "title": title, "completed": completed,
+    def card(short, uid, subtasks=(), title="Build it", completed=False, sprint=None):
+        return {"id": uid, "shortId": short, "title": title, "completed": completed, "sprint": sprint,
                 "subtasks": [{"id": f"s{i}", "title": t, "completed": False} for i, t in enumerate(subtasks)]}
 
-    def chat(name, *calls):
-        """A recorded chat: each call is (tool, input, answer)."""
+    def chat(name, *calls, where=None):
+        """A recorded chat: each call is (tool, input, answer); `where` is the file's path when it is not the default."""
         lines = []
         for i, (tool, given, answer) in enumerate(calls):
             lines.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "id": f"t{i}", "name": f"mcp__board__{tool}", "input": given}]}})
             lines.append({"type": "user", "message": {"content": [
                 {"type": "tool_result", "tool_use_id": f"t{i}", "content": [{"type": "text", "text": json.dumps(answer)}]}]}})
-        path = Path(d) / f"{name}.jsonl"
+        path = Path(where or Path(d) / f"{name}.jsonl")
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("".join(json.dumps(x) + "\n" for x in lines))
         return str(path)
 
@@ -2927,9 +2930,14 @@ def check_subtask_gate():
                                            "tool_input": {"items": [{"taskId": ref, "description": desc}]}}
     create = lambda **item: {"tool_name": "mcp__board__create_tasks",  # noqa: E731
                              "tool_input": {"items": [{"title": "New", "description": filled, **item}]}}
+    in_sprint = ("get_task", {"taskId": "AB-1"}, card("AB-1", "u-1", sprint={"id": "sp-1", "name": "one"}))
+    with_steps = ("get_task", {"taskId": "AB-1"}, card("AB-1", "u-1", ["Write the query"]))
     with tempfile.TemporaryDirectory() as d:
+        main = chat("main")
+        chat("sub", with_steps, where=Path(main[:-6]) / "subagents" / "agent-a1.jsonl")
         cases = [
             ("commit, a card with no sub-task", 2, "AB-1: no build step", commit, chat("c1", read_sprint, bare)),
+            ("commit asks for check lines", 2, "then its check lines last", commit, chat("c1b", read_sprint, bare)),
             ("commit after a build step was added", 0, "", commit, chat("c2", read_sprint, bare, add("Write the query"))),
             ("commit with only a gate and the approval line", 2, "AB-1: no build step", commit,
              chat("c3", read_sprint, bare, add("Tested and approved by you"), add("Gate: AB-9 delivered before deploy"))),
@@ -2959,14 +2967,32 @@ def check_subtask_gate():
              chat("c15", ("get_task", {"taskId": "ab-t7"}, card("AB-12", "u-1", ["Write the query"])))),
             ("Technical plan by a temporary id, no build step", 2, "AB-T7: no build step", plan_write("ab-t7"),
              chat("c16", ("get_task", {"taskId": "AB-T7"}, card("AB-T7", "u-1")))),
+            ("Technical plan, a card in a sprint, asks for check lines", 2, "then its check lines last",
+             plan_write("AB-1"), chat("c17", in_sprint)),
+            ("Technical plan, a card added to a sprint, asks for check lines", 2, "then its check lines last",
+             plan_write("AB-1"), chat("c18", bare, ("manage_sprints", {"action": "add_cards", "sprintId": "sp-1",
+                                                                       "taskIds": ["u-1"]}, {"ok": True}))),
+            ("created in a sprint with no build step asks for check lines", 2, "then its check lines last",
+             create(sprintId="sp-1"), chat("c19")),
+            ("a helper's own record is read", 0, "", {**plan_write("AB-1"), "agent_id": "a1"}, main),
+            ("the main record alone does not hold the helper's read", 2, "get_task AB-1", plan_write("AB-1"), main),
+            ("no helper record: the main record is read", 2, "AB-1: no build step",
+             {**plan_write("AB-1"), "agent_id": "zz"}, chat("c20", bare)),
         ]
+        no_sprint = [(plan_write("AB-1"), chat("c21", bare)), (create(), chat("c22"))]
         for label, code, text, payload, transcript in cases:
             got, out = run_hook(script, {**payload, "transcript_path": transcript}, ROOT)
             if got != code or text not in out:
                 bad.append(f"{label} → {got} {out[-100:]!r}")
+        for payload, transcript in no_sprint:  # a card in no sprint: refused, never called a sprint card, no check lines
+            got, out = run_hook(script, {**payload, "transcript_path": transcript}, ROOT)
+            if got != 2 or "sprint card" in out or "check lines" in out or "bandit:tasks" not in out:
+                bad.append(f"a card in no sprint → {got} {out[-160:]!r}")
     report("SB1", not bad, "; ".join(bad) or f"sub-task gate: registered on the board writes, plan step 7 puts the build "
-           f"steps first, {len(cases)} recorded chats (commit and Technical plan refused naming the card without a build "
-           "step or not read; gate, check and approval lines and refused adds do not count; debug and completed cards skipped)")
+           f"steps first, {len(cases) + len(no_sprint)} recorded chats (commit and Technical plan refused naming the card "
+           "without a build step or not read; gate, check and approval lines and refused adds do not count; debug and "
+           "completed cards skipped; check lines asked only of a card in a sprint, a card in no sprint never called a "
+           "sprint card; a helper's own record read through the completion gate's record_path, the main one without it)")
 
 
 # ── CP1 · a card of a sprint is completed only once every one of its sub-tasks is ticked (BM-25) ─

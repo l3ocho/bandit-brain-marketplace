@@ -36,8 +36,8 @@ The third is the rule that enforces it, if one does.
 | `docs/bandit-yaml.md` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `bandit.yaml` | — |
 | `plugins/bandit-dev/hooks/hooks.json` | `README.md` · `docs/decisions.md` | — |
 | `plugins/bandit-dev/skills/sprint/scripts/dependency_gate.py` | `docs/decisions.md` · `README.md` | 🔒 DG1 |
-| `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/plan.md` (steps 7 and 12) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines: the four titles) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (plan-tech) · `README.md` · `docs/decisions.md` (RS29) | 🔒 SB1 |
-| `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines) · `README.md` · `docs/decisions.md` (HK6) | 🔒 CP1 |
+| `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/plan.md` (steps 7 and 12) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines: the four titles) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (plan-tech: the rule's home named in the refusal) · `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` (record_path) · `README.md` · `docs/decisions.md` (RS29, RS67) | 🔒 SB1 |
+| `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines) · `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` (imports record_path) · `README.md` · `docs/decisions.md` (HK6) | 🔒 CP1 |
 | `plugins/bandit-dev/skills/sprint/scripts/description_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit/skills/tasks/references/board.md` (Card descriptions) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Debug card) · `README.md` · `docs/decisions.md` (HK4) | 🔒 DF1 |
 | `plugins/bandit-dev/skills/sprint/scripts/code_changed.py` | `plugins/bandit-dev/skills/sprint/references/templates.md` (Gate order) · `plugins/bandit-dev/skills/sprint/references/debug.md` · `plugins/bandit-dev/skills/sprint/references/release.md` · `plugins/bandit-dev/skills/sprint/references/run.md` · `plugins/bandit-dev/skills/sprint/references/execute.md` · `docs/decisions.md` (RS30) | 🔒 FC1 · GO1 |
 | `plugins/bandit-dev/skills/sprint/scripts/wave_flow.py` | `tests/fixture-logs/**` · `plugins/bandit-dev/skills/sprint/references/templates.md` (the wave report's Flow and Tokens blocks, including tokens by source, hooks and the estimated cost with its price date) · `docs/decisions.md` (RS14, RS26) | 🔒 WF1 |
@@ -73,7 +73,11 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `plugins/bandit-dev/hooks/hooks.json`: BM-48 keeps both gates' scripts, events and matchers; nothing to register.
+- `plugins/bandit-dev/skills/sprint/references/plan.md`: steps 7 and 12 still say what the gate does at the commit and before a Technical plan; no wording quoted the old refusal.
+- `plugins/bandit-dev/skills/sprint/references/templates.md`: the four check lines are unchanged; the refusal now points to them only for a sprint card.
+- `plugins/bandit/skills/tasks/references/dev-workflow.md`: the Technical plan step already says the gate refuses a Technical plan written before the build steps, on any card; the refusal now names this step.
+- `README.md`: "sub-task gate (PreToolUse on the sprint commit and Technical plans, always on)" and the completion gate's line still hold.
 
 ## ✅ Before saying done
 

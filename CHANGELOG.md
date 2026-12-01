@@ -6,7 +6,7 @@ All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace s
 
 ### Fixed
 - The sub-task gate says what it does (BM-48). It refuses a Technical plan on any card with no build step, in a sprint or not, as `bandit:tasks` says; its refusal spoke of "every sprint card" and asked every card for a sprint's check lines, so an agent on a card in no sprint took it for a fault. The refusal now names both homes of the rule (the Technical plan step of `bandit:tasks`, and sprint plan steps 7 and 12 for the commit) and asks for check lines only on a card the chat has read as in a sprint. What it refuses does not change.
-- A helper agent's card writes pass the sub-task gate once the helper has read the card itself (BM-48). Inside a helper the gate read the main chat's record, so it never saw the helper's reads and refused every Technical plan the helper wrote. It now reads the helper's own record, through the same function the completion gate uses, and the main chat's record when the helper's is missing.
+- A helper agent's card writes pass the sub-task gate once the helper has read the card itself (BM-48). Inside a helper the gate read the main chat's record, so it never saw the helper's reads and refused every Technical plan the helper wrote. It now reads the helper's own record, through the same function the completion gate uses, and the main chat's record when the helper's is missing. Checker rule SB1 covers both fixes (cases C202 and C203, decision RS67).
 
 ## 2.10.0 · 2026-11-30
 

@@ -37,6 +37,7 @@
 | 2.8.1 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the UX journeys use no newer tool | same |
 | 2.9.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the UX tooling (map, review session, review log) uses only note tools the app already has (`notes_file`, `notes_update_section`) | same |
 | 2.10.0 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the writing check (`humanize`) and the house style use no app tool | same |
+| 2.10.1 | v0.56.0; Rewards (`coins`, `shop`, `games`) needs the app release after v0.57.0 that ships the Rewards tools; a sprint's papers go into its sprint folder with v0.61.0 (`sprintId` on `notes_create` and `notes_set_fields`); the writing check (`humanize`) and the house style use no app tool; the sub-task gate's fix (BM-48) uses no new app tool | same |
 | 1.1.0 | v0.55.0 | same |
 | 1.0.2 | v0.55.0 | same |
 | 1.0.1 | v0.55.0 | same |

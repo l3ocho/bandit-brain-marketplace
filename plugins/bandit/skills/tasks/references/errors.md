@@ -88,6 +88,11 @@ the app's own refusal set and the tools that return them.
 | `PRICE_CHANGED` | An adult changed the reward's price after the member saw it; nothing was charged | `rewards_buy` | Read the shop again, show the new price, ask again |
 | `NOT_ENOUGH_COINS` | The balance is short; the reason says how many more | `rewards_buy` | Show the reason; never suggest a way around it |
 | `GAME_ENDED` | The game was already ended | `rewards_manage_games` (`update`, `end`) | Say so; an ended game cannot change |
+| `PROJECT_CARD_OUTSIDE` · `PROJECT_SPRINT_OUTSIDE` | The card's, or the sprint's, board is not one the project unifies | `create_tasks`, `update_tasks`, `manage_sprints` (`update`) with `projectId` | Name the project's boards (`get_context` → its `project.boards`); adding a board is the user's call (`manage_boards { action: "add_boards" }`) |
+| `ALREADY_IN_PROJECT` · `SPRINT_IN_PROJECT` · `CARD_IN_OTHER_PROJECT` | The card or sprint is already in another project; one project each | `create_tasks`, `update_tasks`, `manage_sprints` | Name that project; take it out first only on the user's word |
+| `PROJECT_CARD_COMPLETED` · `PROJECT_CARD_REPEATING` · `PROJECT_CARD_UNDER_SPRINT` | A done card, a repeating card, or a card inside a sprint placed in the project cannot be picked | `create_tasks`, `update_tasks` | Say why; a card under a placed sprint is already in the project through its sprint |
+| `PROJECT_HOLDS_NO_CARDS` | A card was sent to a project as its board | `create_tasks`, `update_tasks` | Put it on one of the project's boards (`project.boards`) and pick it in with `projectId` |
+| `NOT_IN_PROJECT` | A `wbsColumnId` for a card or sprint in no project | `update_tasks`, `manage_sprints` | Send `projectId` with it |
 
 ## 🔕 Refusals with no documented code
 

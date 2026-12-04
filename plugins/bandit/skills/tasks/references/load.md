@@ -46,6 +46,8 @@ Read the `board:` line as usual (`references/scope.md`). Load's own behaviour pe
 | `none` | Refuse. The project isn't board-backed |
 | `folder "…"` · `global` | Retired: stop as `references/scope.md` says |
 
+📚 **A project is never loaded into.** A board of kind `project` holds no columns or cards of its own (`references/board.md` → Projects): name it and stop; load into one of the boards it unifies, or make the board first.
+
 🛠️ **Technical home boards are never loaded.** The `board:` board has profile Technical → stop and say cards are created
 one work package at a time through `/bandit:tasks spec` (`references/dev-workflow.md`, B4).
 

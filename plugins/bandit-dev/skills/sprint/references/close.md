@@ -31,7 +31,7 @@ Read the live state first (`get_sprints { sprintId }`, `get_task` for every card
    | Batch cards | completed, Execution column | Done (at delivery; an old-shape sprint: step 1). Sub-tasks all ticked. `stage/ready` stays: stage has no done value |
    | The debug card | effort, complexity, completed | The size the table gives (step 1), complexity Simple; every line ticked; Done |
    | Wave report | Debug section | Its table, a column per cause, and the size line under it |
-   | The sprint | status | `manage_sprints { action: "move", status: "closed" }` from `debugging` (or `executing`), only once every card is complete and nothing open blocks it (a refusal names what is open). Closed is final |
+   | The sprint | status | `manage_sprints { action: "move", status: "closed" }` from `debugging` (or `executing`), only once every card is complete and nothing open blocks it (a refusal names what is open; in a sprint linked to a project, a mark that blocks it, `get_context` → the project's `marks` → `links` with direction `mark_blocks`, waits until the user reaches it: name the mark, never reach it for them). Closed is final |
    | Ledger | Plan steps, Waves | Every row done, each with its evidence |
    | Ledger | Status line | `Closed {date}: {n} of {n} cards delivered and tested by the user` |
    | Handover report | Targets section | The sprint's table from `sprint_targets.py` without `--wave` (`references/templates.md` → Sprint targets), left out when no target is approved; a missed target is already a Lesson |

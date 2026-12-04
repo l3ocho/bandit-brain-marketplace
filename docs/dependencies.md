@@ -20,7 +20,9 @@ The third is the rule that enforces it, if one does.
 | `plugins/bandit/skills/tasks/references/*.md` | `plugins/bandit/skills/tasks/references/errors.md` · `plugins/bandit-dev/skills/sprint/references/*.md` | — |
 | `plugins/bandit/skills/tasks/references/board.md` | `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` · `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` · `plugins/bandit-dev/skills/sprint/scripts/sprint_data.py` (the card id patterns, Card IDs) | 🔒 ID1 |
 | `plugins/bandit-dev/skills/sprint/references/*.md` | `docs/pipeline.md` · `docs/cheat-sheet.md` · `CLAUDE.md` (the "Done means released" rule, the approval line) · `docs/decisions.md` | 🔒 EX1 (plan step 12 checks the Execution board by date) · AP1 (the approval line) · DK1 (the debug card, its moves, Process lines, causes and size) · CK1 (check lines, completion at delivery, approvals on the debug card) |
-| `plugins/bandit/skills/notes/references/conventions.md` | `plugins/bandit/skills/notes/references/storage-app.md` (Places, Fields) · `plugins/bandit/skills/notes/references/model.md` (the inbox rule) · `plugins/bandit/skills/notes/references/commands.md` (lint's Name check) | — |
+| `plugins/bandit/skills/notes/references/conventions.md` | `plugins/bandit/skills/notes/references/storage-app.md` (Places, Fields, the hub note) · `plugins/bandit/skills/notes/references/model.md` (the inbox rule) · `plugins/bandit/skills/notes/references/commands.md` (lint's Name and Board documents checks, onboard) · `plugins/bandit/skills/project/references/onboard.md` · `plugins/bandit/skills/project/references/output.md` · `plugins/bandit-dev/skills/sprint/references/ux.md` (board documents: the hub, the current state, the reference doc, the experience map) | 🔒 BD1 |
+| `plugins/bandit/skills/tasks/references/board.md` | `plugins/bandit/skills/tasks/references/scope.md` · `plugins/bandit/skills/tasks/references/triage.md` · `plugins/bandit/skills/tasks/references/load.md` · `plugins/bandit-dev/skills/sprint/references/plan.md` · `plugins/bandit-dev/skills/sprint/references/close.md` (Projects: how a project is read and never a card's place) | 🔒 PJ1 |
+| `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` | `plugins/bandit-dev/skills/sprint/references/templates.md` (Notes file: its shape, the sprints list, the Stop hook's notices) · `tests/fixture-notes/**` | 🔒 SP1A · SP8 |
 | `plugins/bandit/skills/notes/references/other-skills.md` | `plugins/bandit/skills/minutes/references/notes.md` · `plugins/bandit/skills/plan/references/project.md` · `plugins/bandit/skills/plan/references/wbs.md` · `plugins/bandit/skills/clarify/references/deliver.md` (who writes what: the kinds, places and draft rules these writers follow) | — |
 | `plugins/bandit/skills/notes/references/conclusions.md` | `plugins/bandit/skills/tasks/references/execution.md` (done and Bulk call it) · `plugins/bandit-dev/skills/sprint/references/close.md` (step 1, unattended) · `plugins/bandit/skills/notes/references/other-skills.md` (who writes what) · `plugins/bandit/skills/notes/references/conventions.md` (§13, the brief's headings) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Brief change log) · `tests/cases.md` | — |
 | `plugins/bandit/skills/notes/references/write-safety.md` | `plugins/bandit/skills/notes/references/storage-app.md` | — |
@@ -73,7 +75,21 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `README.md`: names no hub note, notes file or project; its command list is unchanged
+- `docs/pipeline.md`: its stages are unchanged; plan step 2's project line and the notes file are details of `plan.md` and `templates.md`
+- `CLAUDE.md`: the Done and approval rules are unchanged
+- `plugins/bandit/skills/notes/references/model.md`: the inbox rule is unchanged; onboard files board documents straight into a column as it already filed the hub note
+- `plugins/bandit-dev/hooks/hooks.json`: the Stop hook command is unchanged; only what `check_sprint.py --hook` prints changed
+- `plugins/bandit-dev/skills/sprint/references/execute.md`: a wave reads no project and no notes file shape
+- `plugins/bandit-dev/agents/plan-reviewer.md`: the review reads the plan, not plan step 2's reads
+- `plugins/bandit-dev/agents/wave-records.md`: writes papers with `sprintId` as before; the notes file is built by the helper, not the agent
+- `tests/fixture-notes/InstructionsGood/**`: SP16 is unchanged
+- `tests/fixture-notes/InstructionsBad/**`: SP16 is unchanged
+- `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py`: the card id pattern is unchanged (board.md's Card IDs section did not change)
+- `plugins/bandit-dev/skills/sprint/scripts/sprint_data.py`: the card id pattern is unchanged, and it reads no sprints list
+- `plugins/bandit-dev/skills/sprint/references/ux.md`: the experience map already follows the board-document rule word for word (tag, no card, the opening line, `How verified:`)
+- `plugins/bandit/skills/audit/references/structure-rules.yaml`: the rulebook's change is the description of a project's notes in its table, no rule
+- `plugins/bandit/skills/audit/scripts/check_structure.py`: no rule changed
 
 ## ✅ Before saying done
 

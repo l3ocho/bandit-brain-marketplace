@@ -32,7 +32,7 @@ Natural language always works; a request that spans two surfaces reads both file
 |---|---|
 | `references/scope.md` | Before every read or write: the home board, the domain, the `write:` line, filtering the household-wide views |
 | `references/hard-rules.md` | Before any write, by this skill or any other: names, tool limits, field limits, where information goes |
-| `references/board.md` | Board profile, right-sizing, planning variables, tags and tag view, many-card writes, card descriptions, sub-tasks, safety, refusals, what lies outside this skill |
+| `references/board.md` | Board profile, projects, right-sizing, planning variables, tags and tag view, many-card writes, card descriptions, sub-tasks, safety, refusals, what lies outside this skill |
 | `references/errors.md` | A call, or an entry in its `results`, comes back `{ ok: false, code, … }` |
 | `references/gotchas.md` | Once, at the start of a session that writes to the board |
 

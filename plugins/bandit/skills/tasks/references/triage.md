@@ -132,6 +132,8 @@ An `update_tasks` entry places a card the same way for one card or a hundred:
 
 ⛔ **A completed task cannot be moved.** The refusal is not a bug.
 
+📚 **A project is never a destination.** A board of kind `project` holds no cards or columns (`references/board.md` → Projects): file the card on one of the boards it unifies, then pick it into the project with `projectId` when the user wants it there.
+
 ---
 
 ## ✂️ Right-sizing during review

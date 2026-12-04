@@ -46,6 +46,13 @@ Board rules still hold on every board: a locked Spec changes only through `Spec 
    that isn't → stop and say so. No `write:` line → the whole domain.
 4. Keep these sets for the turn. 🔴 **No hardcoded IDs, ever**: a stored ID is a stale ID.
 
+**Projects** (a board of kind `project`, `references/board.md` → Projects) follow the same rule. A
+project in the domain is read whole from `get_context`, but the cards and sprints of a board it
+unifies outside the domain are filtered as above: title, board and state when they block or wait
+for a domain card, otherwise neither shown nor counted. A home board that is a project holds no
+cards: its cards are `list_tasks { projectId }`, and a new card asks which of its boards it lands on
+(`create_tasks` with that `boardId` and the `projectId`), the domain's boards only.
+
 ## 🧹 Filtering the household-wide views
 
 `list_tasks` with `view: "inbox"`, `"execution"`, `"week"` or `"workload"`, and `list_tasks`

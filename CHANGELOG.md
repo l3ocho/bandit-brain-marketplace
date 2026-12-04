@@ -2,6 +2,16 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
+## Unreleased
+
+### Added
+- The helpers read projects (BM-31). Where the app has projects (a project is a kind of board that unifies other boards, with picked cards, linked sprints, WBS columns, marks and working hours), `bandit:tasks` answers a question about a project from the project itself: its details, its boards, its WBS columns with their cards and sprints, its marks and their links, and `list_tasks { projectId }`, never from one of its boards alone. It writes through the tools the app already has (`manage_boards`, `create_tasks` and `update_tasks` with `projectId` and `wbsColumnId`, `manage_sprints`, `link_tasks` with a mark, `manage_columns_lanes`), never files, moves or loads a card into a project, and knows the project refusal codes. The domain rule holds for a project's boards outside the domain. `bandit-dev:sprint` notes the projects a batch belongs to, offers to link the sprint to its project on your yes, and names a mark that holds the close. An app without projects sees no change.
+- Board documents are a notes convention (BM-51, asked by Bandit CTO). `bandit:notes` now defines them: a board's living memory, a note on the board linked to no card, tagged `board-doc`, status active, opening with `Board document · Owner · Last verified` and `How verified:`; every board has its hub note and its current state note (`{slug}-current-state`). `/bandit:notes onboard` and project onboarding propose both; `/bandit:notes lint` names a board missing one, a board document linked to a card, and one not verified for 30 days.
+
+### Fixed
+- The sprint checker stops flagging sprints made in the app before planning (BM-50). The notes file now carries the board's sprints from the app; a sprint in Planning whose briefs already carry its tag, with no paper yet, is no longer reported as "the tag names no sprint". A tag the app has no sprint for still is, and a notes file built by an older helper behaves as before.
+- The Stop hook's "notes file built before this session" notice shows only in a chat that wrote a sprint paper (BM-50). A chat that only read papers, or ran `debug` without writing one, ends with no notice.
+
 ## 2.10.1 · 2026-12-01
 
 ### Fixed

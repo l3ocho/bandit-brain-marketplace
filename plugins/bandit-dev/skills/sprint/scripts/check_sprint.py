@@ -3,7 +3,8 @@
 
 The notes file is built by the sprint helper through bandit:notes from the app's Notes
 (references/templates.md → Notes file): `.sprint/{project}-sprint-notes.json` at the root of the repository, a JSON
-object `{"project", "built", "notes": [{"title", "kind", "status", "tags", "cards", "text"}], "titles": [...]}`: in
+object `{"project", "built", "notes": [{"title", "kind", "status", "tags", "cards", "text"}], "titles": [...],
+"sprints": [{"name", "status"}]}` (`sprints` the home board's sprints from get_sprints, absent in an older file): in
 `notes` every paper, WBS note and targets note of the project and every brief of the project whatever its tag (the
 Inbox, the project's root and the domain's inbox included), in `titles` the titles of the project's other notes. A sprint's papers are the notes
 tagged `sprint-{name}`; a paper is found by its title. No script reads the app.
@@ -12,7 +13,11 @@ Rules (each one a failure, not a warning):
   SP1  every sprint has its plan, handover prompt and ledger: notes titled {project}-sprint-{name}-{record} with its tag
        (a sprint kept in the app: the ledger from plan step 1, the plan once step 7 is done, the prompt once committed);
        a note with such a title but not the tag is named as an untagged paper, and a `sprint-{name}` tag on notes when
-       no paper of that sprint exists (and it is not named in `--closed`) is one line: the tag names no sprint
+       no paper of that sprint exists (and it is not named in `--closed`) is one line: the tag names no sprint.
+       With the file's `sprints` list (the board's sprints in the app) a sprint there in Planning with no paper
+       yet is valid (its briefs carry the tag before plan step 1 writes the ledger), a sprint there in a later status
+       with no paper is named by its missing papers, and only a tag the app has no sprint for names no sprint; a file
+       without the list (an older helper's) keeps the rule above
   SP2  a brief (kind brief) linked to a card of a sprint (a card row of the ledger's tables) carries that sprint's tag
   SP3  no two notes of the project share a title, `notes` and `titles` together (the scripts find a paper by its title)
   SP6  one brief per card: a card has at most one brief that is not archived (a card detached from a closing sprint
@@ -57,8 +62,10 @@ Usage:
   No notes file, or one that is not a notes file: says it could not read the notes file (exit 1).
   check_sprint.py --hook   (Stop hook: reads the hook JSON on stdin, checks only when the chat used the sprint helper:
                             a Skill call or a typed /bandit-dev:sprint command, or a tool call on a notes file, never
-                            the skill's name in the chat's lists; the project is the repository's own (its Project Context). A missing notes file, or one built before the session began, is said
-                            in a notice (exit 0); an error in a notes file built in this session blocks the stop once (exit 2))
+                            the skill's name in the chat's lists; the project is the repository's own (its Project Context). A missing notes file is said
+                            in a notice (exit 0); one built before the session began is said in a notice only when the chat
+                            wrote a sprint paper (a notes write naming a sprint tag or a paper's title), and is otherwise
+                            silent; an error in a notes file built in this session blocks the stop once (exit 2))
 """
 import argparse
 import json
@@ -135,8 +142,14 @@ def load_notes(path) -> dict:
     titles = data.get("titles") or []
     if not isinstance(titles, list):
         raise NotesFileError(f"could not read the notes file {path}: `titles` is not a list")
+    # The board's sprints in the app; a file built by an older helper has none, and keeps the older behaviour.
+    sprints = data.get("sprints")
+    if sprints is not None:
+        if not isinstance(sprints, list) or not all(isinstance(s, dict) and s.get("name") for s in sprints):
+            raise NotesFileError(f"could not read the notes file {path}: `sprints` is not a list of {{name, status}}")
+        sprints = {str(s["name"]).lower(): str(s.get("status") or "").lower() for s in sprints}
     return {"project": str(data.get("project") or ""), "built": str(data.get("built") or ""), "notes": notes,
-            "titles": [str(t) for t in titles]}
+            "titles": [str(t) for t in titles], "sprints": sprints}
 
 
 def sprints_of(notes: list) -> dict:
@@ -434,6 +447,7 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
             errors.append(f"SP1 {note['title']}: a paper of sprint {m.group(1)} without the tag sprint-{m.group(1)}, "
                           "so the checks do not count it (add the tag through bandit:notes)")
     all_titles = {n["title"] for n in notes} | set(data.get("titles", []))
+    in_app = data.get("sprints")   # sprint name (lower case) -> its status in the app, or None for an older file
 
     for name in ordered_sprints(project, papers):
         mine = papers[name]
@@ -442,9 +456,15 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
         if name not in closed_in_app and not own & all_titles and not any(
                 re.fullmatch(rf"{re.escape(project)}-review-sprint-{re.escape(name)}-\d{{4}}-\d{{2}}-\d{{2}}", t)
                 for t in all_titles):
-            errors.append(f"SP1 the tag sprint-{name} names no sprint: no paper of sprint {name} exists, yet "
-                          f"{', '.join(sorted(mine))} carry it (remove the tag through bandit:notes, or write the sprint's papers)")
-            continue
+            if in_app is not None and in_app.get(name.lower()) == "planning":
+                continue   # made in the app, plan step 1 not run yet: its briefs carry the tag before any paper exists
+            if in_app is not None and name.lower() in in_app:
+                pass       # in the app past Planning with no paper: the missing papers are named below
+            else:
+                errors.append(f"SP1 the tag sprint-{name} names no sprint: no paper of sprint {name} exists, yet "
+                              f"{', '.join(sorted(mine))} carry it (remove the tag through bandit:notes, or write the "
+                              "sprint's papers)")
+                continue
         ledger = mine.get(f"{project}-sprint-{name}-progress")
         for record in records_due(ledger):
             title = f"{project}-sprint-{name}-{record}"
@@ -528,6 +548,39 @@ def session_names_sprint(text: str) -> bool:
             elif kind == "user" and part.get("type") == "text" and TYPED_COMMAND in str(part.get("text") or ""):
                 return True
     return False
+
+
+NOTE_WRITE = re.compile(r"^mcp__.+__notes_(create|update|update_section|set_fields|set_status|file|move|link_card|"
+                        r"unlink_card|relate|unrelate)$")
+
+
+def names_paper(blob: str, project: str) -> bool:
+    """A tool call's input or answer names a sprint paper: a `sprint-{name}` tag, or a {project}-sprint-… or
+    {project}-review-sprint-… title."""
+    if re.search(r'"sprint-[^"\s]+"', blob):
+        return True
+    return bool(project) and bool(re.search(rf'"{re.escape(project)}-(?:review-)?sprint-[^"\s]+"', blob))
+
+
+def session_wrote_paper(text: str, project: str) -> bool:
+    """The chat wrote a sprint paper: a notes write tool call whose input, or whose answer, names a sprint tag or a
+    paper's title (an update by note id names it only in the answer). Reads, and writes of other notes, are not."""
+    writes, answers = {}, defaultdict(str)
+    for line in text.splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        for part in message_parts(record):
+            if record.get("type") == "assistant" and part.get("type") == "tool_use" and NOTE_WRITE.match(str(part.get("name") or "")):
+                writes[str(part.get("id") or len(writes))] = json.dumps(part.get("input"), ensure_ascii=False)
+            elif record.get("type") == "user" and part.get("type") == "tool_result":
+                answers[str(part.get("tool_use_id") or "")] += json.dumps(part.get("content"), ensure_ascii=False)
+    # An answer arrives as JSON inside a text part, so its quotes are escaped once more: read both forms.
+    return any(names_paper(blob, project) or names_paper(answers.get(i, "").replace('\\"', '"'), project)
+               for i, blob in writes.items())
 
 
 def session_start(text: str) -> str:
@@ -615,6 +668,9 @@ def main() -> int:
     errors = check(data, path.parent, closed)
     if args.hook:
         if built_before(data["built"], session_start(text)):
+            # An old file only matters when this chat wrote a paper it cannot hold: otherwise nothing to say.
+            if not session_wrote_paper(text, data["project"] or context_project() or ""):
+                return 0
             note = (f"bandit-dev:sprint check: the notes file {path.name} was built {data['built'] or 'at no time it says'}, "
                     "before this session began, so it may not hold this session's writes: rebuild it and run check_sprint.py.")
             if errors:

@@ -244,14 +244,16 @@ def check_removed_tools():
 # ── BR1 · no project-named assistant name the app renamed for Boards (its docs/handoff/boards-rename-for-skills.md) ─
 # The old names answer through a bridge for one release only, then NOT_FOUND or an unknown argument.
 # Tool, argument and answer key names, refusal codes, and the argument and answer values.
+# `projectId` and a board's kind `project` came back with a new meaning (app D225: a project is a kind of board; the
+# assistant's project tools, BB-442; BM-31), so they are no longer old names; the rest still are.
 BRIDGE_NAMES = (
-    "manage_projects projectId projectColumnId projectName projectColor projectPosition projectFolderId projectIds "
+    "manage_projects projectColumnId projectName projectColor projectPosition projectFolderId projectIds "
     "projectMembers PROJECT_ARCHIVED PROJECT_HAS_OTHERS_CARDS RESTRICTED_PROJECT_NEEDS_MEMBER SYSTEM_OWNED_PROJECT "
     "TAG_WRONG_PROJECT TASK_HAS_NO_PROJECT task.project").split()
 _WORDS = r"(?:tags|members|columns|lanes|sprints|boards)"  # not folders: vault folders too
 BRIDGE_RE = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(n) for n in BRIDGE_NAMES) + r")(?![A-Za-z0-9_])"
-                       r"|(?<![A-Za-z0-9_])(?:kind|scope)\s*(?::|={1,3})?\s*[`\"']project[`\"']"  # kind: "project", scope === 'project'
-                       r"|(?<![A-Za-z0-9_])(?:kind|scope):\s*project\b|`project` (?:kind|scope)\b"   # scope: project
+                       r"|(?<![A-Za-z0-9_])scope\s*(?::|={1,3})?\s*[`\"']project[`\"']"  # scope === 'project'
+                       r"|(?<![A-Za-z0-9_])scope:\s*project\b|`project` scope\b"   # scope: project
                        r"|delete_board_items`? \(project\)|get_context`?\s*(?:→|->)?\s*`?projects\b"
                        r"|(?:get_context|`folders`)[^\n]*`projects`"                         # its `projects`: get_context's key
                        r"|\((?=[^)\n]*\b" + _WORDS + r"\b)(?:[\w ]{1,20}, )*projects(?:, [\w ]{1,20})*\)")  # (tags, projects)
@@ -260,14 +262,15 @@ BRIDGE_SKIP = (ROOT / "CHANGELOG.md",)
 # Old lines the rule must catch (from the skills before the move) and kept meanings it must leave alone.
 BRIDGE_CATCH = ("`get_context` once. Its `projects` carry each folder", "Its `folders` and `projects` give", "(`folders`, `projects`)",
                 "Read `get_context` once (tags, projects)", "first (projects, tags, members, sprints)",
-                "`delete_board_items` (project)", "kind: 'project'", 'scope === "project"', "kind `project`",
-                "get_context → projects", "`manage_projects`", "list_tasks { projectId }", "TASK_HAS_NO_PROJECT",
+                "`delete_board_items` (project)", 'scope === "project"',
+                "get_context → projects", "`manage_projects`", "projectColumnId", "TASK_HAS_NO_PROJECT",
                 "`get_context` projects check", "get_context -> projects", "scope: project", "the `project` scope",
                 "(boards, projects)", "the hook body's task.project")
 BRIDGE_KEEP = ("the domain's workflow project", 'board: project "Home Reno"', "a WBS-backed project",
                "Project-management cards", "projection", "the stamp ledger: its `projects` object",
                'elif board_kind == "project"', 'f"board.projects[{i}].lanes[{j}]"', "(dev projects, §1 Sprint folders)",
-               "(Claude folders, projects)", "(vault folders, projects, inbox)", "a project's task.projection")
+               "(Claude folders, projects)", "(vault folders, projects, inbox)", "a project's task.projection",
+               "kind: 'project'", "a board of kind `project`", "list_tasks { projectId }", "`update_tasks` with `projectId`")
 
 
 def check_bridge_names():
@@ -914,12 +917,31 @@ def check_sp8():
                  {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text":
                      "No sprint here: bandit-dev:sprint is for planning."}]}},
                  tool("Skill", skill="bandit:tasks", args="capture a card")]
+        # A paper written in the chat (BM-50): by id, the title only in the answer; or created with its tag in the input.
+        def answered(tid, body):
+            return {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": tid,
+                    "content": [{"type": "text", "text": json.dumps(body)}]}]}}
+        def call(tid, name, **inp):
+            r = tool(name, **inp)
+            r["message"]["content"][0]["id"] = tid
+            return r
+        wrote = [*typed, call("t1", "mcp__claude_ai_BanditBrain__notes_update_section", noteId="n1", heading="Waves", text="x"),
+                 answered("t1", {"ok": True, "note": {"id": "n1", "title": "home-reno-sprint-one-progress", "tags": ["sprint-one"]}})]
+        created = [*skill, call("t2", "mcp__claude_ai_BanditBrain__notes_create", title="home-reno-feature-x-2026-12-04",
+                                kind="brief", tags=["sprint-one"])]
+        debug = [*typed, call("t3", "mcp__claude_ai_BanditBrain__notes_get", noteId="n1"),
+                 answered("t3", {"ok": True, "note": {"id": "n1", "title": "home-reno-sprint-one-progress", "tags": ["sprint-one"]}}),
+                 call("t4", "mcp__claude_ai_BanditBrain__notes_update_section", noteId="n9", heading="Notes", text="x"),
+                 answered("t4", {"ok": True, "note": {"id": "n9", "title": "home-reno-reference", "tags": []}})]
         cases = (("missing", None, skill),
                  ("fresh", "2026-11-20T12:00:00Z", skill),
                  ("named", "2026-11-20T12:00:00Z", named),
-                 ("old", "2026-11-19T08:00:00Z", typed),
+                 ("old", "2026-11-19T08:00:00Z", wrote),
+                 ("old-created", "2026-11-19T08:00:00Z", created),
+                 ("old-debug", "2026-11-19T08:00:00Z", debug),      # read papers, wrote another note: silent (BM-50)
+                 ("old-unwritten", "2026-11-19T08:00:00Z", typed),
                  ("offset", "2026-11-20T08:00:00-05:00", skill),   # 13:00 UTC, after the 10:00 start
-                 ("unbuilt", "", skill),
+                 ("unbuilt", "", wrote),
                  ("silent", "2026-11-20T12:00:00Z", [{"type": "user", "message": {"role": "user", "content": "something else"}}]),
                  ("lists", "2026-11-20T12:00:00Z", lists),          # a fresh file with an error: still silent
                  ("lists-old", "2026-11-19T08:00:00Z", lists))      # the notice every ordinary chat used to get
@@ -939,12 +961,15 @@ def check_sp8():
     ok = (got["missing"][0] == 0 and "could not read the notes file" in got["missing"][1]
           and got["fresh"][0] == 2 and "SP7" in got["fresh"][1] and got["named"][0] == 2
           and got["old"][0] == 0 and "before this session" in got["old"][1] and "SP7" in got["old"][1]
+          and got["old-created"][0] == 0 and "before this session" in got["old-created"][1]
+          and got["old-debug"] == (0, "") and got["old-unwritten"] == (0, "")
           and got["offset"][0] == 2 and got["unbuilt"][0] == 0 and "before this session" in got["unbuilt"][1]
           and got["silent"] == (0, "") and got["lists"] == (0, "") and got["lists-old"] == (0, "")
           and 'check_sprint.py" --hook' in hooks and "--vault" not in hooks)
     report("SP8", ok, "the Stop hook runs with no vault: it reads the repository's notes file, blocks once on a real error, "
-           "says so (exit 0) when the file is missing, has no built time or was built before the session (times read with their "
-           "offset), and stays silent in a chat that did not use the sprint helper (no Skill call, typed command or tool call "
+           "says so (exit 0) when the file is missing, and when it has no built time or was built before the session (times read "
+           "with their offset) in a chat that wrote a sprint paper, by id or with its tag, never in one that only read papers "
+           "or wrote another note (BM-50), and stays silent in a chat that did not use the sprint helper (no Skill call, typed command or tool call "
            "on the notes file), the skill's name in the chat's lists included"
            if ok else "hook: " + "; ".join(f"{k} → {v[0]} {v[1][-120:]!r}" for k, v in got.items()))
 
@@ -1684,6 +1709,79 @@ def check_notes_file_build():
            "writes; check_sprint names a paper without its sprint's tag, and a sprint tag no sprint has, in one line each"
            if ok else f"NF1: PaperUntagged → {untagged[0]} {untagged[1][-200:]!r}; TagNoSprint → {nosprint[0]} "
            f"{nosprint[1][-200:]!r}; templates.md missing {words} (BM-20)")
+
+
+# ── SP1A · a sprint made in the app and still in Planning is not a tag that names no sprint (BM-50) ─
+def check_planning_tags():
+    s = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    script = s / "scripts" / "check_sprint.py"
+    now = run_script(script, "--notes", notes_fixture("TagPlanning"))
+    old = run_script(script, "--notes", notes_fixture("TagPlanningOld"))
+    lines = [ln for ln in now[1].splitlines() if ln.startswith("- ")]
+    planning = ("tasks-cards-views", "app-polish-1", "finance-design-review", "rebrand")
+    text = " ".join((s / "references" / "templates.md").read_text(encoding="utf-8").split())
+    words = [w for w in ('"sprints": [{"name", "status"}, …]', "`get_sprints { boardId }` of the home board gives `sprints`",
+                         "a notice only when the chat wrote a sprint paper") if w not in text]
+    ok = (now[0] == 1 and not any(f"sprint-{n} " in now[1] or f"sprint {n}:" in now[1] for n in planning)
+          and "the tag sprint-nosuch names no sprint" in now[1]
+          and sum("sprint summer: missing" in ln for ln in lines) == 3 and len(lines) == 4
+          and old[0] == 1 and old[1].count("names no sprint") == 6 and not words)
+    report("SP1A", ok, "check_sprint reads the board's sprints from the notes file: a sprint in Planning with its briefs tagged "
+           "and no paper prints nothing, a tag the app has no sprint for still names no sprint, a sprint past Planning with "
+           "no paper is named by its missing papers, and a file without the list gives today's lines"
+           if ok else f"SP1A: TagPlanning → {now[0]} {now[1][-400:]!r}; TagPlanningOld → {old[0]} {old[1][-200:]!r}; "
+           f"templates.md missing {words} (BM-50)")
+
+
+# ── PJ1 · the helpers read a project from the project, never from one of its boards (BM-31) ─
+def check_projects():
+    def flat(rel):
+        return " ".join((PLUGINS / rel).read_text(encoding="utf-8").split())
+    want = {
+        "bandit/skills/tasks/references/board.md": (
+            "## Projects", "Asked about a project, answer from the project, never from one of its boards alone",
+            "`list_tasks { projectId }`", "`get_task` → `project`", "kind `project`", "`notes_list { boardId: project id }`",
+            "do not list mark links: read them here", "there is no project tool", "a project as the place for a card",
+            "An app with no board of kind `project` in `get_context` has no projects"),
+        "bandit/skills/tasks/references/scope.md": ("**Projects**", "A home board that is a project holds no cards"),
+        "bandit/skills/tasks/references/triage.md": ("A project is never a destination",),
+        "bandit/skills/tasks/references/load.md": ("A project is never loaded into",),
+        "bandit/skills/tasks/references/errors.md": ("`PROJECT_HOLDS_NO_CARDS`", "`PROJECT_CARD_OUTSIDE`", "`NOT_IN_PROJECT`"),
+        "bandit-dev/skills/sprint/references/plan.md": ("read each card's `project` too", "A sprint is linked to a project by hand",
+                                                         "`CARD_IN_OTHER_PROJECT`"),
+        "bandit-dev/skills/sprint/references/close.md": ("direction `mark_blocks`, waits until the user reaches it",),
+    }
+    missing = [f"{rel}: {w!r}" for rel, words in want.items() for w in words if w not in flat(rel)]
+    report("PJ1", not missing, "the helpers read a project from get_context's project block, list_tasks by projectId, get_task's "
+           "project and the project's marks, write through the existing tools, never file or load into a project, and the "
+           "sprint helper names a batch's projects and a mark that blocks the close"
+           if not missing else "PJ1 missing: " + "; ".join(missing))
+
+
+# ── BD1 · board documents are a notes convention: names, tag, opening line, onboard and lint (BM-51) ─
+def check_board_documents():
+    def flat(rel):
+        return " ".join((PLUGINS / rel).read_text(encoding="utf-8").split())
+    n = "bandit/skills/notes/"
+    want = {
+        n + "references/conventions.md": ("**Board documents** are a board's living memory", "`{slug}-current-state`",
+                                          "the tag `board-doc` and status `active`", "linked to no card",
+                                          "`Board document · Owner: {who keeps it} · Last verified YYYY-MM-DD`",
+                                          "`How verified:", "updated in the session the fact changes",
+                                          "One tag is the conventions': `board-doc`"),
+        n + "references/storage-app.md": ("one line per board document of the board",),
+        n + "references/commands.md": ("its two board documents", "| Board documents |", "more than 30 days old",
+                                       "linked to a card (fix: unlink it", "one for the current state note"),
+        n + "references/onboarding.md": ("The hub note and the current state note",),
+        "bandit/skills/project/references/onboard.md": ("home-reno-current-state",),
+        "bandit/skills/project/references/output.md": ("**Both are board documents**",),
+    }
+    missing = [f"{rel}: {w!r}" for rel, words in want.items() for w in words if w not in flat(rel)]
+    old = [rel for rel in (n + "references/commands.md",) if "| Hub note | A project board with no hub note" in flat(rel)]
+    report("BD1", not missing and not old, "bandit:notes owns board documents: the hub and the current state on every board, "
+           "tag board-doc, no card, the opening line, onboard proposes both, lint names a missing one, a linked one and one "
+           "not verified for 30 days"
+           if not missing and not old else "BD1 missing: " + "; ".join(missing) + (f"; old Hub note row in {old}" if old else ""))
 
 
 def check_wave_order():
@@ -3690,6 +3788,9 @@ def main(argv):
     check_sp16()
     check_sprint_folder()
     check_notes_file_build()
+    check_planning_tags()
+    check_projects()
+    check_board_documents()
     check_app_compat()
     check_wave_order()
     check_debug_card()

@@ -40,6 +40,50 @@ using it. Report a card by the `shortId` its latest read returned.
 
 ---
 
+## Projects
+
+A project is a board of kind `project`: it unifies other boards and acts on them the way a sprint
+does, longer and across boards. It holds **no cards and no columns of its own**. Its cards are
+cards of its boards picked into it (one project per card) and the cards of the sprints linked to
+it; it also keeps WBS columns that hold those cards and sprints, marks (milestones with an optional
+date), each board's working days and hours (for planning only, never a refusal), its status
+(active or closed), dates, scope in and out, and measures. Its documents are notes on the project
+itself. An app with no board of kind `project` in `get_context` has no projects: skip this section.
+
+**Asked about a project, answer from the project, never from one of its boards alone:**
+
+| What | Read |
+|---|---|
+| The project itself | `get_context` → its board (kind `project`) → `project`: status, `startDate`, `expectedEndDate`, `scopeIn`, `scopeOut`, `measures`, `closedAt`, `boards` (each with its working days and hours), `wbsColumns` (each with the cards and sprints placed in it, in order), `marks` (each with its date, `reachedAt` and links) |
+| Its cards | `list_tasks { projectId }`: the cards picked into it and those of its linked sprints, within your sight; `get_task` → `project` names a card's project and the WBS column it reads under |
+| Its sprints | `get_sprints { boardId }` of each board it unifies, kept where `project.id` is the project; the WBS columns give their order |
+| Its marks | `project.marks`: a mark is reached by hand once everything that blocks it is done; its `links` say what it blocks (`mark_blocks`) and what blocks it (`blocks_mark`). A card's or sprint's own `blockedBy` and `blocks` do not list mark links: read them here |
+| Its documents | `notes_list { boardId: project id }`, through bandit:notes |
+
+Report a project as: status and dates, the marks (reached or not, with dates), then the work by WBS
+column (each sprint with its open and done counts, each card with its board), then what is
+overdue or blocked. A board the project unifies outside the domain is filtered as any other
+(`references/scope.md`).
+
+**Writes** go through the tools the app already has; there is no project tool:
+
+| Change | Tool |
+|---|---|
+| Make a project, its details, hours, boards, close it | `manage_boards`: `create` with `kind: "project"` and `boardIds`; `update` (dates, scope, measures, `workingHours`); `add_boards`; `remove_board`; `close` |
+| Marks | `manage_boards`: `create_mark`, `update_mark`, `delete_mark`, `reach_mark` |
+| Pick a card in or out, place it | `update_tasks` with `projectId` (null takes it out) and `wbsColumnId`; a new card: `create_tasks` with `projectId`, a `boardId` the project unifies and optionally `wbsColumnId` |
+| Link a sprint, place it | `manage_sprints { action: "update", sprintId, projectId, wbsColumnId }` |
+| A mark blocks, or waits for, a card or sprint | `link_tasks` with `blockerMarkId` or `blockedMarkId` (kind `blocks` only) |
+| WBS columns and their order | `manage_columns_lanes`: `add`, `rename`, `reorder`, `reorder_items` on the project |
+
+**Never:** a project as the place for a card (filing, a move, a load or a new card's board); a
+`projectId` that is a plain board, or a `boardId` that is a project where a card's board is meant
+(refused: send each id in its own argument); a profile on a project (it is Workflow and never
+changes); a lane on a project. Deleting a WBS column, a project or its sharing is the member's, in
+the app (`ASSISTANT_CANNOT`). Refusals: `references/errors.md`.
+
+---
+
 ## ✂️ Right-sizing
 
 | It's a **task** if it needs | It's a **subtask** if |

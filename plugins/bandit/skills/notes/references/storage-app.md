@@ -48,9 +48,11 @@ What is not a note).
 
 ## 🏠 The hub note
 
-Every project has one: a `reference` note titled with the project's slug, with its summary and a
-`## Docs` list as its text (one line per document of the project: its title and what it is), in
-the column of the area it is about, or the board's first column when no area fits. It is how a
+Every project has one: a `reference` note titled with the project's slug, a board document
+(conventions §4: tag `board-doc`, status `active`, linked to no card, the opening line of §12), with
+its summary and a `## Docs` list as its text (one line per board document of the board, the current
+state first after the hub itself: its title and what it holds; then any other document of the
+project), in the column of the area it is about, or the board's first column when no area fits. It is how a
 note on another board names the project: related to its hub note. A project with `board: none`
 keeps it private, with the tag `{slug}`.
 

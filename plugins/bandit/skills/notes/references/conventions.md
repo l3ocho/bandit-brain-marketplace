@@ -54,7 +54,9 @@ extension. Never a kind label in front (`Brief: …`, `Plan: …`): a card's `Br
 |---|---|---|
 | **Dated** (something that happened or arrived on a day) | `{slug}-YYYY-MM-DD` | `department-minutes-2026-09-23` |
 | **Evergreen** (reference, living document) | `{slug}` | `genesys-queue-map` |
-| **Project hub** | `{slug}`, the project's slug | `home-reno` |
+| **Project hub** (a board document) | `{slug}`, the project's slug | `home-reno` |
+| **Current state** (a board document) | `{slug}-current-state`, unless the project's settings name another title | `home-reno-current-state` |
+| **Other board documents** | `{slug}-{subject}` | `home-reno-runbook` |
 | **Brief** | `{project}-{lane}-{slug}-YYYY-MM-DD` | `home-reno-feature-export-button-2026-09-23` |
 | **Plan** (dev projects, §13) | `{project}-{lane}-{slug}-plan`, `{lane}` the bare value (`feature`, not `lane/feature`) | `home-reno-feature-export-button-plan` |
 | **Sprint records** (dev projects, §13) | `{project}-sprint-{name}-{record}`, `{record}` = `plan` · `handover-prompt` · `progress` · `handover-report`; the review record is dated: `{project}-review-sprint-{name}-YYYY-MM-DD` | `home-reno-sprint-debut-plan` |
@@ -74,6 +76,16 @@ looks first (`storage-app.md` → Create without a duplicate). On a collision wi
 the slug more specific (`department-minutes-pm-2026-09-23`, `genesys-queue-map-billing`). Never
 add `-2` style counters.
 
+**Board documents** are a board's living memory: how things stand now. A board document is a note
+on the board, linked to no card, with the tag `board-doc` and status `active`. Every board has at
+least two: its **hub** (the project's slug), the board's front page listing every board document
+with what it holds, and its **current state** (what is live or in production now, its version and
+where; for a client, what has been delivered and what is running). Others as the board needs:
+reference, definitions, runbooks, standards, inventories, stakeholders, the experience map. A card's
+notes (briefs, plans, sprint records, dated logs and snapshots) are never board documents: a lasting
+fact from a card is copied into the board document it belongs to. Found with
+`notes_list { boardId, boardNotesOnly: true, tags: ["board-doc"] }`. Its opening line is §12.
+
 Inbox notes keep whatever title the user gave them ("Untitled", "Meeting - Project Updates")
 until review renames them on the way out.
 
@@ -92,7 +104,7 @@ tag the user added**. A note in the inbox is exempt until it is reviewed (`refer
 | Kind | `note` · `minutes` · `request` · `brief` · `reference` · `log` · `plan` | What the note is. Exactly these seven (`plan`: dev projects only, §13) |
 | Status | `inbox` · `triaged` · `active` · `waiting` · `done` · `archived` | §6 |
 | Summary | One sentence, ≤ 25 words | What the note covers, written so an agent can decide from the summary alone whether to open it. Not needed in the inbox; **required once reviewed** |
-| Tags | Free words | The user's own. Untouched |
+| Tags | Free words | The user's own. Untouched. One tag is the conventions': `board-doc`, on a board document (§4) and on nothing else |
 | Domain and project | The domain, and the project when the note is about one | Given by the board the note is on (§1) |
 | Created and updated | Dates | Kept by the app, never written by a helper |
 
@@ -163,6 +175,10 @@ without reading the whole note:
    named here is also among the note's related notes (or is its project).
 6. **No customer data** (names, account numbers, addresses, call contents). Use placeholders
    (`[customer]`, `[account]`).
+7. **A board document** (§4) opens, right under the summary line, with
+   `Board document · Owner: {who keeps it} · Last verified YYYY-MM-DD` (or `never` before anyone has
+   checked it) and, on the next line, `How verified: {what was read, run or asked}`. It is updated in the session the fact changes,
+   not when a card closes, and its Last verified date moves only when the facts were checked again.
 
 Minutes follow the bandit:minutes skill's layout, which already meets 1 and 3; they add the
 summary line (2), `## Related` (5) when they name other notes, and rule 6 applies to them in full.

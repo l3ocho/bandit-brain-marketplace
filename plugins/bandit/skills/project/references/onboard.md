@@ -15,7 +15,7 @@ own rules: this skill loads them and runs their onboarding procedures, it never 
 | 3 | **Board rows:** load the `bandit:tasks` skill and run `references/onboard.md` with the board answer, project name, board profile and folder, plus `dev: true` when set (onboard then adds its dev board shape rows to the same proposal) | bandit:tasks |
 | 4 | **Settings rows.** Claude Code: `CLAUDE.md`, `.claude/settings.json`, and for a workflow agent the working-folder guard and its folders (`references/surfaces.md`, `references/workdir.md`). Both surfaces: the reference notes (`references/output.md`) | This skill |
 | 5 | **One proposal** with every row from steps 2–4 and a fix row for every finding, then the closing line | This skill |
-| 6 | Execute exactly the approved rows, in order: board → hub note (it needs its board) → files in the folder → reference notes. Report per row, each file read back | Each owner's procedure |
+| 6 | Execute exactly the approved rows, in order: board → hub and current state notes (they need their board) → files in the folder → reference notes. Report per row, each file read back | Each owner's procedure |
 | 7 | Claude.ai only: hand over the instructions to paste | This skill |
 
 **The one proposal** (a workflow agent in Claude Code):
@@ -25,14 +25,15 @@ own rules: this skill loads them and runs their onboarding procedures, it never 
 |---|---|---|---|---|
 | 1 | board | create board | "Home Reno" · workflow · folder "Acme" | board: project "Home Reno" |
 | 2 | notes | create note | "Home Reno" · Docs · home-reno | hub note: summary below |
-| 3 | settings | create file | CLAUDE.md | instructions v1.0.0, from the product_service template (text below) |
-| 4 | settings | add keys | .claude/settings.json | the working-folder guard: 2 hooks, 3 allow rules (listed below) |
-| 5 | settings | copy file | .claude/hooks/workdir.py | the guard script |
-| 6 | settings | create folders | work/ data/ scratch/ _closed/ _backup/ | the layout |
-| 7 | notes | create note | "Home Reno" · Docs · home-reno-reference | reference doc |
+| 3 | notes | create note | "Home Reno" · Docs · home-reno-current-state | current state: what is live now |
+| 4 | settings | create file | CLAUDE.md | instructions v1.0.0, from the product_service template (text below) |
+| 5 | settings | add keys | .claude/settings.json | the working-folder guard: 2 hooks, 3 allow rules (listed below) |
+| 6 | settings | copy file | .claude/hooks/workdir.py | the guard script |
+| 7 | settings | create folders | work/ data/ scratch/ _closed/ _backup/ | the layout |
+| 8 | notes | create note | "Home Reno" · Docs · home-reno-reference | reference doc |
 ```
 
-On Claude.ai, rows 3 to 6 do not exist; a row for the note `{slug}-instructions` is added, and the
+On Claude.ai, rows 4 to 7 do not exist; a row for the note `{slug}-instructions` is added, and the
 instructions are handed over after the proposal runs.
 
 **Findings come fixed.** Anything noticed along the way (a stale `board:` line, a settings line

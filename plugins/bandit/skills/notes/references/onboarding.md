@@ -12,10 +12,10 @@ in Part 3.
 
 | Situation | Notes rows |
 |---|---|
-| The project's notes are in the app's Notes (no `notes:` line, or `app`) | The hub note on the project's board, after its board row |
+| The project's notes are in the app's Notes (no `notes:` line, or `app`) | The hub note and the current state note on the project's board, after its board row (board documents, conventions §4) |
 | `notes: none` | None. One line says the helpers keep no notes for this project |
 | A project with `board: none` | The hub note as a private note, with the tag `{slug}` |
 
-The row only **creates** the missing hub note. Anything that would move, rename, edit or delete an
+The rows only **create** the missing hub and current state notes. Anything that would move, rename, edit or delete an
 existing note is still fixed in the same proposal: it comes back as a **fix row**, marked `domain`
 when it is outside the project's board.

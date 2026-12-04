@@ -23,7 +23,7 @@ updated: 2026-11-24
 | Place | Holds | Named |
 |---|---|---|
 | The project's own surface | Its **one** instructions file, with its Project Context: a Claude.ai project's instructions, or `CLAUDE.md` and `.claude/` in the folder a Claude Code project runs from. Working files (data, scripts, outputs) stay in that folder | Claude.ai: `{L} - Name` (workflow project: the domain's display name). Claude Code: the folder is the user's |
-| Bandit Brain | Its board, filed in the domain's folder, and on it its notes: the hub note, its reference doc, plans, reports, briefs | `Name` (workflow board: `Name - wkflw`) |
+| Bandit Brain | Its board, filed in the domain's folder, and on it its notes: its board documents (the hub note, the current state note, its reference doc), plans, reports, briefs | `Name` (workflow board: `Name - wkflw`) |
 
 A **domain** is a top-level board folder. A **project** is known to the audit by its stamp: what
 it says about itself when `/bandit:audit check` runs inside it.

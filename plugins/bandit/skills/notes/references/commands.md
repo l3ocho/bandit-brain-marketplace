@@ -23,16 +23,22 @@ Refusals). A refused row doesn't undo the others.
 
 ### `/bandit:notes onboard [Domain]`
 
-Checks that every project in scope has its hub note (`references/storage-app.md` → The hub note).
+Checks that every project in scope has its two board documents (Part 2 §4): the hub note
+(`references/storage-app.md` → The hub note) and the current state note.
 Project scope: this project's board. Domain scope: every project board in the domain's folder.
 
-1. Look for the hub note on each board (Create without a duplicate): a `reference` note titled with
-   the project's slug.
-2. Missing → one create row naming **one** column, with the summary drafted in the row for the user
-   to edit: the column of the area the hub is about, or the board's first column when no area
-   fits. The row never leaves the place open ("this column or that", "or left in its Inbox").
-3. Found without a summary → one `fields` row with the drafted summary.
-4. Present the proposal. On approval, create it with `notes_create` and file it with `notes_file`
+1. Look for both on each board (Create without a duplicate): `reference` notes titled with the
+   project's slug and with `{slug}-current-state` (or the title the project's settings name).
+2. Missing → one create row each, naming **one** column, with the summary drafted in the row for
+   the user to edit: the column of the area the hub is about, or the board's first column when no
+   area fits; the current state goes in the hub's column. The row never leaves the place open
+   ("this column or that", "or left in its Inbox"). Each is created as a board document: tag
+   `board-doc`, status `active`, no card, the opening line of Part 2 §12 (`Last verified` with the
+   date its facts were read and how; a current state with nothing read yet says `Last verified
+   never` and lists what to verify). The hub's `## Docs` list names the current state.
+3. Found without a summary, without the `board-doc` tag or without the opening line → one `fields`
+   or body row with the drafted fix.
+4. Present the proposal. On approval, create each with `notes_create` and file it with `notes_file`
    into the row's column, then read it back and report per row.
 
 A new project is onboarded by bandit:project, which runs *Onboarding rows* below; typed in a
@@ -47,8 +53,8 @@ The notes step of project onboarding. bandit:project passes `domain`, `project` 
 returns rows; bandit:project puts them in its one combined proposal.
 
 1. `notes: none` → return no row and say so in one line.
-2. Otherwise return one create row for the hub note on the project's board, built as `onboard`
-   does (above). The board may not exist yet: the row runs after bandit:tasks' board rows. A new
+2. Otherwise return one create row for the hub note and one for the current state note on the
+   project's board, built as `onboard` does (above). The board may not exist yet: the row runs after bandit:tasks' board rows. A new
    board's columns are the ones its board rows create.
 3. Anything found on the way that breaks a convention (a second hub note, a hub note in the Inbox)
    comes back as a fix row in the same list, marked `domain` when it is outside the project's
@@ -127,7 +133,7 @@ the notes of the scope's boards (`notes_list`, then `archived: true`) and checks
 | Status | `done` and not archived (fix: `archive`), except a plan linked to its card, which follows the card; `inbox` out of the Inbox |
 | Card | A brief or plan with no card link and no `sprint-{name}` tag; a card link to a card that no longer resolves (read live, read-only) |
 | Tags | A `sprint-{name}` tag whose sprint does not resolve through `get_sprints` |
-| Hub note | A project board with no hub note, or with two (fix: `onboard`) |
+| Board documents | A project board with no hub note, two hub notes, or no current state note (fix: `onboard`); a board document (tag `board-doc`) linked to a card (fix: unlink it, `notes_unlink_card`, after copying what the card needs into the card's own note); a board document without the opening line of Part 2 §12, or whose `Last verified` is more than 30 days old (fix: a row naming its owner and what to verify; the date moves only once the facts are checked again); a note of a card's kind (brief, plan, sprint record) tagged `board-doc` (fix: remove the tag) |
 | Customer data | Names, account numbers, addresses or call contents in a note's text (fix: a body row with placeholders, Part 2 §12) |
 
 Each row is fixed with `notes_set_fields`, `notes_set_status`, `notes_link_card` or, for a title or

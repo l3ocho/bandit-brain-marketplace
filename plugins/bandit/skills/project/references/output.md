@@ -26,6 +26,9 @@ own row of the proposal:
 | Reference doc | `reference` · `{slug}-reference` | The project's living memory: stack, inventories, decision log, change history, open questions (`references/interview.md` → Generation, step 8) | The project's board, in its hub note's column |
 | Instructions copy (Claude.ai projects only) | `reference` · `{slug}-instructions` | The instructions exactly as handed over, in one code block, with their `**Version:**` line | The same place |
 
+- **Both are board documents** (bandit:notes conventions §4 and §12): tag `board-doc`, status
+  `active`, linked to no card, opening with the `Board document · Owner · Last verified` line, and
+  listed in the hub note's `## Docs`.
 - **One note each, updated in place.** A new version replaces the text (bandit:notes' safe edit:
   read right before, then the whole text); the app keeps the text before every save as a version
   the user can restore. Never a second note per version, never a version number in the title.

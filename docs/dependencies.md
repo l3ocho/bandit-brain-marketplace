@@ -75,21 +75,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `README.md`: names no hub note, notes file or project; its command list is unchanged
-- `docs/pipeline.md`: its stages are unchanged; plan step 2's project line and the notes file are details of `plan.md` and `templates.md`
-- `CLAUDE.md`: the Done and approval rules are unchanged
-- `plugins/bandit/skills/notes/references/model.md`: the inbox rule is unchanged; onboard files board documents straight into a column as it already filed the hub note
-- `plugins/bandit-dev/hooks/hooks.json`: the Stop hook command is unchanged; only what `check_sprint.py --hook` prints changed
-- `plugins/bandit-dev/skills/sprint/references/execute.md`: a wave reads no project and no notes file shape
-- `plugins/bandit-dev/agents/plan-reviewer.md`: the review reads the plan, not plan step 2's reads
-- `plugins/bandit-dev/agents/wave-records.md`: writes papers with `sprintId` as before; the notes file is built by the helper, not the agent
-- `tests/fixture-notes/InstructionsGood/**`: SP16 is unchanged
-- `tests/fixture-notes/InstructionsBad/**`: SP16 is unchanged
-- `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py`: the card id pattern is unchanged (board.md's Card IDs section did not change)
-- `plugins/bandit-dev/skills/sprint/scripts/sprint_data.py`: the card id pattern is unchanged, and it reads no sprints list
-- `plugins/bandit-dev/skills/sprint/references/ux.md`: the experience map already follows the board-document rule word for word (tag, no card, the opening line, `How verified:`)
-- `plugins/bandit/skills/audit/references/structure-rules.yaml`: the rulebook's change is the description of a project's notes in its table, no rule
-- `plugins/bandit/skills/audit/scripts/check_structure.py`: no rule changed
+- none yet
 
 ## ✅ Before saying done
 

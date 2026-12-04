@@ -105,8 +105,11 @@ def sections(text):
 
 
 def chars(text):
-    """The app's bodyChars: UTF-16 length of the stored text, ends trimmed."""
-    return len(text.strip().encode("utf-16-le")) // 2
+    """The app's bodyChars: UTF-16 length of the stored text, ends trimmed. The app stores a `&` in a heading as `&amp;`
+    (its headings answer `## 📝 Notes &amp; tasks`; seen on the v2.11.0 refresh, 12 characters for three headings), and a
+    `&` elsewhere as written."""
+    stored = "\n".join(ln.replace("&", "&amp;") if re.match(r"#{1,6}\s", ln) else ln for ln in text.strip().split("\n"))
+    return len(stored.encode("utf-16-le")) // 2
 
 
 # ── commands ──────────────────────────────────────────────────────────────────────────────────

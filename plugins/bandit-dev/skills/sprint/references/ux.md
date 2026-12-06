@@ -38,6 +38,9 @@ How verified: {drafted by ux-map from {what was read}, at commit {short hash}, n
 |---|---|---|
 | {name the user knows it by} | {what the user finds or does there} | {places with a direct path, comma-separated} |
 
+Forms: {a place that shows in more than one form, "{place}: {form}, {form}", places separated by " · "; no line when every place has one form}
+Devices: {the devices the product is used on, when more than one, e.g. "desktop with a mouse, tablet with touch, tablet with a mouse"; no line when there is one}
+
 ## Connections
 | From | To | Path | Steps |
 |---|---|---|---|
@@ -63,6 +66,12 @@ A path is a way to that same record in the other place; reaching the other place
 - **Places** are named as the user knows them: the label on screen, or for a command-line product the
   command the user types. A place is a page, a panel or a dialog with its own way in; a command-line
   product's places are its commands and their sub-commands, and a path is what the user types.
+- **Forms and devices.** A place that shows in more than one form (a card as a page, a side drawer and a
+  pane beside a list; a list as a table and as a board) is named once in Places, and the `Forms:` line under
+  the table names its forms. `Devices:` names the devices the product is used on when there is more than
+  one, each with how it is driven where that changes what works (touch, a mouse). Journeys on such a place
+  name the forms and devices they hold for (bandit:tasks `dev-workflow.md` → Journeys). Neither line is
+  written when it has only one entry.
 - **Modules.** A product with modules (sections the user sees as separate, each with its own places)
   names each place `{Module} › {Place}`, orders Places and Connections by module, and says so in the line
   above the Places table. A product with no modules names its places plainly and has no such line.
@@ -83,8 +92,8 @@ A path is a way to that same record in the other place; reaching the other place
   `Last verified {date}` with `reviewed with the user on {date}`, on the user's word only. A later draft
   keeps every line the user corrected and every Decision unless the code removed that place, and names it
   when it does.
-- **A map in an earlier shape** (no summary line, no Decision column, no module names) is read as it is:
-  nothing here fails on it. `ux-map` brings it to this shape at its next update, shown like any change.
+- **A map in an earlier shape** (no summary line, no Decision column, no module names, no `Forms:` or
+  `Devices:` line) is read as it is: nothing here fails on it, and nothing is asked that it cannot answer. `ux-map` brings it to this shape at its next update, shown like any change.
 
 ## `ux-map`
 
@@ -99,7 +108,9 @@ the product's repository. Gate 0 applies without its Sprints step.
 3. **Read the repository, read-only.** Sweep through the search agent (the built-in Explore agent), not
    file by file: for a web product its routes or pages, its navigation (menus, tabs, links between pages,
    buttons that open another place) and the screens' own labels; for a command-line product its commands,
-   sub-commands and help text. Note each place, what it holds, and each path out of it. Anything it
+   sub-commands and help text. Note each place, what it holds, each path out of it, each form a place
+   shows in (the same record opened as a page, a drawer, a pane) and what the code says about devices (a
+   layout for small screens, touch or pointer handling). Anything it
    cannot see from the code (a menu built at run time, a place behind a flag it cannot read, a page from
    another service) goes in **Could not read**, with where it is.
 4. **Build the body** in the shape above. Connections are counted from the code's own links: one click,
@@ -107,7 +118,8 @@ the product's repository. Gate 0 applies without its Sprints step.
    first) says so in Path: `lands on {the record it opens}`. **Not connected**: for each place, the things
    it stores or shows; two places about the same record with no path between them are one row, and so is
    a pair with a path one way only, naming the missing direction. The navigation (a rail, a header, a
-   navbar, a menu) is never the path (The map → A path).
+   navbar, a menu) is never the path (The map → A path). The `Forms:` and `Devices:` lines from what step 3
+   found, each only when it has more than one entry (The map → Forms and devices).
 5. **Update, not overwrite.** On an existing map, show old and new for each changed section, keeping the
    user's corrections (The map → Verified), and write only on the user's yes. A draft is written without a
    question: it is a draft.
@@ -128,7 +140,9 @@ tables, and one question block at the end.
 1. **Groups.** A product with modules: one module per turn. Otherwise groups of about twelve places, in
    the order of the Places table. Say how many groups there are, then start.
 2. **One group per turn, three things only, then stop:**
-   1. Its places: a table of name and what lives there; ask what is missing, misnamed or wrong.
+   1. Its places: a table of name and what lives there, with each place's forms from the `Forms:` line;
+      ask what is missing, misnamed or wrong, and which forms a place has that the map leaves out. In the
+      first group, the `Devices:` line too: which devices the product is used on, and how each is driven.
    2. Its connections that take more than one step, and any that lands on another record than the one
       named (`lands on` in Path). Nothing else of Connections.
    3. Its Not connected pairs, the one-way ones included, numbered; the user answers each with one word:

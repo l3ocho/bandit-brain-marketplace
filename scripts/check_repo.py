@@ -1266,6 +1266,14 @@ def ux_map_bad(text, routes=None):
     for route, place in (routes or {}).items():
         if place not in places:
             return f"no place for route {route} ({place})"
+    forms = re.findall(r"^Forms: (.+)$", sec("Places"), re.M)
+    for entry in (e.strip() for line in forms for e in line.split(" · ")):
+        place, _, kinds = entry.partition(": ")
+        if place not in places or len([k for k in kinds.split(",") if k.strip()]) < 2:
+            return f"Forms names {place!r}, not a place with two forms or more"
+    for line in re.findall(r"^Devices: (.+)$", sec("Places"), re.M):
+        if len([d for d in line.split(",") if d.strip()]) < 2:
+            return "Devices names fewer than two devices"
     if not rows("Not connected"):
         return "Not connected has no row"
     nc = sec("Not connected")
@@ -1296,9 +1304,13 @@ def check_ux_map():
                  "names its places plainly", UX_NOT_CONNECTED_OPENING, UX_NOT_CONNECTED_HEAD,
                  "lands on {the record it opens}", "A first draft is one write of the whole note",
                  "An update writes each changed section on its own (`notes_update_section`",
-                 "**A map in an earlier shape**", "nothing here fails on it"):
+                 "**A map in an earlier shape**", "nothing here fails on it", "**Forms and devices.**",
+                 "no `Forms:` or `Devices:` line) is read as it is", "nothing is asked that it cannot answer",
+                 "The `Forms:` and `Devices:` lines from what step 3 found", "In the first group, the `Devices:` line too"):
         if want not in flat:
             bad.append(f"ux.md lacks {want!r}")
+    if not re.search(r"^Forms: \{.+\}$", shape, re.M) or not re.search(r"^Devices: \{.+\}$", shape, re.M):
+        bad.append("ux.md → The map: the body has no Forms: and Devices: lines under Places")
     skill = (sprint / "SKILL.md").read_text(encoding="utf-8")
     if "| `ux-map` |" not in skill or "`references/ux.md`" not in skill:
         bad.append("SKILL.md router lacks ux-map → references/ux.md")
@@ -1332,12 +1344,18 @@ def check_ux_map():
               ("an empty Could not read", re.sub(r"(## Could not read\n)[^#]*", r"\1\n", good)),
               ("no summary line", re.sub(r"(# garden-experience-map\n\n)[^\n]*\n", r"\1", good)),
               ("no Decision column", good.replace(UX_NOT_CONNECTED_HEAD, "| Place | Place | Why they belong together |")),
-              ("no opening sentence", good.replace(UX_NOT_CONNECTED_OPENING, "")))
+              ("no opening sentence", good.replace(UX_NOT_CONNECTED_OPENING, "")),
+              ("Forms naming a place the map lacks", good.replace("\n## Connections", "\nForms: Greenhouse: its page, its panel\n\n## Connections", 1)),
+              ("Devices with one device", good.replace("\n## Connections", "\nDevices: a phone with touch\n\n## Connections", 1)))
     for label, text in broken:
         if not ux_map_bad(text, UX_FIXTURE_PLACES):
             bad.append(f"the map check passes {label}")
+    with_forms = good.replace("\n## Connections", "\nForms: Swap: its page, the row opened in Seeds' list\n"
+                              "Devices: a phone with touch, a desktop with a mouse\n\n## Connections", 1)
+    if why := ux_map_bad(with_forms, UX_FIXTURE_PLACES):
+        bad.append(f"a map with Forms and Devices lines fails: {why}")
     report("UX3", not bad, "; ".join(bad) or f"experience map: one shape in ux.md (summary line, modules, what a path "
-           f"is, Decision column), a board document filed from its first draft, never verified as a draft; the fixture "
+           f"is, Decision column, Forms and Devices lines), a board document filed from its first draft, never verified as a draft; the fixture "
            f"map has a place per route, a one-way pair, a pair reached only by the bar, a link landing on the newest "
            f"swap and the menu it could not read; {len(broken)} broken copies fail")
 

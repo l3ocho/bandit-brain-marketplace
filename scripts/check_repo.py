@@ -1154,8 +1154,9 @@ def check_ux_switch():
 
 
 # ── UX2 · Journeys in the Spec: one home, one Acceptance line per journey, the fixtures pass the description gate (BM-45) ─
-JOURNEY_RE = re.compile(r"^(.+?) · from (.+?): (.+) \((\d+) steps?\)$")
-ACCEPT_JOURNEY_RE = re.compile(r"^Journey: from (.+?), (.+) reaches (.+) in (\d+) steps?$")
+JOURNEY_ENDS = r"(?:; Back returns to ([^;]+))?(?:; holds for ([^;]+))?$"
+JOURNEY_RE = re.compile(r"^(.+?) · from (.+?): (.+?) \((\d+) steps?\)" + JOURNEY_ENDS)
+ACCEPT_JOURNEY_RE = re.compile(r"^Journey: from (.+?), (.+) reaches (.+?) in (\d+) steps?" + JOURNEY_ENDS)
 
 
 def journeys_bad(html):
@@ -1180,8 +1181,8 @@ def journeys_bad(html):
         m = JOURNEY_RE.match(l)
         if not m:
             return f"journey line not in shape: {l!r}"
-        if not any(a[0] == m.group(2) and a[3] == m.group(4) for a in accept):
-            return f"no Acceptance line for the journey from {m.group(2)} ({m.group(4)} steps)"
+        if not any(a[0] == m.group(2) and a[3] == m.group(4) and a[4:] == m.groups()[4:] for a in accept):
+            return f"no Acceptance line for the journey from {m.group(2)} ({m.group(4)} steps, Back {m.group(5)}, holds for {m.group(6)})"
     if len(accept) != len(lines):
         return f"{len(lines)} journeys, {len(accept)} Journey acceptance lines"
     return ""
@@ -1197,11 +1198,15 @@ def check_ux_journeys():
     rule = " ".join(wf.split("### Journeys", 1)[-1].split("\n### ", 1)[0].split())
     for want in ("Only when the project's Project Context has a `ux:` line", "Without it nothing here runs",
                  "`{what the user gets} · from {place}: {path} ({n} steps)`", "<li>Journey: from {place}",
-                 "No journey: {reason}", "It never refuses", "UX owed:"):
+                 "No journey: {reason}", "It never refuses", "UX owed:", "`; Back returns to {place}`",
+                 "A path that opens nothing over another place has no Back part", "`; holds for {the forms and devices",
+                 "A map with neither line asks nothing and adds nothing", "with the place the journey started from as the recommendation",
+                 "with the same endings as its journey"):
         if want not in rule:
             bad.append(f"dev-workflow.md → Journeys lacks {want!r}")
-    if "| Journeys | **Only with a `ux:` line**" not in (tasks / "dev.md").read_text(encoding="utf-8"):
-        bad.append("dev.md → Card sections lacks the Journeys row")
+    dev_md = (tasks / "dev.md").read_text(encoding="utf-8")
+    if "| Journeys | **Only with a `ux:` line**" not in dev_md or "`; Back returns to {place}`" not in dev_md:
+        bad.append("dev.md → Card sections lacks the Journeys row with its Back ending")
     fx = ROOT / "tests" / "fixture-ux"
     good = {f: (fx / f).read_text(encoding="utf-8") for f in ("card-journeys.html", "card-no-journey.html")}
     for f, html in good.items():
@@ -1212,7 +1217,10 @@ def check_ux_journeys():
               ("Journeys after Acceptance", j.replace("<h3>Journeys</h3>", "<h3>Later</h3>").replace(
                   "<h3>Decisions</h3>", "<h3>Journeys</h3><p>x</p><h3>Decisions</h3>")),
               ("a step count that differs", j.replace("in 2 steps", "in 3 steps")),
-              ("no Journeys section", j.replace("<h3>Journeys</h3>", "<h3>Paths</h3>")))
+              ("no Journeys section", j.replace("<h3>Journeys</h3>", "<h3>Paths</h3>")),
+              ("an Acceptance line without its journey's Back", j.replace("in 2 steps; Back returns to Seeds", "in 2 steps")),
+              ("an Acceptance line with another Back", re.sub(r"(reaches one offer's packets in 2 steps; Back returns to )Seeds", r"\1Home", j)),
+              ("an Acceptance line without its journey's form", re.sub(r"(reaches one offer's packets in 2 steps; Back returns to Seeds); holds for every device", r"\1", j)))
     for label, html in broken:
         if not journeys_bad(html):
             bad.append(f"the fixture check passes {label}")
@@ -1223,7 +1231,7 @@ def check_ux_journeys():
         if r.returncode != 0:
             bad.append(f"the description gate refuses {f}: {r.stderr[-120:]!r}")
     report("UX2", not bad, "; ".join(bad) or f"Journeys: one home (dev-workflow.md), only with a ux line, one Acceptance "
-           f"line per journey, never a refusal; 2 fixture cards pass and the description gate, {len(broken)} broken copies fail")
+           f"line per journey with the same Back and forms, never a refusal; 2 fixture cards pass and the description gate, {len(broken)} broken copies fail")
 
 
 # ── UX3 · the experience map: one shape in ux.md, a board document never verified as a draft; the fixture map fits (BM-45, BM-46) ─

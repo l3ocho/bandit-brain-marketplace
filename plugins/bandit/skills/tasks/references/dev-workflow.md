@@ -141,13 +141,24 @@ owns it). Without it nothing here runs and `spec` writes what it always has. On 
    they need it, and the path from there with its count of steps (each click, tap or typed command is
    one). One `<li>` each under `<h3>Journeys</h3>`, between Scope out and Acceptance:
    `{what the user gets} · from {place}: {path} ({n} steps)`. A command-line product: the place is
-   where the user types, the path is what they type.
+   where the user types, the path is what they type. Two endings follow the steps, in this order, only
+   when they apply:
+   - **Back.** When the path opens a place over another (a record opened from a list, a card or another
+     record's page), the line ends `; Back returns to {place}`. A path that opens nothing over another
+     place has no Back part.
+   - **Forms and devices.** On a place the map gives several forms (its `Forms:` line), or when the map
+     lists more than one device (its `Devices:` line), the line ends `; holds for {the forms and
+     devices it holds for}`, or `; holds for every form` / `every device` / `every form and device`.
+     A map with neither line asks nothing and adds nothing.
 4. **Each journey is an Acceptance line** too: `<li>Journey: from {place}, {path} reaches {what the
-   user gets} in {n} steps</li>`. It is an ordinary Acceptance line, so the sprint plan's proof table,
-   the debug card's test plan and the debug list carry it as they carry every other one.
+   user gets} in {n} steps</li>`, with the same endings as its journey (`; Back returns to {place}`,
+   `; holds for …`). It is an ordinary Acceptance line, so the sprint plan's proof table, the debug
+   card's test plan and the debug list carry it as they carry every other one.
 5. **Where it comes from.** The user's words, the map and the product as it is today. A place or path
    none of them gives is asked once, in plain words, with the shortest path the map allows as the
-   recommendation (Baseline, above). Never invented.
+   recommendation (Baseline, above); where Back returns, when none of them gives it, is asked the same
+   way, with the place the journey started from as the recommendation (a principle in the map that
+   says otherwise wins). Never invented.
 6. **It never refuses.** A card written without Journeys (the user left them open, or the card is
    older) keeps its stage; the report carries `UX owed: Journeys on {card} · /bandit:tasks spec`. On a
    card whose Spec is locked, Journeys are added like any other settled change (`references/dev.md` →

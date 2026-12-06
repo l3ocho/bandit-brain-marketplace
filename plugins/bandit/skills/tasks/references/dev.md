@@ -72,7 +72,7 @@ no description pre-fills the same text.
 | Lane | The `lane/*` value | ✅ |
 | Problem | **`lane/issue` only:** the wrong behaviour and where it comes from | Added |
 | Scope in · Scope out | `<ul>` lists | ✅ |
-| Journeys | **Only with a `ux:` line** in the Project Context: one `<li>` per journey, `{what the user gets} · from {place}: {path} ({n} steps)`, or `<p>No journey: {reason}</p>`; each journey is also an Acceptance line (`references/dev-workflow.md` → Journeys owns the rule) | Added |
+| Journeys | **Only with a `ux:` line** in the Project Context: one `<li>` per journey, `{what the user gets} · from {place}: {path} ({n} steps)`, then `; Back returns to {place}` when the path opens a place over another and `; holds for {forms, devices}` on a place the map gives several, or `<p>No journey: {reason}</p>`; each journey is also an Acceptance line (`references/dev-workflow.md` → Journeys owns the rule) | Added |
 | Acceptance | `<ul>`, each line checkable | ✅ |
 | Decisions | `<ul>`, settled choices | Added |
 | Open questions | `<ul>`, anything undecided (Claude.ai's technical points go here) | ✅ |

@@ -85,6 +85,10 @@ reference, definitions, runbooks, standards, inventories, stakeholders, the expe
 notes (briefs, plans, sprint records, dated logs and snapshots) are never board documents: a lasting
 fact from a card is copied into the board document it belongs to. Found with
 `notes_list { boardId, boardNotesOnly: true, tags: ["board-doc"] }`. Its opening line is §12.
+**An app project** (a board of kind `project` in `get_context`; what one is: bandit:tasks `board.md`
+→ Projects) has one required board document, its hub: "Where it stands" on the hub holds its state
+and its close report holds the end state, so it has no current state note. Its hub sits in no column
+(`storage-app.md` → The hub note).
 
 Inbox notes keep whatever title the user gave them ("Untitled", "Meeting - Project Updates")
 until review renames them on the way out.

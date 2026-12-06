@@ -1765,13 +1765,22 @@ def check_board_documents():
     n = "bandit/skills/notes/"
     want = {
         n + "references/conventions.md": ("**Board documents** are a board's living memory", "`{slug}-current-state`",
+                                          "**An app project** (a board of kind `project` in `get_context`",
+                                          "has one required board document, its hub", "so it has no current state note",
                                           "the tag `board-doc` and status `active`", "linked to no card",
                                           "`Board document · Owner: {who keeps it} · Last verified YYYY-MM-DD`",
                                           "`How verified:", "updated in the session the fact changes",
                                           "One tag is the conventions': `board-doc`"),
-        n + "references/storage-app.md": ("one line per board document of the board",),
+        n + "references/storage-app.md": ("one line per board document of the board", "**An app project's hub**",
+                                          "never filed in a column", "a note is in the Inbox only while its status is `inbox`",
+                                          "Its `## Docs` list has no current state line", "read from `get_context`, never from a name"),
         n + "references/commands.md": ("its two board documents", "| Board documents |", "more than 30 days old",
-                                       "linked to a card (fix: unlink it", "one for the current state note"),
+                                       "linked to a card (fix: unlink it", "one for the current state note",
+                                       "An app project (a board of kind `project` in `get_context`) needs its hub only",
+                                       "naming no column, and no current state row", "never filed), then read it back",
+                                       "the hub row alone, with no column",
+                                       "the Inbox is the notes with status `inbox`",
+                                       "a missing current state note and a hub in no column are not breaches"),
         n + "references/onboarding.md": ("The hub note and the current state note",),
         "bandit/skills/project/references/onboard.md": ("home-reno-current-state",),
         "bandit/skills/project/references/output.md": ("**Both are board documents**",),
@@ -1780,7 +1789,7 @@ def check_board_documents():
     old = [rel for rel in (n + "references/commands.md",) if "| Hub note | A project board with no hub note" in flat(rel)]
     report("BD1", not missing and not old, "bandit:notes owns board documents: the hub and the current state on every board, "
            "tag board-doc, no card, the opening line, onboard proposes both, lint names a missing one, a linked one and one "
-           "not verified for 30 days"
+           "not verified for 30 days; an app project has its hub only, in no column, its Inbox read by status"
            if not missing and not old else "BD1 missing: " + "; ".join(missing) + (f"; old Hub note row in {old}" if old else ""))
 
 

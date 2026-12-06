@@ -40,6 +40,7 @@ are read from `get_context`.
 | A meeting or a request | The domain's workflow board, kind `minutes` or `request` |
 | A card (its brief or its plan) | Where the card is: linked with `notes_link_card`, the note follows it |
 | A project with `board: none` | Private, with the tag `{slug}` |
+| An app project (a board of kind `project`) | The project itself, in no column: its columns are WBS columns (The hub note) |
 | Something still to review | The Inbox of its board, or the private Inbox, status `inbox` |
 
 A project's instructions file and settings, its working files and any file that is not text are
@@ -55,6 +56,13 @@ state first after the hub itself: its title and what it holds; then any other do
 project), in the column of the area it is about, or the board's first column when no area fits. It is how a
 note on another board names the project: related to its hub note. A project with `board: none`
 keeps it private, with the tag `{slug}`.
+
+**An app project's hub** (a board of kind `project`, read from `get_context`, never from a name; what
+one is: bandit:tasks `board.md` → Projects) is never filed in a column: a project's columns are WBS
+columns and filing a note there answers `NOT_FOUND`. It leaves the Inbox by
+`notes_set_status { status: "active" }` and keeps no column after it, so on a project a note is in the
+Inbox only while its status is `inbox`. Its `## Docs` list has no current state line: "Where it
+stands" on the hub holds the state (conventions §4).
 
 ## 🏷️ Fields
 

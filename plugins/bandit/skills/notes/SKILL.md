@@ -17,7 +17,7 @@ and unattended runs. No command → offer the table as a numbered list and ask w
 
 | Command | Does | Writes |
 |---|---|---|
-| `onboard [Domain]` | Checks each project board of the scope for its board documents (hub, current state); proposes the missing ones | On confirm |
+| `onboard [Domain]` | Checks each project board of the scope for its board documents (hub, current state; an app project, its hub only); proposes the missing ones | On confirm |
 | `file [Domain] [note…]` | Reviews inbox notes the user puts up: place, kind, fields, name | On confirm |
 | `lint [Domain]` | Every convention breach, each with its fix row | Fixes on confirm |
 | `archive [Domain]` · `restore {note}` | Done notes archived, and back, also from the Trash | On confirm |

@@ -21,7 +21,9 @@ Your prompt holds everything you read, and nothing else exists for you:
   pairs not connected with the user's decision on each, the principles), or the line `No map`. A map in an
   earlier shape (no Decision column, no module names) is read as it is.
 - **Each card**: its id and title, its Outcome, its Scope in and Scope out, and its Journeys (or `No
-  journey: {reason}`, or `No Journeys section`).
+  journey: {reason}`, or `No Journeys section`). A journey may end with `; Back returns to {place}` and
+  `; holds for {forms, devices}`; a Back part counts as a connection, a form or device it names as what the
+  journey was written for.
 
 Something you need that is not there is an owed line, never a guess.
 
@@ -73,7 +75,12 @@ Severity: **major** (the user cannot reach what the batch gives them from where 
    `none`.
 3. **Owed:** one line each, `UX owed: {what} · {who or which command}`, for a missing map
    (`/bandit-dev:sprint ux-map`), a card without Journeys (`/bandit:tasks spec`), a principle the map lacks
-   to judge a path. `none` when nothing is owed.
+   to judge a path, a journey whose path opens a place over another (a record opened from a list, a card or
+   another record's page) with no `Back returns to` part (`UX owed: where Back returns on {card}'s journey
+   from {place} · /bandit:tasks spec`), and a journey through a place the map's `Forms:` line gives several
+   forms, or with a map whose `Devices:` line lists several devices, with no `holds for` part (`UX owed: the
+   forms or devices of {card}'s journey from {place} · /bandit:tasks spec`). These two are owed lines, never
+   findings. `none` when nothing is owed.
 
 Twelve findings at most; merge duplicates. Every finding names its cards and the places.
 

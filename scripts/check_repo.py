@@ -1381,9 +1381,16 @@ def check_ux_review():
                  "| **Long path** |", "| **Unlike its twin** |", "| **Unknown place** |", "**major**", "UX owed:",
                  "Refuse, block or hold anything", "| **Wrong landing** |", "the navigation (a rail, a header, a navbar, "
                  "a menu) is not a path", "is a fact the user chose: never a finding", "`known: {card id}`",
-                 "| Recommended change | Known |", "A map in an earlier shape (no Decision column, no module names) is read as it is"):
+                 "| Recommended change | Known |", "A map in an earlier shape (no Decision column, no module names) is read as it is",
+                 "with no `Back returns to` part", "with no `holds for` part", "These two are owed lines, never findings"):
         if want not in flat:
             bad.append(f"ux-reviewer.md lacks {want!r}")
+    owed = " ".join((dev / "skills" / "sprint" / "references" / "ux.md").read_text(encoding="utf-8")
+                                   .split("## Owed lines", 1)[-1].split())
+    for want in ("`UX owed: where Back returns on {card}'s journey from {place} · /bandit:tasks spec`",
+                 "`UX owed: the forms or devices of {card}'s journey from {place} · /bandit:tasks spec`"):
+        if want not in owed:
+            bad.append(f"ux.md → Owed lines lacks {want!r}")
     s = dev / "skills" / "sprint"
     ux = " ".join((s / "references" / "ux.md").read_text(encoding="utf-8").split())
     rv = ux.split("## `ux-review`", 1)[-1].split("## Owed lines", 1)[0]
@@ -1392,14 +1399,18 @@ def check_ux_review():
                  "this command (never the reviewer, which stays without tools) checks each major and minor finding",
                  "read-only through the search agent", "`open` or `already so: {where", "the open findings first",
                  "the note `{project}-ux-review-log`, kind `log`", "Every review, on its own or in plan step 2",
-                 "written as its own note on the user's word only"):
+                 "written as its own note on the user's word only",
+                 "- #{n} · {severity} · {kind} · {cards} · {the finding in one line} · {decision}",
+                 "`kept: {card id}`", "`answered in the plan`", "`declined: {the user's reason}`", "`not decided`",
+                 "a row the user answered never reads `not decided`"):
         if want not in rv:
             bad.append(f"ux.md → ux-review lacks {want!r}")
     step2 = " ".join((s / "references" / "plan.md").read_text(encoding="utf-8")
                      .split("## 2 · Spec completeness check", 1)[-1].split("\n## ", 1)[0].split())
     for want in ("**UX review, with a `ux:` line in the Project Context.**", "Each finding becomes a fix row",
                  "its entry in the review log, step 7",
-                 "It never stops the step", "Without a `ux:` line nothing here runs"):
+                 "It never stops the step", "Without a `ux:` line nothing here runs",
+                 "The review log entry is written once the step's rows are answered, one line per finding"):
         if want not in step2:
             bad.append(f"plan.md step 2 lacks {want!r}")
     if "| `ux-review` |" not in (s / "SKILL.md").read_text(encoding="utf-8"):
@@ -1435,11 +1446,18 @@ def check_ux_review():
     if not (log.startswith("# garden-ux-review-log\n") and "\n## Reviews\n" in log
             and re.search(r"^### \d{4}-\d{2}-\d{2} · garden-s3\n- Findings: 1 major, 1 minor, 0 note; 1 already so\n- Kept: 1\n- Cards: GD-14$", log, re.M)):
         bad.append("expected-review-log.md is not the log with garden-s3's entry")
+    entry = log.split("### ", 2)[-1] if "### " in log else ""
+    finding_lines = re.findall(r"^- #(\d+) · (major|minor|note) · [^·]+ · [^·]+ · [^·]+ · (.+)$", entry, re.M)
+    decided = re.compile(r"^(kept: \S+|answered in the plan|declined: .+|known: \S+|already so: .+|not decided)$")
+    if [n for n, _, _ in finding_lines] != ["1", "2"] or not all(decided.match(d) for _, _, d in finding_lines) \
+            or "kept: GD-14" not in entry:
+        bad.append("expected-review-log.md's garden-s3 entry lacks one line per finding with its decision (#1 kept: GD-14, #2 already so)")
     report("UX4", not bad, "; ".join(bad) or "UX review: the agent has no tools list and denies every reading, running "
            "and board tool; it gets the map and Outcome, Scope and Journeys only, from ux-review and plan step 2, closed "
            "sprints too; never refuses; the swap-papers batch keeps its gap unnamed; No path means that same record, "
            "Wrong landing, leave is a fact and fix is known; the command checks a closed sprint's findings (one already "
-           "so in seeds.html) and every review adds its entry to the review log")
+           "so in seeds.html) and every review adds its entry to the review log, one line per finding with its decision; "
+           "a journey missing its Back or its form is an owed line")
 
 
 # ── UX5 · the map's review session: steps in ux.md; the fixture review ends verified on the user's word (BM-46) ─

@@ -198,8 +198,14 @@ for a sprint. It changes no card, no Spec and no sprint.
    - Findings: {n} major, {n} minor, {n} note{; closed sprint: {n} already so}{; {n} known}
    - Kept: {the finding numbers the user kept, or "not decided in this session"}
    - Cards: {the card ids made from it, or "none"}
+   - #{n} · {severity} · {kind} · {cards} · {the finding in one line} · {decision}
    ```
 
+   One `#{n}` line per finding, in the report's order (none when the report had none). Its decision is one
+   of: `kept: {card id}` (a card made or widened for it), `answered in the plan` (a fix row the plan
+   carries), `declined: {the user's reason}`, `known: {card id}`, `already so: {where}`, or `not decided`.
+   In plan step 2 the entry is written once the step's rows are answered, so a row the user answered never
+   reads `not decided`; on its own, a finding the user did not answer in the session is `not decided`.
    The full report is written as its own note on the user's word only (through bandit:notes, kind `log`
    on the map's board, `{project}-ux-review-{date}`); the log entry then names it.
 8. **It never refuses.** No finding holds a card, a stage, a step or a sprint. A major finding is a fix
@@ -216,3 +222,5 @@ missing is one line in the report of the command that found it, `UX owed: {what}
 | The map | `UX owed: the experience map · /bandit-dev:sprint ux-map (Claude Code)` |
 | A map never reviewed | `UX owed: the map's review with you · /bandit-dev:sprint ux-map` |
 | Journeys on a card | `UX owed: Journeys on {card} · /bandit:tasks spec` |
+| Where Back returns, on a journey whose path opens a place over another | `UX owed: where Back returns on {card}'s journey from {place} · /bandit:tasks spec` |
+| The forms or devices, on a journey through a place the map gives several forms, or with a map that lists several devices | `UX owed: the forms or devices of {card}'s journey from {place} · /bandit:tasks spec` |

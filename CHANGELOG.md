@@ -2,6 +2,11 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
+## Unreleased
+
+### Fixed
+- `bandit:notes` knows an app project's hub (BM-52, asked by Bandit CTO). A project in the app (a board of kind `project`) has one required board document, its hub, which sits in no column and leaves the Inbox by its status; it has no current state note, because "Where it stands" on the hub holds its state. `onboard` proposes the hub alone with no column, and `lint` no longer reports a missing current state note or an unfiled hub on a project. On a project, lint reads the Inbox as the notes with status `inbox`, so it no longer skips the hub and calls it missing.
+
 ## 2.11.0 · 2026-12-04
 
 ### Added

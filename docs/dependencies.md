@@ -75,7 +75,12 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `README.md`: the notes SKILL.md row changed in wording only (an app project's hub); the README names the skill, not its onboard rows (BM-52)
+- `plugins/bandit/skills/notes/references/model.md`: it defines projects of the Project Context and the domain scope; nothing in it names a column for the hub or a current state note (BM-52)
+- `plugins/bandit/skills/project/references/onboard.md`: bandit:project onboards a project folder and its board; onboarding an app project through it is out of BM-52's scope
+- `plugins/bandit/skills/project/references/output.md`: same as onboard.md, it writes a plain board's two board documents (BM-52)
+- `plugins/bandit-dev/skills/sprint/references/ux.md`: the experience map is a board document on a plain board; nothing about projects (BM-52)
+- `docs/dependencies.md`: no new rule or map row; BD1 already maps conventions.md (BM-52)
 
 ## ✅ Before saying done
 

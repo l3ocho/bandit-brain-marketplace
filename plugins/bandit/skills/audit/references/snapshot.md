@@ -15,15 +15,16 @@
 A read that fails → stop and say which. Don't build a partial snapshot: the script can't tell a
 missing board from an empty one.
 
-## 🧾 Schema (`schema: 8`)
+## 🧾 Schema (`schema: 9`)
 
-Build schema 8. Its projects are the self-check stamps; nothing in it comes from a file storage.
+Build schema 9. Its projects are the self-check stamps; nothing in it comes from a file storage.
 The script loads no earlier schema: a saved snapshot of schema 1 to 7 was built from a storage that
-is gone, so its report is superseded (`references/domain-audit.md` → Replay).
+is gone, and one of schema 8 lacks the UX reads S17 scores, so its report is superseded
+(`references/domain-audit.md` → Replay).
 
 ```json
 {
-  "schema": 8,
+  "schema": 9,
   "taken_at": "2026-11-22T19:18:00Z",
   "tags": ["deep-work", "lane/feature", "stage/spec"],
   "board": {
@@ -51,7 +52,15 @@ is gone, so its report is superseded (`references/domain-audit.md` → Replay).
       "home-reno": {
         "board": "Home Reno",
         "notes": [{"id": "<note id>", "title": "home-reno-feature-tiles-2026-11-20", "kind": "brief",
-                   "status": "active", "cards": ["{PFX}-26"], "tags": ["sprint-staging"]}]
+                   "status": "active", "cards": ["{PFX}-26"], "tags": ["sprint-staging"]}],
+        "ux": {
+          "map": {"title": "home-reno-experience-map", "status": "active", "tags": ["board-doc"],
+                  "created_at": "2026-11-30T10:00:00Z", "text": "# home-reno-experience-map\n…"},
+          "review_log": {"title": "home-reno-ux-review-log", "text": "# home-reno-ux-review-log\n…"},
+          "sprints": [{"name": "Staging 1", "status": "closed", "created_at": "2026-12-01T09:00:00Z",
+                       "updated_at": "2026-12-04T18:00:00Z", "plan_ux_lines": ["UX review: 2026-12-01 · …"]}],
+          "last_closed": {"name": "Staging 1", "cards": [{"id": "{PFX}-26", "description": "<h2>Spec</h2>…"}]}
+        }
       }
     }
   }
@@ -70,6 +79,11 @@ is gone, so its report is superseded (`references/domain-audit.md` → Replay).
 | `board.sprint_cards` | Real sprints: `get_sprints { boardId }` on each Technical board of the domain, then `get_sprints { sprintId }` for each one's cards. `MODULE_DISABLED` → stop and say Sprints is off; never write an empty list for it | One entry per card: `id`, `short_id` (`shortId`, or `null`), `sprints` = the **names** of the sprints holding it, as-is |
 | `stamps` | The stamps note of each domain scored (`stamps.note_title`; found as `references/self-check.md` step 4 says), read with `notes_get` | One key per `## {project}` section, `{domain}/{project}`: the section's `json` block parsed, as-is. No note for a domain → no keys for it. A block that doesn't parse → stop and say which section: never skip it |
 | `notes.{D}.{project}` | `notes_list` of the board the stamp's `board:` line names (its Inbox included, archived notes left out) | One key per stamped project of a scored domain. `board` = the board's name. `notes`: one row per note, `id`, `title`, `kind`, `status` as-is, `cards` = each linked card's `shortId` (its `id` when it has none). `board: none`, a board that doesn't resolve, or `notes: none` → `notes: []` |
+| `notes.{D}.{project}.ux` | The reads below, only for a project whose stamp's context has a `ux:` or `uxgates:` line, or whose board's notes hold a note titled `{project}-experience-map` | `null` for every other project. Otherwise each part as below |
+| `….ux.map` | `notes_get` of `{project}-experience-map` on the board the `ux:` line names (`on`, or no line: the home board) | `title`, `status`, `tags`, `created_at` (`createdAt`) and `text` (the body), as-is; no such note → `null` |
+| `….ux.review_log` | `notes_get` of `{project}-ux-review-log` on the same board | `title` and `text`, as-is; none → `null` |
+| `….ux.sprints` | `get_sprints { boardId }` on the home board | Every sprint: `name`, `status`, `created_at` (`createdAt`), `updated_at` (`updatedAt`), as-is. `plan_ux_lines`: for a sprint past Planning, not cancelled and created on or after the map's `created_at`, every line of its plan note (`{project}-sprint-{name}-plan`, `notes_get`) that starts with `UX review:`, as-is; `[]` for every other sprint and when the plan has none |
+| `….ux.last_closed` | The closed sprint with the newest `updatedAt`: `get_sprints { sprintId }` for its cards, `get_task` each | `name`, and `cards`: one entry per card, `id` (`shortId`) and `description` (the HTML, as-is). No closed sprint → `null` |
 | `….notes[].tags` | `notes_get` of **every** note of kind `brief` linked to a card | Its `tags`, as-is. Every other note: `null` (not read). The script refuses a brief linked to a card whose tags are `null` |
 
 `audit {domain}` snapshots every domain's board, but reads the stamps note and the notes only for

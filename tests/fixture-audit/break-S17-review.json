@@ -1,0 +1,320 @@
+{
+ "board": {
+  "folders": [
+   {
+    "name": "Acme",
+    "parent": null
+   }
+  ],
+  "projects": [
+   {
+    "folder": "Acme",
+    "lanes": [],
+    "name": "Acme - wkflw",
+    "profile": "workflow",
+    "system_owner": null,
+    "visibility": "household"
+   },
+   {
+    "folder": "Acme",
+    "lanes": [
+     {
+      "matcher": {
+       "field": "tag",
+       "values": [
+        "lane/incident"
+       ]
+      },
+      "name": "Incident",
+      "position": 0
+     },
+     {
+      "matcher": {
+       "field": "tag",
+       "values": [
+        "lane/issue"
+       ]
+      },
+      "name": "Issue",
+      "position": 1
+     },
+     {
+      "matcher": {
+       "field": "tag",
+       "values": [
+        "lane/feature"
+       ]
+      },
+      "name": "Feature",
+      "position": 2
+     },
+     {
+      "matcher": {
+       "field": "tag",
+       "values": [
+        "lane/maintenance"
+       ]
+      },
+      "name": "Maintenance",
+      "position": 3
+     },
+     {
+      "matcher": {
+       "field": "tag",
+       "values": [
+        "lane/content"
+       ]
+      },
+      "name": "Content",
+      "position": 4
+     },
+     {
+      "matcher": {
+       "field": "tag",
+       "values": [
+        "lane/tech-debt"
+       ]
+      },
+      "name": "Tech-Debt",
+      "position": 5
+     }
+    ],
+    "name": "Home Reno",
+    "profile": "technical",
+    "system_owner": null,
+    "visibility": "household"
+   },
+   {
+    "folder": "Acme",
+    "lanes": [],
+    "name": "Ops Desk",
+    "profile": "workflow",
+    "system_owner": null,
+    "visibility": "household"
+   }
+  ],
+  "sprint_cards": [
+   {
+    "id": "00000000-0000-4000-8000-000000000012",
+    "short_id": "HR-12",
+    "sprints": [
+     "Staging 1"
+    ]
+   }
+  ]
+ },
+ "notes": {
+  "Acme": {
+   "acme": {
+    "board": "Acme - wkflw",
+    "notes": [],
+    "ux": null
+   },
+   "home-reno": {
+    "board": "Home Reno",
+    "notes": [
+     {
+      "cards": [],
+      "id": "n-1",
+      "kind": "plan",
+      "status": "active",
+      "tags": null,
+      "title": "home-reno-sprint-staging-1-plan"
+     },
+     {
+      "cards": [
+       "HR-12"
+      ],
+      "id": "n-2",
+      "kind": "brief",
+      "status": "active",
+      "tags": [
+       "sprint-staging-1"
+      ],
+      "title": "home-reno-tiles-brief"
+     }
+    ],
+    "ux": {
+     "last_closed": {
+      "cards": [
+       {
+        "description": "<h2>Spec</h2><h3>Source</h3><p>Claude Code</p><p>Brief: home-reno-tiles-brief</p><p>Design: https://claude.ai/design/x</p><h3>Outcome</h3><p>Tiles per room.</p><h3>Scope in · Scope out</h3><ul><li>Tiles.</li></ul><ul><li>Prices.</li></ul><h3>Journeys</h3><ul><li>A room's tiles · from Rooms: the room's row, then Tiles (2 steps); Back returns to Rooms</li></ul><h3>Acceptance</h3><ul><li>Journey: from Rooms, the room's row then Tiles reaches a room's tiles in 2 steps; Back returns to Rooms</li></ul>",
+        "id": "HR-12"
+       },
+       {
+        "description": "<h2>Spec</h2><h3>Outcome</h3><p>A faster query.</p><h3>Journeys</h3><p>No journey: nobody sees it</p>",
+        "id": "HR-13"
+       }
+      ],
+      "name": "Staging 1"
+     },
+     "map": {
+      "created_at": "2026-11-30T10:00:00Z",
+      "status": "active",
+      "tags": [
+       "board-doc"
+      ],
+      "text": "# home-reno-experience-map\n\nThe Home Reno app's places, how each is reached, the pairs not connected and its principles.\nBoard document · Owner: the Home Reno agent · Last verified 2026-11-30\nHow verified: reviewed with the user on 2026-11-30\n\n## Places\n| Place | What lives there | Reached from |\n|---|---|---|\n| Rooms | Every room and its tasks | Every place (the bar) |\n\n## Connections\n| From | To | Path | Steps |\n|---|---|---|---|\n| Any place | Rooms | The bar's link | 1 |\n\n## Not connected\n| Place | Place | Why they belong together | Decision |\n|---|---|---|---|\n| Rooms | Rooms | none found | |\n\n## Principles\n- none written yet\n\n## Could not read\n- none\n\n## Change log\n- 2026-11-30: drafted and reviewed with the user\n- 2026-12-05: Tiles added after sprint Staging 1\n",
+      "title": "home-reno-experience-map"
+     },
+     "review_log": {
+      "text": "# home-reno-ux-review-log\n\nEvery UX review of the home-reno project, newest first.\n\n## Reviews\n\n### 2026-12-01 · Staging 1\n- Findings: 0 major, 1 minor, 0 note\n- Kept: 1\n- Cards: HR-12\n- #1 · minor · Long path · HR-12 · the tiles take two steps from a room · kept: HR-12\n",
+      "title": "home-reno-ux-review-log"
+     },
+     "sprints": [
+      {
+       "created_at": "2026-11-01T09:00:00Z",
+       "name": "Old one",
+       "plan_ux_lines": [],
+       "status": "closed",
+       "updated_at": "2026-11-10T12:00:00Z"
+      },
+      {
+       "created_at": "2026-12-01T09:00:00Z",
+       "name": "Staging 1",
+       "plan_ux_lines": [
+        "UX review: 2026-12-01 · home-reno-ux-review-log, entry \"2026-12-01 · Staging 1\""
+       ],
+       "status": "closed",
+       "updated_at": "2026-12-04T18:00:00Z"
+      },
+      {
+       "created_at": "2026-12-05T09:00:00Z",
+       "name": "Staging 2",
+       "plan_ux_lines": [],
+       "status": "executing",
+       "updated_at": "2026-12-05T10:00:00Z"
+      },
+      {
+       "created_at": "2026-12-06T09:00:00Z",
+       "name": "Next",
+       "plan_ux_lines": [],
+       "status": "planning",
+       "updated_at": "2026-12-06T09:00:00Z"
+      }
+     ]
+    }
+   },
+   "ops-desk": {
+    "board": "Ops Desk",
+    "notes": [],
+    "ux": null
+   }
+  }
+ },
+ "schema": 9,
+ "stamps": {
+  "Acme/acme": {
+   "checked": "2026-11-20",
+   "context": {
+    "board": "project \"Acme - wkflw\"",
+    "domain": "Acme",
+    "prefix": "ac",
+    "project": "acme",
+    "type": "workflow"
+   },
+   "guard": null,
+   "name": "A - Acme",
+   "surface": "claude-ai",
+   "version": "1.0.0",
+   "workdir": null
+  },
+  "Acme/home-reno": {
+   "checked": "2026-11-20",
+   "context": {
+    "board": "project \"Home Reno\"",
+    "dev": "true",
+    "domain": "Acme",
+    "prefix": "hr",
+    "project": "home-reno",
+    "type": "product_service",
+    "ux": "on",
+    "uxgates": "on"
+   },
+   "guard": null,
+   "name": null,
+   "surface": "claude-code",
+   "version": "2.0.0",
+   "workdir": null
+  },
+  "Acme/ops-desk": {
+   "checked": "2026-11-21",
+   "context": {
+    "board": "project \"Ops Desk\"",
+    "domain": "Acme",
+    "prefix": "od",
+    "project": "ops-desk",
+    "type": "product_service"
+   },
+   "guard": {
+    "hooks": [
+     "PreToolUse",
+     "SessionStart"
+    ],
+    "script_sha12": "203b01d9ceab",
+    "settings_parses": true
+   },
+   "name": null,
+   "surface": "claude-code",
+   "version": "1.2.0",
+   "workdir": {
+    "backup": [],
+    "domain": "Acme",
+    "generated_at": "2026-11-21",
+    "hosted": [],
+    "loose": [],
+    "misplaced_data": [],
+    "prefix": "od",
+    "project": "ops-desk",
+    "root": [
+     {
+      "dir": false,
+      "name": "CLAUDE.md"
+     },
+     {
+      "dir": true,
+      "name": ".claude"
+     },
+     {
+      "dir": true,
+      "name": "work"
+     },
+     {
+      "dir": true,
+      "name": "data"
+     },
+     {
+      "dir": true,
+      "name": "scratch"
+     }
+    ],
+    "schema": 1,
+    "scratch": [],
+    "task_folders": {
+     "_closed": [],
+     "data": [],
+     "work": [
+      {
+       "modified": "2026-11-20",
+       "name": "od-weekly-report"
+      }
+     ]
+    },
+    "truncated": false
+   }
+  }
+ },
+ "tags": [
+  "lane/incident",
+  "lane/issue",
+  "lane/feature",
+  "lane/maintenance",
+  "lane/content",
+  "lane/tech-debt",
+  "stage/spec",
+  "stage/planned",
+  "stage/ready",
+  "deep-work"
+ ],
+ "taken_at": "2026-11-22T12:00:00Z"
+}

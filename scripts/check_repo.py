@@ -834,6 +834,11 @@ def check_audit_fixtures():
     nested, msg = score("nested-domain.json")   # BM-16: a domain three folders deep, a write line inside it
     if nested is None or any(s in nested for s in ("| ❌ |", "| ⚠️ |")):
         bad.append(f"nested-domain.json (a domain path and a write line inside it) has a finding or is not scored: {msg[-120:]}")
+    clean, msg = score("ux-clean.json")   # BM-54: a product with UX on that meets S17's five checks
+    if clean is None or "| S17 | ✅ |" not in clean or any(s in clean for s in ("| ❌ |", "| ⚠️ |")):
+        bad.append(f"ux-clean.json (UX on, the five checks met) is not clean on S17: {msg[-120:]}")
+    if good is not None and "| S17 | — | No `ux:` line and no experience map |" not in good:
+        bad.append("good.json: a project with no ux line and no map does not score S17 as a dash")
     for rule in sorted(rules["levels"], key=lambda r: int(r[1:])):
         cases = sorted(AUDIT_FIXTURES.glob(f"break-{rule}.json")) + sorted(AUDIT_FIXTURES.glob(f"break-{rule}-*.json"))
         if not cases:
@@ -852,8 +857,12 @@ def check_audit_fixtures():
     for needle in ("MyNotes", "vault", "webdav"):
         if needle in script.read_text(encoding="utf-8"):
             bad.append(f"check_structure.py still names `{needle}`")
+    s17 = sorted(AUDIT_FIXTURES.glob("break-S17-*.json"))
+    if len(s17) != 5:
+        bad.append(f"S17 has {len(s17)} break fixtures, one per check is five")
     report("A2", not bad, "; ".join(bad) or f"audit fixtures: good clean, each of {len(rules['levels'])} kept rules "
-           "caught, a nested domain with a write line clean, an old snapshot refused by name, no retired rule listed")
+           "caught, a nested domain with a write line clean, an old snapshot refused by name, no retired rule listed; "
+           "S17 clean on a product with UX on, a dash with no UX, each of its five checks caught")
 
 
 # ── SP7 · the sprint checker refuses a committed sprint without its plan review (fixtures) ─

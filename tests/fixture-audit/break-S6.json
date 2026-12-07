@@ -115,7 +115,8 @@
   "Acme": {
    "acme": {
     "board": "Acme - wkflw",
-    "notes": []
+    "notes": [],
+    "ux": null
    },
    "home-reno": {
     "board": "Home Reno",
@@ -140,15 +141,17 @@
       ],
       "title": "home-reno-tiles-brief"
      }
-    ]
+    ],
+    "ux": null
    },
    "ops-desk": {
     "board": "Ops Desk",
-    "notes": []
+    "notes": [],
+    "ux": null
    }
   }
  },
- "schema": 8,
+ "schema": 9,
  "stamps": {
   "Acme/acme": {
    "checked": "2026-11-20",

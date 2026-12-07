@@ -3,7 +3,7 @@
 # `rulebook_updated` equal to the rulebook's `updated:` frontmatter.
 # check_structure.py refuses to run when they differ.
 schema: 2
-rulebook_updated: 2026-11-24
+rulebook_updated: 2026-12-06
 
 levels:            # must → ❌ on a break · should → ⚠️
   S1: must
@@ -14,6 +14,7 @@ levels:            # must → ❌ on a break · should → ⚠️
   S9: must         # added 2026-09-28 as a preventive must (rulebook: Changing this rulebook)
   S12: must        # working folder of a project in Claude Code without dev: true; added 2026-09-29
   S13: should      # the brief of a card in a sprint carries its sprint's tag; added 2026-10-09
+  S17: should      # UX on: the line, the map reviewed and current, a review per sprint, Journeys on screen cards; added 2026-12-06
   # Retired, numbers not reused: S5, S7, S8, S10, S11 (2026-11-22, with the settings folder and the
   # second copy for another surface) · S14, S15, S16 (2026-11-20)
 
@@ -47,6 +48,7 @@ project_context:
   optional_keys: [dev, notes]
   # Strings, not booleans: the stamp stores Project Context values as text.
   dev_values: ["true"]
+  uxgates_values: ["on"]          # S4: the UX gates line, only `on`; S17 reports one with no `ux:` line (2026-12-06)
   notes_values: ["none", "app"]   # `none` = the helpers keep no notes for it; `app` = the older way to say the default; no line = the app's Notes (2026-11-22)
   types: [product_service, workflow, claude_marketplace]
   # S4: `project "…"` naming an existing board, or `none`.
@@ -84,6 +86,14 @@ sprint_briefs:
   # (its SP2 is the same rule at write time). A brief whose card is in sprint {name} carries the tag sprint-{name}.
   brief_kind: brief                 # a note of this kind, with a card in a sprint
 
+ux:
+  # S17 (2026-12-06). Five checks for a project with a `ux:` line, a `uxgates:` line or an experience map; findings only.
+  map_title: "{project}-experience-map"        # a board document on the board the ux line names (bandit-dev:sprint ux.md)
+  log_title: "{project}-ux-review-log"         # one entry per review, `### {date} · {batch}`
+  map_tag: board-doc
+  review_heading: "^### \\d{4}-\\d{2}-\\d{2} · (.+)$"    # an entry's batch: a sprint's name when the review was of a sprint
+  skip_line: "^\\W*UX review:\\s*skipped on the user's word, \\d{4}-\\d{2}-\\d{2}"   # plan step 2, with the UX gates
+
 s9:
   # Dev board shape. With `dev: true`: every lane tag has a lane, the first lane is
   # Incident, and every tag below exists. Without it: no lane matches any of them.
@@ -104,5 +114,8 @@ owners:
   workdir_guard: bandit:project (/bandit:project audit in the project)     # S12: guard missing or outdated
   workdir_fix: Claude Code in the project   # S12: layout rows, run in the project's own session
   brief_tag: bandit:notes             # S13: tag the brief sprint-{name} (notes_set_fields)
+  ux_map: bandit-dev:sprint (/bandit-dev:sprint ux-map in the project)          # S17: draft, review or update the map
+  ux_review: bandit-dev:sprint (/bandit-dev:sprint ux-review in the project)    # S17: a sprint with no review
+  ux_journeys: bandit:tasks (/bandit:tasks spec in the project)                 # S17: a screen card's Journeys
 
-row_order: [bandit:notes, bandit:project (/bandit:project audit in the project), bandit:tasks, Claude Code in the project, the user (by hand), the user (/bandit:audit check in the project), the user]
+row_order: [bandit:notes, bandit:project (/bandit:project audit in the project), bandit:tasks, bandit:tasks (/bandit:tasks spec in the project), bandit-dev:sprint (/bandit-dev:sprint ux-map in the project), bandit-dev:sprint (/bandit-dev:sprint ux-review in the project), Claude Code in the project, the user (by hand), the user (/bandit:audit check in the project), the user]

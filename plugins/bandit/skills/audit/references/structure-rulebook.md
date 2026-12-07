@@ -1,20 +1,20 @@
 ---
 type: reference
-summary: House standard for the user's domains and projects across Claude.ai, each project's own folder and the Bandit Brain boards. bandit:audit scores against these 8 rules.
-updated: 2026-11-24
+summary: House standard for the user's domains and projects across Claude.ai, each project's own folder and the Bandit Brain boards. bandit:audit scores against these 9 rules.
+updated: 2026-12-06
 ---
 
 # 🧱 Structure Rulebook
 
-> House standard for the user's domains and projects across Claude.ai, each project's own folder and the Bandit Brain boards. bandit:audit scores against these 8 rules.
+> House standard for the user's domains and projects across Claude.ai, each project's own folder and the Bandit Brain boards. bandit:audit scores against these 9 rules.
 
 ## 🗺️ Overview
 
 - **6 musts** (S1–S4, S9, S12): a break is ❌ and gets a fix row.
-- **2 shoulds** (S6, S13): a break is ⚠️, fixed when the project is touched anyway or when the user asks.
+- **3 shoulds** (S6, S13, S17): a break is ⚠️, fixed when the project is touched anyway or when the user asks.
 - **Retired**, their numbers never reused: S5, S7, S8, S10, S11 (2026-11-22) and S14, S15, S16 (2026-11-20).
 - A rule that doesn't apply scores **—**. Anything the auditor couldn't read scores **unchecked**, never a guess.
-- **Score line:** `musts 6/6 · shoulds 2/2 · 2026-11-22`, one per project, plus one for the domain.
+- **Score line:** `musts 6/6 · shoulds 3/3 · 2026-12-06`, one per project, plus one for the domain.
 - **Exempt:** boards with a `systemOwner` (e.g. Finance in Money). Listed as "system, not audited".
 - **Scored by a script, never by hand.** `structure-rules.yaml`, next to this file, holds these rules as data. bandit:audit's `check_structure.py` scores against it. Change a rule → change both files in the same approved proposal, and keep `rulebook_updated` there equal to `updated:` here: the script refuses to run when they differ.
 
@@ -62,7 +62,7 @@ The `{L} - ` prefix exists only in Claude.ai, as a workaround until Claude.ai ca
 ### S4 · Project Context
 
 - The `## 🧭 Project Context` block (owned by `bandit:project`) has all 5 required keys: `domain`, `project`, `type`, `board`, `prefix`.
-- Two optional keys: `dev`, valid value `true`, and `notes`, valid values `none` (the helpers keep no notes for the project) and `app` (the older way to say the default). Each is such a value or its line is absent. Any other value is ❌. A project without the line is never flagged: its notes are in the app's Notes.
+- Two optional keys: `dev`, valid value `true`, and `notes`, valid values `none` (the helpers keep no notes for the project) and `app` (the older way to say the default). Each is such a value or its line is absent. Any other value is ❌. A project without the line is never flagged: its notes are in the app's Notes. A third, `uxgates`, valid value `on` (the UX gates, bandit:project); any other value is ❌, and one with no `ux:` line is S17's finding.
 - `domain` is the board folder the project is scored in: its top-level folder, or a path from it down (`Acme / Clients / Beta`), each name a child of the one before; a path that leads to no folder is ❌. The home board must then sit in the folder the path leads to, or under it.
 - An optional `write` line names `board "…"` items, each with an optional `column "…"`, comma-separated: the boards the project may write on. A board outside the domain, or a line in another shape, is ❌. `board` is `project "{name}"` naming an existing board, or `none`. `folder "…"`, `global` and `pending` don't pass. `prefix` is 2–3 letters, or `none`.
 - The `board` line's board is filed in the domain's board folder or one of its subfolders: `domain` and `board` together are the project's board scope (bandit:tasks `references/scope.md`). A home board outside its domain folder is ❌.
@@ -117,6 +117,30 @@ replaces that checker.
 - **Check:** the project's notes with their kind, cards and a brief's tags, and the cards in a
   sprint, from the snapshot.
 
+### S17 · UX on
+
+Numbered after the retired numbers, never reused. The UX tooling is bandit-dev:sprint's (`references/ux.md`)
+and bandit:tasks' (Journeys); this rule only scores what they leave behind, and refuses nothing.
+
+- Scored for a project with a `ux:` line, a `uxgates:` line or an experience map on its board; any other
+  project scores **—**.
+- Five checks, each a finding with a fix row handed over to the project's own command; the audit writes
+  no map and no Journeys:
+  1. The `ux:` line is in the project's settings: a map with no line, or `uxgates` with no `ux:` line, is
+     the finding (fix: the line, in the project).
+  2. The experience map `{project}-experience-map` exists as a board document (tag `board-doc`, status
+     active) and was reviewed with the user (`Last verified {date}` and `reviewed with the user on`).
+  3. The map is not older than the last closed sprint of the home board: its age is the newer of its
+     `Last verified` date and the newest date in its Change log; the sprint's `updatedAt` stands for its
+     closing day, which the app does not give.
+  4. Every sprint planned since UX was turned on (the day the map was created), past Planning and not
+     cancelled, has an entry in `{project}-ux-review-log` (`### {date} · {sprint name}`) or its plan's
+     line `UX review: skipped on the user's word, {date}`.
+  5. The screen cards of the last closed sprint (a `Design:` line in the Spec's Source block) carry their
+     Journeys as Acceptance lines.
+- **Check:** the project's stamp, and its UX reads from the snapshot (the map's and the review log's text,
+  the home board's sprints with each one's `UX review:` plan lines, the last closed sprint's cards).
+
 ### Retired
 
 - **S5 (production version), S7 (one production version kept), S8 (file names in the settings
@@ -158,4 +182,5 @@ is superseded (**📄 Report lifecycle**).
 - **2026-11-22 · One storage, one configuration**, on the user's word (everything locked into the app; one configuration per project): the notes storage outside the app is gone, and so are the settings folder, the second copy of a project's instructions and the dev mirror. A project is known by its stamp, and a domain is a board folder. S5, S7, S8, S10 and S11 are retired; S1, S2, S4, S6, S12 and S13 are restated on the stamp. S4 accepts `notes: none`. Snapshot schema 8; earlier snapshots no longer load.
 - **2026-11-24 · Nested domains and the write line**, on the user's word: a domain can be a folder path from the top-level folder down, so a project inside a client's folder is scored on that folder; a domain's boards are those of its folder at any depth (folders nest three levels deep); S4 checks the optional `write` line's boards are inside the domain.
 - **2026-11-24 · Sprint tags no longer read**, on the user's word: S13 reads only the sprints in the app; the card tags that once named a sprint, gone from every board since 2026-11-23, are no longer read, and the rules file drops their prefix. The rule's result is unchanged.
+- **2026-12-06 · S17, UX on**, added as a preventive should with the user's explicit approval (2026-12-06, on the card for version 2 of the UX tooling: five checks per product with UX on, findings only, never a stop), before the finding had appeared in two domains. S4 accepts `uxgates: on`. Snapshot schema 9 (the UX reads); a snapshot of schema 8 no longer loads.
 - A rules or script change stops earlier reports from replaying (their footer hashes differ). Close live reports before installing one if their fixes are done; any left live become superseded (**📄 Report lifecycle**), and the next fresh audit archives them.

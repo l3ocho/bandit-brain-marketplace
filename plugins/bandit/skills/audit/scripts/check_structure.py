@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score the user's domains against the structure rules.
 
-Kept: S1 to S4, S6, S9, S12, S13. Retired, numbers not reused: S5, S7, S8, S10, S11 (2.0.0: they
+Kept: S1 to S4, S6, S9, S12, S13, S17. Retired, numbers not reused: S5, S7, S8, S10, S11 (2.0.0: they
 compared files of a settings folder and a second copy that no longer exist) and S14 to S16.
 
 Usage:
@@ -17,8 +17,9 @@ The model never scores by hand: it builds the snapshot, runs this, and shows the
 
 A project is a self-check stamp: `{domain}/{project}`, written by `/bandit:audit check` inside the
 project, holding its Project Context, its surface and, for a working folder, its guard and
-manifest. A domain is a top-level board folder. Only snapshots of schema 8 load: an older one was
-built from a storage that is gone, and its report cannot be replayed.
+manifest. A domain is a top-level board folder. Only snapshots of schema 9 load: schema 1 to 7 were
+built from a storage that is gone, and schema 8 lacks the UX reads S17 scores; their reports cannot be
+replayed.
 """
 import argparse, datetime, hashlib, json, re, sys
 from pathlib import Path
@@ -28,10 +29,10 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("PyYAML missing: pip install pyyaml")
 
-SCRIPT_VERSION = "7"
-SNAPSHOT_SCHEMA = 8
+SCRIPT_VERSION = "8"
+SNAPSHOT_SCHEMA = 9
 RETIRED = ("S5", "S7", "S8", "S10", "S11", "S14", "S15", "S16")
-KEPT = ["S1", "S2", "S3", "S4", "S6", "S9", "S12", "S13"]
+KEPT = ["S1", "S2", "S3", "S4", "S6", "S9", "S12", "S13", "S17"]
 SURFACES = ("claude-ai", "claude-code")
 MARK = {"ok": "✅", "warn": "⚠️", "fail": "❌", "na": "—", "unchecked": "unchecked"}
 
@@ -49,7 +50,7 @@ def load_rules(path, rulebook_path):
     raw = Path(path).read_bytes()
     rules = yaml.safe_load(raw)
     for key in ("schema", "rulebook_updated", "levels", "names", "workflow", "project_context",
-                "stamps", "owners", "row_order", "s9", "s12", "sprint_briefs"):
+                "stamps", "owners", "row_order", "s9", "s12", "sprint_briefs", "ux"):
         if key not in rules:
             raise ContractError(f"rules: missing key `{key}`")
     # Parts of the rules that are logic, not settings: the script implements them in code,
@@ -61,8 +62,8 @@ def load_rules(path, rulebook_path):
         raise ContractError(f"rules.levels must be exactly {', '.join(KEPT)}: update the script too")
     pc = rules["project_context"]
     if pc.get("optional_keys", []) != ["dev", "notes"] or pc.get("dev_values") != ["true"] \
-            or pc.get("notes_values") != ["none", "app"]:
-        raise ContractError("rules.project_context optional_keys/dev_values/notes_values changed: update the script too")
+            or pc.get("notes_values") != ["none", "app"] or pc.get("uxgates_values") != ["on"]:
+        raise ContractError("rules.project_context optional_keys/dev_values/notes_values/uxgates_values changed: update the script too")
     for k in ("lane_tags", "stage_tags", "first_lane_tag", "dev_profile"):
         if k not in rules["s9"]:
             raise ContractError(f"rules.s9: missing `{k}`")
@@ -73,14 +74,16 @@ def load_rules(path, rulebook_path):
                                "manifest", "manifest_max_age_days", "root_allowed", "task_dirs",
                                "task_folder_pattern", "data_extensions", "retention_days",
                                "backup_dir", "backup_name_pattern")),
-                      ("sprint_briefs", ("brief_kind",))):
+                      ("sprint_briefs", ("brief_kind",)),
+                      ("ux", ("map_title", "log_title", "map_tag", "skip_line", "review_heading"))):
         for k in keys:
             if k not in rules[blk]:
                 raise ContractError(f"rules.{blk}: missing `{k}`")
     if "board_profile" not in rules["workflow"]:
         raise ContractError("rules.workflow: missing `board_profile`")
     for k in ("board_profile", "board_rename", "board_folder_rename", "dev_board_shape", "context_update",
-              "claude_rename", "self_check", "decide", "workdir_guard", "workdir_fix", "brief_tag"):
+              "claude_rename", "self_check", "decide", "workdir_guard", "workdir_fix", "brief_tag",
+              "ux_map", "ux_review", "ux_journeys"):
         if k not in rules["owners"]:
             raise ContractError(f"rules.owners: missing `{k}`")
     m = re.search(r"^updated:\s*(\S+)", Path(rulebook_path).read_text(), re.M)
@@ -196,6 +199,41 @@ def notes_entry_errors(ev_, pd):
             errs.append(f"{ev_}.notes[{i}].tags must be a list of tags, or null when not read")
         if n.get("kind") == "brief" and n.get("cards") and tags is None:
             errs.append(f"{ev_}: brief `{n.get('title')}` is linked to a card, but its tags weren't read (notes_get)")
+    if not isinstance(pd, dict) or "ux" not in pd:
+        return errs + [f"{ev_}.ux missing (null when the project has no ux line, no uxgates line and no experience map)"]
+    errs += ux_entry_errors(f"{ev_}.ux", pd["ux"])
+    return errs
+
+
+def ux_entry_errors(ev_, ux):
+    """S17's reads: the map, the review log, the home board's sprints, the last closed sprint's cards."""
+    if ux is None:
+        return []
+    if not isinstance(ux, dict):
+        return [f"{ev_} must be an object or null"]
+    errs = []
+    text = lambda v: isinstance(v, str)
+    m = ux.get("map", "missing")
+    if m == "missing":
+        errs.append(f"{ev_}.map missing (null when there is no map)")
+    elif m is not None and not (isinstance(m, dict) and all(text(m.get(k)) for k in ("title", "status", "created_at", "text"))
+                                and isinstance(m.get("tags"), list)):
+        errs.append(f"{ev_}.map must be {{title, status, tags, created_at, text}} or null")
+    lg = ux.get("review_log", "missing")
+    if lg == "missing":
+        errs.append(f"{ev_}.review_log missing (null when there is no log)")
+    elif lg is not None and not (isinstance(lg, dict) and text(lg.get("title")) and text(lg.get("text"))):
+        errs.append(f"{ev_}.review_log must be {{title, text}} or null")
+    sp = ux.get("sprints")
+    if not (isinstance(sp, list) and all(isinstance(x, dict) and all(text(x.get(k)) for k in ("name", "status", "created_at", "updated_at"))
+                                         and isinstance(x.get("plan_ux_lines"), list) for x in sp)):
+        errs.append(f"{ev_}.sprints must be a list of {{name, status, created_at, updated_at, plan_ux_lines}}")
+    lc = ux.get("last_closed", "missing")
+    if lc == "missing":
+        errs.append(f"{ev_}.last_closed missing (null when no sprint is closed)")
+    elif lc is not None and not (isinstance(lc, dict) and text(lc.get("name")) and isinstance(lc.get("cards"), list)
+                                 and all(isinstance(c, dict) and text(c.get("id")) and text(c.get("description")) for c in lc["cards"])):
+        errs.append(f"{ev_}.last_closed must be {{name, cards: [{{id, description}}]}} or null")
     return errs
 
 
@@ -353,6 +391,8 @@ class Domain:
                 problems.append(f"dev `{ctx['dev']}` must be `true` or absent")
             if "notes" in ctx and ctx["notes"] not in pc["notes_values"]:
                 problems.append(f"notes `{ctx['notes']}` must be `none`, `app` or absent")
+            if "uxgates" in ctx and ctx["uxgates"] not in pc["uxgates_values"]:
+                problems.append(f"uxgates `{ctx['uxgates']}` must be `on` or absent")
             if ctx.get("prefix") and not re.fullmatch(pc["prefix_pattern"], ctx["prefix"]):
                 problems.append(f"prefix `{ctx['prefix']}` isn't 2–3 letters or `none`")
             if board_kind not in pc["board_forms"]:
@@ -363,7 +403,7 @@ class Domain:
                     and board_name not in scope_boards:
                 problems.append(f"board `{board_name}` is outside the `{scope_folder}` folder")
             R.append(self.res("S4", "bad" if problems else "ok",
-                              "; ".join(problems) or f"5 required keys (+ optional `dev`, `notes`), board `{ctx['board']}` resolves",
+                              "; ".join(problems) or f"5 required keys (+ optional `dev`, `notes`, `uxgates`), board `{ctx['board']}` resolves",
                               ev + ".context"))
             s4_board_problems = [p for p in problems if p.startswith("board")]
             for p in problems:
@@ -458,6 +498,7 @@ class Domain:
 
         R.append(self.s12(key, pslug, stamp, ctx, is_dev, target, rows, unchecked))
         R.append(self.sprint_briefs(key, pslug, ctx, rows))
+        R.append(self.ux_rule(key, pslug, ctx, target, rows))
 
         R.sort(key=lambda r: KEPT.index(r["rule"]))
         for r in rows:
@@ -596,6 +637,77 @@ class Domain:
         return self.res("S13", "bad" if missing else "ok",
                         "; ".join(missing) or "Every brief of a card in a sprint carries its sprint's tag", ev)
 
+    # ---------- S17 · UX on: the line, the map reviewed and current, a review per sprint, Journeys on screen cards ----------
+    def ux_rule(self, key, pslug, ctx, target, rows):
+        u, own = self.rules["ux"], self.rules["owners"]
+        ev = f"notes.{self.name}.{pslug}.ux"
+        ctx = ctx or {}
+        ux = (self.notes.get(pslug) or {}).get("ux")
+        m = (ux or {}).get("map")
+        if "ux" not in ctx and "uxgates" not in ctx and m is None:
+            return self.res("S17", "na", "No `ux:` line and no experience map", ev)
+        probs = []
+
+        def row(action, owner):
+            r = Row(action, target, owner, "S17")
+            r.proj = key
+            rows.append(r)
+        # (1) the line
+        if "ux" not in ctx:
+            if m is not None:
+                probs.append("an experience map and no `ux:` line")
+                row("Add the `ux:` line to the Project Context (the map is on its board)", own["context_update"])
+            if "uxgates" in ctx:
+                probs.append("`uxgates` with no `ux:` line: it turns nothing on")
+                row("Remove `uxgates`, or add the `ux:` line before it", own["context_update"])
+        if ux is None:
+            return self.res("S17", "bad" if probs else "unchecked", "; ".join(probs) or "the UX reads are not in the snapshot", ev)
+        map_title = u["map_title"].replace("{project}", pslug)
+        # (2) the map, a board document, reviewed with the user
+        verified, newest = None, None
+        if m is None:
+            probs.append(f"no experience map `{map_title}`")
+            row("Draft the experience map, then review it with the user: `/bandit-dev:sprint ux-map`", own["ux_map"])
+        else:
+            if u["map_tag"] not in m["tags"] or m["status"] != "active":
+                probs.append(f"the map is not a board document (tag `{u['map_tag']}`, status active)")
+                row(f"Make `{map_title}` a board document (tag `{u['map_tag']}`, status active): `/bandit-dev:sprint ux-map`", own["ux_map"])
+            lv = re.search(r"Last verified (never|\d{4}-\d{2}-\d{2})", m["text"])
+            verified = lv.group(1) if lv and lv.group(1) != "never" else None
+            if verified is None or "reviewed with the user on" not in m["text"]:
+                probs.append("the map was never reviewed with the user")
+                row("Review the map with the user: `/bandit-dev:sprint ux-map`, its review session", own["ux_map"])
+            log_part = m["text"].split("## Change log", 1)[1] if "## Change log" in m["text"] else ""
+            dates = sorted(re.findall(r"\b(\d{4}-\d{2}-\d{2})\b", log_part) + ([verified] if verified else []))
+            newest = dates[-1] if dates else None
+        # (3) not older than the last closed sprint (its updatedAt: the app gives no closing date)
+        closed = sorted((s for s in ux["sprints"] if s["status"] == "closed"), key=lambda s: (s["updated_at"], s["name"]))
+        if m is not None and closed:
+            last = closed[-1]
+            if newest is None or newest < last["updated_at"][:10]:
+                probs.append(f"the map ({newest or 'never'}) is older than sprint {last['name']}, closed {last['updated_at'][:10]} (its updatedAt)")
+                row(f"Update the map since sprint `{last['name']}`: `/bandit-dev:sprint ux-map`", own["ux_map"])
+        # (4) every sprint planned since UX was turned on (the map's creation day) has its review or its skip line
+        if m is not None:
+            since = m["created_at"][:10]
+            log = (ux.get("review_log") or {}).get("text", "")
+            heads = set(re.findall(u["review_heading"], log, re.M))
+            for s in sorted(ux["sprints"], key=lambda s: (s["created_at"], s["name"])):
+                if s["status"] in ("planning", "cancelled") or s["created_at"][:10] < since:
+                    continue
+                if s["name"] in heads or any(re.match(u["skip_line"], ln) for ln in s["plan_ux_lines"]):
+                    continue
+                probs.append(f"sprint {s['name']} has no entry in the UX review log and no skip line in its plan")
+                row(f"Review sprint `{s['name']}`: `/bandit-dev:sprint ux-review {s['name']}`", own["ux_review"])
+        # (5) the screen cards of the last closed sprint carry Journeys as Acceptance lines
+        lc = ux.get("last_closed")
+        for c in sorted((lc or {}).get("cards", []), key=lambda c: c["id"]):
+            if re.search(r"<p>Design:", c["description"]) and journeys_problem(c["description"]):
+                probs.append(f"{c['id']} (sprint {lc['name']}) changes a screen and has no Journeys as Acceptance lines")
+                row(f"Write `{c['id']}`'s Journeys as Acceptance lines: `/bandit:tasks spec {c['id']}`", own["ux_journeys"])
+        return self.res("S17", "bad" if probs else "ok",
+                        "; ".join(probs) or "UX line, map reviewed and current, a review for every sprint, Journeys on screen cards", ev)
+
     def s9_problems(self, board, is_dev):
         s9 = self.rules["s9"]
         dev_tags = set(s9["lane_tags"]) | set(s9["stage_tags"])
@@ -665,6 +777,26 @@ class Domain:
         order = self.rules["row_order"]
         # stable sort by owner order
         self.rows = sorted(self.rows, key=lambda r: (order.index(r.owner) if r.owner in order else 99))
+
+
+JOURNEY = re.compile(r"^(.+?) · from (.+?): (.+?) \((\d+) steps?\)")
+ACCEPT_JOURNEY = re.compile(r"^Journey: from (.+?), (.+) reaches (.+?) in (\d+) steps?")
+
+
+def journeys_problem(html):
+    """A screen card's Journeys against its Acceptance (bandit:tasks dev-workflow.md → Journeys): at least one journey,
+    each with its Acceptance line from the same place in the same steps. Empty string = good."""
+    spec = html.split("<h2>Spec</h2>", 1)[-1].split("<h2>", 1)[0]
+    sec = lambda h: spec.split(f"<h3>{h}</h3>", 1)[1].split("<h3>", 1)[0] if f"<h3>{h}</h3>" in spec else ""
+    lines = [JOURNEY.match(l) for l in re.findall(r"<li>(.*?)</li>", sec("Journeys"))]
+    accept = [ACCEPT_JOURNEY.match(l) for l in re.findall(r"<li>(.*?)</li>", sec("Acceptance"))]
+    accept = [a.groups() for a in accept if a]
+    if not lines or not all(lines):
+        return "no journey"
+    for j in lines:
+        if not any(a[0] == j.group(2) and a[3] == j.group(4) for a in accept):
+            return f"no Acceptance line for the journey from {j.group(2)}"
+    return ""
 
 
 # ───────────────────────── output ─────────────────────────

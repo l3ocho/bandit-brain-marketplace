@@ -16,6 +16,8 @@ the exact target.
 | Project Context keys or values (S4), a `board:` line (S3, S4) | `bandit:project`, by `/bandit:project audit` in that project | That project's chat only |
 | Working-folder guard missing or outdated (S12) | `bandit:project` (`references/workdir.md` there), by `/bandit:project audit` in that project | That project's chat only |
 | Working-folder layout rows (S12): move, rename, delete in its folder | That project's Claude Code session: the rows are handed over, targets `{slug}:{path}` | That project's chat only |
+| UX on (S17): the `ux:` line, or a `uxgates` line with none | `bandit:project`, by `/bandit:project audit` in that project | That project's chat only |
+| UX on (S17): the experience map drafted, reviewed or updated; a sprint's UX review; a screen card's Journeys | Handed over: `/bandit-dev:sprint ux-map`, `/bandit-dev:sprint ux-review {sprint}` or `/bandit:tasks spec {card}` in that project. The audit writes no map and no Journeys | That project's chat only |
 | Rename a Claude.ai project (S1, S2) | The user, by hand | The user |
 
 Retired rules (rulebook → Retired) make no rows.

@@ -229,11 +229,11 @@ missing is one line in the report of the command that found it, `UX owed: {what}
 | Journeys on a card | `UX owed: Journeys on {card} · /bandit:tasks spec` |
 | Where Back returns, on a journey whose path opens a place over another | `UX owed: where Back returns on {card}'s journey from {place} · /bandit:tasks spec` |
 | The forms or devices, on a journey through a place the map gives several forms, or with a map that lists several devices | `UX owed: the forms or devices of {card}'s journey from {place} · /bandit:tasks spec` |
-| A map older than the last closed sprint of its board | `UX owed: the map is older than sprint {name}, closed {date} · /bandit-dev:sprint ux-map` |
+| A map older than the last closed sprint of the home board | `UX owed: the map is older than sprint {name}, closed {date} · /bandit-dev:sprint ux-map` |
 
 **A map behind the product.** The map's age is the newer of its `Last verified` date and the newest date
-in its Change log. The last closed sprint is the newest of the map's board's sprints with status `closed`
-(`get_sprints { boardId }`); the app gives no closing date, so the sprint's `updatedAt` is read as the day
+in its Change log. The last closed sprint is the newest of the home board's sprints with status `closed`
+(`get_sprints { boardId }`: the board the sprints run on, the map's own for `ux: on`); the app gives no closing date, so the sprint's `updatedAt` is read as the day
 it closed, and the line says so when it is shown on its own. A map older than that day gives the line,
 with or without the UX gates: it never refuses (fixing a map needs a session with the user). `ux-map`,
 `ux-review` and plan step 2 check it each time they read the map.

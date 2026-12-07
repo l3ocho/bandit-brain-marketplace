@@ -569,6 +569,8 @@ def check_copies():
                        (head + "notes: none\n\nRead by every skill.", True),
                        (head + "ux: on\nnotes: none\n\nRead by every skill.", True),
                        (head + 'ux: board "BB: Product"\n\nRead by every skill.', True),
+                       (head + "ux: on\nuxgates: on\nnotes: none\n\nRead by every skill.", True),
+                       (head + "uxgates: on\nux: on\n\nRead by every skill.", False),
                        (head + "notes: none\nux: on\n\nRead by every skill.", False),
                        (head + "notes: vault\n\nRead by every skill.", False),
                        (head + "  bogus: 1\n\nRead by every skill.", False),
@@ -576,7 +578,7 @@ def check_copies():
         if (not context_keys_bad(context_keys(sample), canon_keys)) != ok:
             bad.append(f"the key parser {'refuses a good' if ok else 'passes a broken'} block: {sample[:60]!r}")
     report("AT2", not bad, "; ".join(bad) or "project audit lists the current tools; Project Context lines and keys "
-           "match in CLAUDE.md, the templates and their shipped copies (4 broken key lists and 4 broken blocks refused, the four good ones pass, two with a ux line)")
+           "match in CLAUDE.md, the templates and their shipped copies (4 broken key lists and 5 broken blocks refused, the five good ones pass, two with a ux line, one with uxgates after it, uxgates before ux refused)")
 
 
 # ── CL1 · a plugin change since the last release has an Unreleased CHANGELOG entry ──────
@@ -1149,8 +1151,15 @@ def check_ux_switch():
         bad.append("the ux row does not say it never refuses")
     if "A `ux:` line must read `on` or `board" not in (project / "audit.md").read_text(encoding="utf-8"):
         bad.append("the project audit does not check a ux line")
+    for want in ("| `uxgates` *(optional)*", "{uxgates: on (", "the optional `uxgates:` line right after it",
+                 "a missing `uxgates` line → the UX part reports and never refuses, exactly as with `ux:` alone",
+                 "a `uxgates` line without a `ux:` line → it turns nothing on"):
+        if want not in flat:
+            bad.append(f"project-context.md lacks {want!r}")
+    if "A `uxgates:` line must read `on` and sit right after a `ux:` line" not in (project / "audit.md").read_text(encoding="utf-8"):
+        bad.append("the project audit does not check a uxgates line")
     report("UX1", not bad, "; ".join(bad) or "ux switch: one optional line after design:, a missing line changes "
-           "nothing, the project audit checks its value")
+           "nothing, the project audit checks its value; uxgates: on only right after it, off by its absence")
 
 
 # ── UX2 · Journeys in the Spec: one home, one Acceptance line per journey, the fixtures pass the description gate (BM-45) ─

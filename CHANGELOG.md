@@ -4,6 +4,10 @@ All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace s
 
 ## Unreleased
 
+### Added
+- Journeys say where Back returns and which forms or devices they hold for (BM-53, asked by Bandit CTO). In a project with a `ux:` line, a journey whose path opens a place over another (a record opened from a list, a card or another record's page) ends with `Back returns to {place}`, and its Acceptance line too; when neither you nor the map says where, `spec` asks once and recommends the place the journey started from. The experience map gains a `Forms:` line (a place that shows as a page, a drawer, a pane) and a `Devices:` line (phone, tablet with touch or a mouse), drafted by `ux-map` and confirmed in the review session; a journey on such a place names what it holds for. A map without these lines works as before.
+- The UX review reports a journey with no Back part, or with no form on a place that has several, as an owed line (BM-53); it adds no finding kind and refuses nothing. Its log entry now lists every finding with what was decided for it (kept as a card, answered in the plan, declined with the reason, known, already so, or not decided), written in sprint planning once you have answered the rows.
+
 ### Fixed
 - `bandit:notes` knows an app project's hub (BM-52, asked by Bandit CTO). A project in the app (a board of kind `project`) has one required board document, its hub, which sits in no column and leaves the Inbox by its status; it has no current state note, because "Where it stands" on the hub holds its state. `onboard` proposes the hub alone with no column, and `lint` no longer reports a missing current state note or an unfiled hub on a project. On a project, lint reads the Inbox as the notes with status `inbox`, so it no longer skips the hub and calls it missing.
 

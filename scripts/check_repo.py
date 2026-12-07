@@ -1478,6 +1478,47 @@ UX_SESSION_WANTS = ("## The review session", "1. **Groups.** A product with modu
                     "one question block at the end")
 
 
+def check_ux_gates():
+    """UX6 · the UX gates (BM-54): two refusals only with uxgates: on, in spec and in plan step 2 and 10; SP17 on fixtures."""
+    bad = []
+    flat = lambda p: " ".join(p.read_text(encoding="utf-8").split())
+    wf = flat(PLUGINS / "bandit" / "skills" / "tasks" / "references" / "dev-workflow.md")
+    rule = wf.split("### Journeys", 1)[-1].split("### Design step", 1)[0]
+    for want in ("7. **With the UX gates** (a `uxgates: on` line after the `ux:` line", "A **screen card** is one whose Spec's Source block has a `Design:` line",
+                 "write `stage/spec` only when its Journeys section holds at least one journey and each journey has its Acceptance line",
+                 "`No journey: {reason}` does not count on a screen card",
+                 "`Not staged: {card} changes a screen and has no Journeys (the UX gates are on). Write them with /bandit:tasks spec {card}.`",
+                 "Every other card keeps step 6", "6. **It never refuses** without the UX gates"):
+        if want not in rule:
+            bad.append(f"dev-workflow.md → Journeys lacks {want!r}")
+    sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    plan = flat(sprint / "references" / "plan.md")
+    step2 = plan.split("## 2 · Spec completeness check", 1)[-1].split("## 3 ·", 1)[0]
+    for want in ("**With the UX gates** (`uxgates: on` after the `ux:` line", "changes a screen and has no Journeys (the UX gates are on): write them (/bandit:tasks spec {card}) or take the card out of the batch",
+                 "`UX review: {YYYY-MM-DD} · {project}-ux-review-log, entry \"{the entry's heading}\"`",
+                 "`UX review: skipped on the user's word, {YYYY-MM-DD}`", "Step 10 waits for one of the two lines", "(SP17)"):
+        if want not in step2:
+            bad.append(f"plan.md step 2 lacks {want!r}")
+    if "the summary is not put to the user before the plan carries its `UX review:` line" not in plan.split("## 10 ·", 1)[-1].split("## 11 ·", 1)[0]:
+        bad.append("plan.md step 10 does not wait for the UX review line")
+    if "`UX gates: on` when the Project Context has a `uxgates: on` line" not in plan.split("## 1 ·", 1)[-1].split("## 2 ·", 1)[0]:
+        bad.append("plan.md step 1 does not write UX gates: on in the ledger")
+    if "`UX gates: on` written at step 1" not in flat(sprint / "references" / "templates.md"):
+        bad.append("templates.md → Ledger lacks the UX gates line")
+    ux = flat(sprint / "references" / "ux.md")
+    if "never about the map" not in ux.split("## Owed lines", 1)[-1]:
+        bad.append("ux.md → Owed lines does not say the gates never refuse about the map")
+    script = sprint / "scripts" / "check_sprint.py"
+    got = {c: run_script(script, "--notes", notes_fixture(c)) for c in ("Good", "UxGatesGood", "UxGatesSkip", "UxGatesBad")}
+    if not (got["Good"][0] == 0 and got["UxGatesGood"][0] == 0 and got["UxGatesSkip"][0] == 0 and got["UxGatesBad"][0] == 1
+            and got["UxGatesBad"][1].count("\n- ") == 1 and "SP17" in got["UxGatesBad"][1] and "SP13-SP17" in got["Good"][1]):
+        bad.append("SP17 fixtures: " + "; ".join(f"{c} → {r[0]} {r[1][-120:]!r}" for c, r in got.items()))
+    report("UX6", not bad, "; ".join(bad) or "UX gates: with uxgates on, a screen card gets stage/spec only with its Journeys "
+           "(the refusal quoted), plan step 2 stops on one and waits for the UX review or the user's skip, step 10 waits for "
+           "the plan's UX review line, step 1 writes UX gates: on; SP17 passes a ledger without the line, the review line and "
+           "the skip line, and refuses a plan with neither")
+
+
 def check_ux_session():
     ux = " ".join((PLUGINS / "bandit-dev" / "skills" / "sprint" / "references" / "ux.md").read_text(encoding="utf-8").split())
     bad = [f"ux.md lacks {w!r}" for w in UX_SESSION_WANTS if w not in ux]
@@ -3834,6 +3875,7 @@ def main(argv):
     check_ux_map()
     check_ux_review()
     check_ux_session()
+    check_ux_gates()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

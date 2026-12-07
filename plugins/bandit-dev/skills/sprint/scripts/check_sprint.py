@@ -50,6 +50,10 @@ Rules (each one a failure, not a warning):
        delivered and the card keeps), `### Build steps` (numbered lines, each naming a file in backticks) and, on a
        card that names the design handover (a `Design:` line or the "matches the design handover" row), `### Handover map`
        (one `→` line per handover part): the plan is the build's instruction, nothing left to the build to work out
+  SP17 a committed sprint whose ledger says `UX gates: on` (written at plan step 1 when the project's settings turn the
+       UX gates on) has, in its plan, a `UX review:` line: the review's date and its log entry, or `skipped on the
+       user's word, {date}` (plan step 2); a ledger without that line is never checked, so a sprint committed before
+       the gates were on passes
 Retired with app 0.56.0, whose sprint page draws the map: SP12 (the sprint map page beside the notes file).
 Retired with the vault (2.0.0): SP4 (a vault note's frontmatter). Retired with the vault folder: SP5 (the project folder's root; bandit:audit's S16, retired with it) and the `--listing`
 mode; SP8 is the repo checker's rule on this script's Stop hook.
@@ -104,10 +108,12 @@ OWED = re.compile(r"trigger\s*:[^)\n]*\b(?:close|closing|release)\b|\b(?:at|on|d
 WAVE_ROW = re.compile(r"^\|\s*Wave\s+(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*((?:[^|\\]|\\.)*?)\s*\|\s*$", re.M)
 SPRINT_TAG = re.compile(r"^sprint-(.+)$")
 NOTES_NAME = "{project}-sprint-notes.json"
-RULES = "SP1-SP3, SP6, SP7, SP9-SP11, SP13-SP16"
+RULES = "SP1-SP3, SP6, SP7, SP9-SP11, SP13-SP17"
 # SP16 holds for sprints committed on or after the release that brought the plan's three blocks.
 INSTRUCTIONS_FROM = "2026-11-30"
 FILE_REF = re.compile(r"`[^`\n]*(?:/|\.[A-Za-z0-9]{1,6}\b)[^`\n]*`")
+UX_GATES = re.compile(r"^\W*UX gates:\W*on\b", re.M | re.I)
+UX_REVIEW_LINE = re.compile(r"^\W*UX review:\s*(?:\d{4}-\d{2}-\d{2}\s*·\s*\S.*|skipped on the user's word, \d{4}-\d{2}-\d{2})\s*$", re.M)
 DESIGN_CARD = re.compile(r"^\W*Design:|matches the design handover", re.M | re.I)
 FIELDS = ("title", "kind", "status", "tags", "cards", "text")
 
@@ -479,6 +485,9 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
                           f"{project}-review-sprint-{name}-YYYY-MM-DD (plan step 11, the independent review)")
         plan = mine.get(f"{project}-sprint-{name}-plan")
         plan_text = plan["text"] if plan else ""
+        if COMMITTED.search(ledger_text) and UX_GATES.search(ledger_text) and not UX_REVIEW_LINE.search(plan_text):
+            errors.append(f"SP17 {where}: the ledger says UX gates: on but the plan has no `UX review:` line (the review's "
+                          "date and its log entry, or `UX review: skipped on the user's word, {date}`; plan step 2)")
         if SPRINT_RECORD.search(ledger_text):
             table_cards = {i for _, ids in card_rows(section(ledger_text, "Waves and cards")) for i in ids}
             errors.extend(check_record_ledger(where, ledger_text, table_cards, plan_text))

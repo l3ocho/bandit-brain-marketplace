@@ -209,11 +209,15 @@ for a sprint. It changes no card, no Spec and no sprint.
    The full report is written as its own note on the user's word only (through bandit:notes, kind `log`
    on the map's board, `{project}-ux-review-{date}`); the log entry then names it.
 8. **It never refuses.** No finding holds a card, a stage, a step or a sprint. A major finding is a fix
-   row or a line for the user to decide, never a stop.
+   row or a line for the user to decide, never a stop. With the UX gates on, what stops is the plan, not
+   a finding: it waits for the review to have run, or for the user's word to skip it (`references/plan.md`
+   step 2).
 
 ## Owed lines
 
-The UX part reports and never refuses: nothing it finds holds a stage, a step or a command. What is
+The UX part reports and never refuses: nothing it finds holds a stage, a step or a command. The two
+refusals of the UX gates (a screen card with no Journeys; a plan before its UX review) are the plan's and
+`spec`'s, only with `uxgates: on`, and never about the map. What is
 missing is one line in the report of the command that found it, `UX owed: {what} · {who or which command}`:
 
 | Missing | Line |

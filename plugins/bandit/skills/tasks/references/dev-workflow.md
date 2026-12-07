@@ -159,10 +159,20 @@ owns it). Without it nothing here runs and `spec` writes what it always has. On 
    recommendation (Baseline, above); where Back returns, when none of them gives it, is asked the same
    way, with the place the journey started from as the recommendation (a principle in the map that
    says otherwise wins). Never invented.
-6. **It never refuses.** A card written without Journeys (the user left them open, or the card is
-   older) keeps its stage; the report carries `UX owed: Journeys on {card} · /bandit:tasks spec`. On a
-   card whose Spec is locked, Journeys are added like any other settled change (`references/dev.md` →
-   Spec lock), never assumed.
+6. **It never refuses** without the UX gates. A card written without Journeys (the user left them
+   open, or the card is older) keeps its stage; the report carries `UX owed: Journeys on {card} ·
+   /bandit:tasks spec`. On a card whose Spec is locked, Journeys are added like any other settled change
+   (`references/dev.md` → Spec lock), never assumed.
+7. **With the UX gates** (a `uxgates: on` line after the `ux:` line; bandit:project
+   `references/project-context.md` owns it), a screen card needs its Journeys for `stage/spec`, as the
+   Design step's gate needs the design. A **screen card** is one whose Spec's Source block has a
+   `Design:` line, or one this run of `spec` judged screen-changing by the Design step's own rule (its
+   step 1). On a screen card, `spec` and `stage … spec` write `stage/spec` only when its Journeys section
+   holds at least one journey and each journey has its Acceptance line (`No journey: {reason}` does not
+   count on a screen card). Missing → the card keeps its lane with no stage, and the report says: `Not
+   staged: {card} changes a screen and has no Journeys (the UX gates are on). Write them with
+   /bandit:tasks spec {card}.` Every other card keeps step 6. A `uxgates` line without a `ux:` line
+   turns nothing on.
 
 ### Design step — screen-changing cards, before `stage/spec`
 

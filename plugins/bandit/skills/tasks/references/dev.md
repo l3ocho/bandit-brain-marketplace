@@ -44,7 +44,7 @@ project whose board is Workflow is a bandit:audit finding (S9), fixed by the dev
 
 | Stage | Means | Set by |
 |---|---|---|
-| `stage/spec` | Scope agreed, `Spec` written; a screen-changing card also has its approved design linked | `spec` |
+| `stage/spec` | Scope agreed, `Spec` written; a screen-changing card also has its approved design linked, and with `uxgates: on` its Journeys (`references/dev-workflow.md` → Journeys, step 7) | `spec` |
 | `stage/planned` | Plan note linked to the card, reviewed by the user and out of the inbox | `stage … planned`, after the review (`/bandit:notes file`) |
 | `stage/ready` | The user approved; a sprint candidate | `stage … ready`, or the user by hand |
 
@@ -128,7 +128,7 @@ Every dev card is written **complete**, in one `create_tasks` entry, then read b
 | Field | Value |
 |---|---|
 | `boardColumnId` | The **area column**: the module or page the change touches. `App` only when the change is shell-wide. Spans two, or no column fits → ask the user. Never create a column for it (columns come from `load`, the design conversation, or the PM step of **🏗️ Dev board shape**). **Project-management cards** (sprint planning, planning checklists, process work) go in the `PM` column instead |
-| `tagIds` | `lane/*` + `stage/spec` (none on Incident; on a screen-changing card only once its design is linked and approved) + one Handler tag + one Energy tag (`references/board.md` → Tags), ids resolved live |
+| `tagIds` | `lane/*` + `stage/spec` (none on Incident; on a screen-changing card only once its design is linked and approved, and with `uxgates: on` once its Journeys are written) + one Handler tag + one Energy tag (`references/board.md` → Tags), ids resolved live |
 | `priority` | Always set: urgency only |
 | `complexity` | Always set |
 | `effort` | Always set. Claude.ai's is a first estimate; `plan-tech` confirms it. Max L (B7, `references/dev-workflow.md`) |

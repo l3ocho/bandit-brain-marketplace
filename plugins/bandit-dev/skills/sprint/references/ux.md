@@ -172,7 +172,8 @@ for a sprint. It changes no card, no Spec and no sprint.
 1. **The batch.** A sprint: `get_sprints { sprintId }` (resolved by name, `get_sprints { boardId }`, any
    status) and its cards. A list: the cards given. `get_task` each.
 2. **The map** (The map → Where), read whole with `notes_get`. None → the review goes on with `No map`
-   and the owed line.
+   and the owed line. Then its age against the board's last closed sprint (Owed lines → A map behind the
+   product): older → the owed line, and the review goes on.
 3. **What the agent gets, and only that.** For each card: its id, its title, and from its Spec the
    Outcome, Scope in, Scope out and Journeys sections as they are written (a card with none: `No Journeys
    section`, and the owed line). Never the Technical plan, the plan note, the brief, sub-tasks, comments or
@@ -228,3 +229,11 @@ missing is one line in the report of the command that found it, `UX owed: {what}
 | Journeys on a card | `UX owed: Journeys on {card} · /bandit:tasks spec` |
 | Where Back returns, on a journey whose path opens a place over another | `UX owed: where Back returns on {card}'s journey from {place} · /bandit:tasks spec` |
 | The forms or devices, on a journey through a place the map gives several forms, or with a map that lists several devices | `UX owed: the forms or devices of {card}'s journey from {place} · /bandit:tasks spec` |
+| A map older than the last closed sprint of its board | `UX owed: the map is older than sprint {name}, closed {date} · /bandit-dev:sprint ux-map` |
+
+**A map behind the product.** The map's age is the newer of its `Last verified` date and the newest date
+in its Change log. The last closed sprint is the newest of the map's board's sprints with status `closed`
+(`get_sprints { boardId }`); the app gives no closing date, so the sprint's `updatedAt` is read as the day
+it closed, and the line says so when it is shown on its own. A map older than that day gives the line,
+with or without the UX gates: it never refuses (fixing a map needs a session with the user). `ux-map`,
+`ux-review` and plan step 2 check it each time they read the map.

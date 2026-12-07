@@ -1396,7 +1396,10 @@ def check_ux_review():
             bad.append(f"ux-reviewer.md lacks {want!r}")
     owed = " ".join((dev / "skills" / "sprint" / "references" / "ux.md").read_text(encoding="utf-8")
                                    .split("## Owed lines", 1)[-1].split())
-    for want in ("`UX owed: where Back returns on {card}'s journey from {place} · /bandit:tasks spec`",
+    for want in ("`UX owed: the map is older than sprint {name}, closed {date} · /bandit-dev:sprint ux-map`",
+                 "the newer of its `Last verified` date and the newest date in its Change log",
+                 "the sprint's `updatedAt` is read as the day it closed", "with or without the UX gates: it never refuses",
+                 "`UX owed: where Back returns on {card}'s journey from {place} · /bandit:tasks spec`",
                  "`UX owed: the forms or devices of {card}'s journey from {place} · /bandit:tasks spec`"):
         if want not in owed:
             bad.append(f"ux.md → Owed lines lacks {want!r}")

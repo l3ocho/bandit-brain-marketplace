@@ -1531,6 +1531,28 @@ def check_ux_gates():
            "the skip line, and refuses a plan with neither")
 
 
+def check_plan_existing_sprint():
+    """PS1 · plan {sprint} plans an existing sprint in Planning (BM-T29): no second sprint, its order links and date kept."""
+    s = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    flat = lambda p: " ".join(p.read_text(encoding="utf-8").split())
+    plan, skill = flat(s / "references" / "plan.md"), flat(s / "SKILL.md")
+    step1 = plan.split("## 1 · Select and freeze the batch", 1)[-1].split("## 2 ·", 1)[0]
+    bad = [f"plan.md step 1 lacks {w!r}" for w in (
+        "**A sprint named** (`plan {sprint}`: an input that is not a list of card ids)", "It must be in Planning",
+        "Its open cards are the batch", "no card is added or removed in step 1",
+        "3. **A sprint named:** create nothing. Set its papers link, `manage_sprints { action: \"update\", sprintId, papersUrl }`",
+        "**A sprint named** keeps the order links it already has", "the link above is added only when the sprint has none with another sprint",
+        "a sprint named: its own order links, unchanged, and its papers link set") if w not in step1]
+    if "**A sprint named** that already has an expected date keeps it as the sprint date" not in plan.split("## 10 ·", 1)[-1].split("## 11 ·", 1)[0]:
+        bad.append("plan.md step 10 does not keep a named sprint's expected date")
+    if "and **joins the sprint** (`manage_sprints { action: \"add_cards\" }`)" not in plan:
+        bad.append("plan.md step 4 no longer puts a split card in the sprint")
+    if "or a sprint's name (one that exists in Planning on the home board, with its cards)" not in skill:
+        bad.append("SKILL.md router: plan does not take a sprint's name")
+    report("PS1", not bad, "; ".join(bad) or "plan {sprint}: an existing sprint in Planning planned with all its cards, no "
+           "sprint created, its papers link set, its order links and expected date kept, split cards joining it")
+
+
 def check_ux_session():
     ux = " ".join((PLUGINS / "bandit-dev" / "skills" / "sprint" / "references" / "ux.md").read_text(encoding="utf-8").split())
     bad = [f"ux.md lacks {w!r}" for w in UX_SESSION_WANTS if w not in ux]
@@ -3888,6 +3910,7 @@ def main(argv):
     check_ux_review()
     check_ux_session()
     check_ux_gates()
+    check_plan_existing_sprint()
     check_wave_flow()
     check_sprint_data()
     check_estimate()

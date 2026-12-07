@@ -27,7 +27,7 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
 
 | Command | Input | Does | Reference |
 |---|---|---|---|
-| `plan` | Nothing (every open High card not in a sprint) or a list of card ids | The plan cycle (`references/plan.md`); no list means go straight: state the selection, list open Urgent cards as "not selected", start | `references/plan.md` |
+| `plan` | Nothing (every open High card not in a sprint), a list of card ids, or a sprint's name (one that exists in Planning on the home board, with its cards) | The plan cycle (`references/plan.md`); no list means go straight: state the selection, list open Urgent cards as "not selected", start | `references/plan.md` |
 | `execute` | Sprint and wave (`execute {sprint} wave 2`) | One wave, one chat; refuses a wave whose cards depend on an undelivered card; refuses a batch card; moves cards on the Execution board | `references/execute.md` |
 | `run` | One or more sprints; `--paced [minutes]` under `/loop` | Every open wave, each in its own subagent (a wave's side-by-side cards one agent each), one wave at a time, each once its dependencies are delivered; checks each wave on the board; stops on a blocker | `references/run.md` |
 | `debug` | Sprint | Turns the user's adjustments into verified fixes | `references/debug.md` |

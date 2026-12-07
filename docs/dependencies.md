@@ -90,6 +90,13 @@ each: the path as the map writes it, then why. `scripts/release.py --write` empt
 - `tests/fixture-notes/InstructionsGood/**`: SP16 reads plan blocks that BM-53 does not change
 - `tests/fixture-notes/InstructionsBad/**`: same as InstructionsGood (BM-53)
 - `plugins/bandit/skills/project/references/project-context.md`: the `ux:` line is unchanged (BM-53)
+- `templates/instructions/*.md`: the templates carry the required keys only; `uxgates` is optional and added on the user's word (BM-54)
+- `plugins/bandit/skills/project/assets/instructions/*.md`: the shipped copies of the templates, same as above (BM-54)
+- `plugins/bandit/skills/finance/references/scope.md`: reads only the `finance` line (BM-54)
+- `plugins/bandit/skills/audit/references/self-check.md`: it builds its snapshot per snapshot.md, which now holds the UX reads; the stamp copies the Project Context as written, `uxgates` included (BM-54)
+- `plugins/bandit-dev/hooks/hooks.json`: the Stop hook already runs `check_sprint.py --hook`, which now holds SP17 (BM-54)
+- `plugins/bandit-dev/skills/sprint/references/close.md`: close reads no UX line (BM-54)
+- `plugins/bandit-dev/agents/wave-records.md`: the records agent writes no ledger At a glance line (BM-54)
 
 ## ✅ Before saying done
 

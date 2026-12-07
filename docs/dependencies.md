@@ -75,28 +75,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `README.md`: the notes SKILL.md row changed in wording only (an app project's hub); the README names the skill, not its onboard rows (BM-52)
-- `plugins/bandit/skills/notes/references/model.md`: it defines projects of the Project Context and the domain scope; nothing in it names a column for the hub or a current state note (BM-52)
-- `plugins/bandit/skills/project/references/onboard.md`: bandit:project onboards a project folder and its board; onboarding an app project through it is out of BM-52's scope
-- `plugins/bandit/skills/project/references/output.md`: same as onboard.md, it writes a plain board's two board documents (BM-52)
-- `plugins/bandit-dev/skills/sprint/references/ux.md`: the experience map is a board document on a plain board; nothing about projects (BM-52)
-- `docs/dependencies.md`: no new rule or map row; BD1 already maps conventions.md (BM-52), UX2 to UX4 map the UX files (BM-53)
-- `plugins/bandit/skills/tasks/references/errors.md`: no new refusal code; Journeys never refuse (BM-53)
-- `CLAUDE.md`: no project setting changes; the repo's own rules are untouched (BM-53)
-- `plugins/bandit-dev/skills/sprint/references/templates.md`: plan step 2 changed only in when the review log entry is written; no paper's shape changed (BM-53)
-- `plugins/bandit-dev/skills/sprint/references/execute.md`: execution does not read the review log or Journeys' endings beyond Acceptance lines, which it already carries (BM-53)
-- `plugins/bandit-dev/agents/plan-reviewer.md`: plan step 2's change is the log entry's timing; the plan reviewer's passes are unchanged (BM-53)
-- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py`: no SP rule reads the review log or the Journeys (BM-53)
-- `tests/fixture-notes/InstructionsGood/**`: SP16 reads plan blocks that BM-53 does not change
-- `tests/fixture-notes/InstructionsBad/**`: same as InstructionsGood (BM-53)
-- `plugins/bandit/skills/project/references/project-context.md`: the `ux:` line is unchanged (BM-53)
-- `templates/instructions/*.md`: the templates carry the required keys only; `uxgates` is optional and added on the user's word (BM-54)
-- `plugins/bandit/skills/project/assets/instructions/*.md`: the shipped copies of the templates, same as above (BM-54)
-- `plugins/bandit/skills/finance/references/scope.md`: reads only the `finance` line (BM-54)
-- `plugins/bandit/skills/audit/references/self-check.md`: it builds its snapshot per snapshot.md, which now holds the UX reads; the stamp copies the Project Context as written, `uxgates` included (BM-54)
-- `plugins/bandit-dev/hooks/hooks.json`: the Stop hook already runs `check_sprint.py --hook`, which now holds SP17 (BM-54)
-- `plugins/bandit-dev/skills/sprint/references/close.md`: close reads no UX line (BM-54)
-- `plugins/bandit-dev/agents/wave-records.md`: the records agent writes no ledger At a glance line (BM-54)
+- none yet
 
 ## ✅ Before saying done
 

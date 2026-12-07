@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.12.0 · 2026-12-06
 
 ### Added
 - Journeys say where Back returns and which forms or devices they hold for (BM-53, asked by Bandit CTO). In a project with a `ux:` line, a journey whose path opens a place over another (a record opened from a list, a card or another record's page) ends with `Back returns to {place}`, and its Acceptance line too; when neither you nor the map says where, `spec` asks once and recommends the place the journey started from. The experience map gains a `Forms:` line (a place that shows as a page, a drawer, a pane) and a `Devices:` line (phone, tablet with touch or a mouse), drafted by `ux-map` and confirmed in the review session; a journey on such a place names what it holds for. A map without these lines works as before.

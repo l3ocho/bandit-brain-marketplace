@@ -77,19 +77,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `plugins/bandit/skills/tasks/references/errors.md`: no refusal code changed.
-- `docs/pipeline.md`: it names no note title.
-- `CLAUDE.md`: the release rule and the approval line are unchanged.
-- `plugins/bandit/skills/notes/references/model.md`: the private notes keep the `{slug}` tag; only titles changed.
-- `plugins/bandit/skills/project/references/onboard.md`: it names the instructions copy by its role tag; its title comes from conventions §4.
-- `plugins/bandit/skills/project/references/output.md`: it names notes by role tag; titles come from conventions §4.
-- `plugins/bandit-dev/agents/wave-records.md`: it creates the handover report as templates.md → Papers names it, now `Handover report`.
-- `plugins/bandit-dev/skills/sprint/references/plan.md`: the review record is named in templates.md → Papers; plan.md gives its tags only.
-- `plugins/bandit/skills/tasks/references/dev-workflow.md`: it finds the map by its role tag.
-- `plugins/bandit/skills/project/references/project-context.md`: the ux lines are unchanged.
-- `tests/fixture-ux/**`: the fixture map's text is the reviewer's input; its heading is not read.
-- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py`: plain-named papers are found by their role tags (RL1).
-- `docs/dependencies.md`: the RL1 · RL2 row already names conventions §4.
+- none yet
 
 ## ✅ Before saying done
 

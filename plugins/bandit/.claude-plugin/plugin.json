@@ -1,6 +1,6 @@
 {
   "name": "bandit",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "description": "Core Bandit Brain skills: tasks, notes, project, audit, clarify, rewrite, humanize, plan, minutes and finance.",
   "author": {
     "name": "l3ocho"

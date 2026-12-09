@@ -7,7 +7,7 @@ break one is not sent, and the reason is said in one line.
 
 ## 🏷️ Names
 
-- A note's title is lowercase kebab-case: `{slug}-YYYY-MM-DD` for a dated note, `{slug}` for an evergreen one, never a kind label in front (bandit:notes `references/conventions.md` §4).
+- A note's title is a plain name in sentence case for what it holds (`Current state`, `Department minutes, Sep 23`), never the board's or project's name in front, never a kind label (bandit:notes `references/conventions.md` §4). A helper finds a note by its role tag, never by its title.
 - A card's short id follows its board; an id already written in a paper, a note, a commit or a chat is never rewritten (`references/board.md` → Card IDs).
 - A tag name never starts with `lane/`, `stage/` or `sprint/`: those are the app's (`references/board.md` → Tags).
 - One slug per project, the Project Context's `project:`, used everywhere it is named (bandit:project `references/project-context.md`).

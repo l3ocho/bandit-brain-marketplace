@@ -39,7 +39,7 @@
      Roles). Found → use it, wherever it is.
    - **Not found → create it** on the domain's workflow board (the board of the domain's folder
      whose name ends in ` - wkflw`); the domain has none → ask once which board of the domain keeps
-     its audit notes. Kind `reference`, tag `role/audit-stamps`, summary "Self-check stamps of the {domain} projects, one
+     its audit notes. Title `Audit stamps`, kind `reference`, tag `role/audit-stamps`, summary "Self-check stamps of the {domain} projects, one
      section each: written by /bandit:audit check, read by /bandit:audit.", filed in that board's
      first column.
    - **This project's section only.** A `## {project}` heading and under it one fenced `json`

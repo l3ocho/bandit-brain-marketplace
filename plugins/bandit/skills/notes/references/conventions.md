@@ -46,20 +46,23 @@ Two optional sets of records, switched on per domain. Both are dated.
 
 ### 4. Names
 
-A note's name is its **title**. Lowercase kebab-case, no spaces, no dates in the middle, no file
-extension. Never a kind label in front (`Brief: …`, `Plan: …`): a card's `Brief:` or
-`Technical plan` line adds its own.
+A note's name is its **title**, written for people: a plain name in sentence case, for what the note
+holds. Never the board's, project's or domain's name in front (the board already shows it), never a
+kind label (`Brief: …`, `Plan: …`: a card's `Brief:` or `Technical plan` line adds its own), never a
+file extension. A helper never finds a note by its title (Roles, below).
 
-| Kind of note | Pattern | Example |
+| Kind of note | Name | Example |
 |---|---|---|
-| **Dated** (something that happened or arrived on a day) | `{slug}-YYYY-MM-DD` | `department-minutes-2026-09-23` |
-| **Evergreen** (reference, living document) | `{slug}` | `genesys-queue-map` |
-| **Project hub** (a board document) | `{slug}`, the project's slug | `home-reno` |
-| **Current state** (a board document) | `{slug}-current-state`, unless the project's settings name another title | `home-reno-current-state` |
-| **Other board documents** | `{slug}-{subject}` | `home-reno-runbook` |
-| **Brief** | `{project}-{lane}-{slug}-YYYY-MM-DD` | `home-reno-feature-export-button-2026-09-23` |
-| **Plan** (dev projects, §13) | `{project}-{lane}-{slug}-plan`, `{lane}` the bare value (`feature`, not `lane/feature`) | `home-reno-feature-export-button-plan` |
-| **Sprint records** (dev projects, §13) | `{project}-sprint-{name}-{record}`, `{record}` = `plan` · `handover-prompt` · `progress` · `handover-report`; the review record is dated: `{project}-review-sprint-{name}-YYYY-MM-DD` | `home-reno-sprint-debut-plan` |
+| **Dated** (something that happened or arrived on a day) | What it is, a comma, the month and day | `Supplier call, Sep 23` |
+| **Minutes** | The meeting, `minutes`, the day; a project meeting: `Project minutes`; the short version adds `, short` | `Department minutes, Sep 23` |
+| **Evergreen** (reference, living document) | What it holds | `Genesys queue map` |
+| **Project hub** (a board document) | `Front page` | `Front page` |
+| **Current state** (a board document) | `Current state`, unless the project's settings name another title | `Current state` |
+| **Other board documents** | What they hold | `Decision log`, `Runbook`, `Reference`, `Experience map`, `UX review log`, `Audit stamps` |
+| **Brief** | Its card's title | `Export button on the report page` |
+| **Plan** (dev projects, §13) | Its card's title (kind `plan`); a sprint's plan: `Plan` | `Export button on the report page` |
+| **Sprint records** (dev projects, §13) | What the paper is, in the sprint's folder: `Plan`, `Execution prompt`, `Ledger`, `Wave {n}`, `Handover report`, `Wave report`, `WBS`; the review record is dated: `Plan review, {Mon d}` | `Ledger` |
+| **A helper's dated report** | What it is and the day | `Audit report, Dec 9` |
 
 Dated by kind: `minutes`, `request`, `brief`, `log`. Evergreen: `note`, `reference`, `plan`.
 
@@ -67,15 +70,22 @@ Dated by kind: `minutes`, `request`, `brief`, `log`. Evergreen: `note`, `referen
 the card link (`notes_list` rows carry `cards`) and the kind, never by the title its line names. A
 line written before, ending in `.md`, has it stripped first.
 
-**Minutes names** carry the meeting, so a list groups them without opening each note:
-`{meeting}-minutes-YYYY-MM-DD` (`supervisors-minutes-…`, `department-minutes-…`), and for project
-meetings `{project}-minutes-YYYY-MM-DD` (`home-reno-minutes-…`). The short version of minutes adds
-`-short` before the date.
-
 **One name, one note in a place.** The app accepts two notes with the same title, so the helper
 looks first (`storage-app.md` → Create without a duplicate). On a collision with another note, make
-the slug more specific (`department-minutes-pm-2026-09-23`, `genesys-queue-map-billing`). Never
-add `-2` style counters.
+the name more specific (`Department minutes, Sep 23, afternoon`, `Genesys queue map, billing`), or
+add the year to a dated name (`Supplier call, Sep 23 2027`). Never a counter (`… 2`).
+
+**Older titles.** Notes written before 2.15.0 carry kebab-case titles with the project in front. A
+helper never writes one; Roles (below) finds such a note once by its older title and tags it, and
+`lint` proposes the plain name:
+
+| Kind of note | Older title |
+|---|---|
+| Dated, minutes | `{slug}-YYYY-MM-DD`, `{meeting}-minutes-YYYY-MM-DD`, `{project}-minutes-YYYY-MM-DD` |
+| Hub, current state, other board documents | `{slug}`, `{slug}-current-state`, `{slug}-{subject}` (`{slug}-reference`, `{slug}-instructions`, `{project}-experience-map`, `{project}-ux-review-log`) |
+| Brief, plan | `{project}-{lane}-{slug}-YYYY-MM-DD`, `{project}-{lane}-{slug}-plan` |
+| Sprint records | `{project}-sprint-{name}-{record}` (`plan`, `handover-prompt`, `progress`, `wave-{n}`, `handover-report`, `wave-report`, `wbs`), `{project}-review-sprint-{name}-YYYY-MM-DD`, `{project}-sprint-targets` |
+| Planning and audit notes | `{project}-project-plan`, `{project}-architecture`, `{project}-wbs`, `{domain}-audit-stamps`, `audit-{YYYY-MM-DD}` |
 
 **Board documents** are a board's living memory: how things stand now. A board document is a note
 on the board, linked to no card, with the tag `board-doc` and status `active`. Every board has at
@@ -116,8 +126,7 @@ when the note is created:
 - **One per place:** two live notes with one role tag in one place (one sprint's place for a paper)
   is a finding for `lint`, never a guess: the helper names both and asks which is the note.
 - **Notes written before the role tags** carry none. Found by role tag → none: look once for the
-  older title §4's table gives (`{slug}-current-state`, `{project}-sprint-{name}-progress`, …) in the
-  same place. Found → that is the note: add its role tag (`notes_set_fields`, keeping every other
+  older title (Older titles, above) in the same place. Found → that is the note: add its role tag (`notes_set_fields`, keeping every other
   tag) and go on. The older titles are found this way only, never written for a new note.
 
 Inbox notes keep whatever title the user gave them ("Untitled", "Meeting - Project Updates")

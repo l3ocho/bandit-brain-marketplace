@@ -74,7 +74,7 @@ updated: 2026-10-20
 > "Yes" or "create it" approves the rows on the table, nothing else. Every finding is its own fix row in the same proposal, never a bare list.
 
 > [!tip] Names (conventions §4)
-> A note's name is its title, lowercase kebab-case: dated `{slug}-YYYY-MM-DD` (minutes, requests, briefs, logs), evergreen `{slug}` (notes, references, plans). A brief `{project}-{lane}-{slug}-YYYY-MM-DD`, a plan `{project}-{lane}-{slug}-plan`, a sprint record `{project}-sprint-{name}-{record}`. Never a kind label in front, never a `-2` counter. A helper finds a note by its board and its role tag (`role/hub`, `role/current-state`, `role/ledger`, …), never by its title; a note written before the role tags is found once by its older title and then tagged.
+> A note's name is its title, a plain name in sentence case for what it holds: `Front page` (the hub), `Current state`, `Decision log`; dated `Department minutes, Sep 23`; a brief or plan takes its card's title; a sprint paper is `Plan`, `Ledger`, `Wave 2` in its sprint's folder. Never the board's or project's name in front, never a kind label, never a counter. A helper finds a note by its board and its role tag (`role/hub`, `role/current-state`, `role/ledger`, …), never by its title; a note with an older kebab-case title is found once by it and then tagged, and `lint` proposes its plain name.
 
 > [!tip] Dev projects (`dev: true`, conventions §13)
 > Plan notes: kind `plan`, linked to their card from the start and waiting in the Inbox for review (linked with no summary; its status then follows its card). The WBS note gets a `## 🔗 Card links` table, one row per card created.

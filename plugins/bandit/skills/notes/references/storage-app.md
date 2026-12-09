@@ -49,7 +49,7 @@ What is not a note).
 
 ## 🏠 The hub note
 
-Every project has one: a `reference` note titled with the project's slug, a board document
+Every project has one: a `reference` note titled `Front page`, a board document
 (conventions §4: tags `board-doc` and `role/hub`, found by the role tag (conventions §4 → Roles), status `active`, linked to no card, the opening line of §12), with
 its summary and a `## Docs` list as its text (one line per board document of the board, the current
 state first after the hub itself: its title and what it holds; then any other document of the

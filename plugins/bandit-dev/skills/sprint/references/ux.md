@@ -25,7 +25,7 @@ Journeys name places, and the only thing besides the cards that the UX review re
 - **Its body**, in this order, these headings word for word:
 
 ```markdown
-# {project}-experience-map
+# Experience map
 
 {the note's summary: one line, what the map holds}
 Board document · Owner: {who keeps it: the project's agent} · Last verified {YYYY-MM-DD, or "never"}

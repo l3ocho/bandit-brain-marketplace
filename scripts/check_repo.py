@@ -2573,7 +2573,7 @@ def check_wave_flow():
 SPRINT_DATA_TEXT = (("execute.md", "**Sprint data:** rebuild the project's data file"),
                     ("close.md", "The project's sprint data file"),
                     ("templates.md", "`.sprint/{project}-sprint-data.csv`"),
-                    ("templates.md", "`{project}-sprint-targets`"),
+                    ("templates.md", "`Sprint targets`, one per project"),
                     ("templates.md", "**The measures list is the one place a measure lives**"),
                     ("homes.md", "The project's sprint data file"))
 
@@ -3497,7 +3497,7 @@ def check_testdata():
 def wave_note_problems(files):
     """`files` maps a sprint reference name to its text."""
     flat = {n: " ".join(x.split()) for n, x in files.items()}
-    needles = (("templates.md", "## Wave note"), ("templates.md", "`{project}-sprint-{name}-wave-{n}`"),
+    needles = (("templates.md", "## Wave note"), ("templates.md", "`Wave {n}`, one per wave"),
                ("templates.md", "copied word for word"), ("plan.md", "**Wave notes:** one note per wave"),
                ("execute.md", "**What a wave reads, and nothing beyond it.**"), ("execute.md", "Not the plan, not another wave's note"),
                ("execute.md", "right before the wave's first ledger write"),

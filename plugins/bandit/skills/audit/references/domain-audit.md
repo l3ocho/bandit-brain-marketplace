@@ -57,7 +57,7 @@ Per domain, written every run: the report as a note, and the snapshot in `.audit
 
 | What | Where |
 |---|---|
-| The report: the script's `out/audit-{domain}-{date}.md`, **byte for byte** | A note of kind `log`, tag `role/audit-report`, title `audit-{YYYY-MM-DD}`, summary the report's score line, on the board that holds the domain's stamps note, written straight in through bandit:notes (create without a duplicate, then filed) |
+| The report: the script's `out/audit-{domain}-{date}.md`, **byte for byte** | A note of kind `log`, tag `role/audit-report`, title `Audit report, {Mon d}`, summary the report's score line, on the board that holds the domain's stamps note, written straight in through bandit:notes (create without a duplicate, then filed) |
 | The snapshot it scored | `.audit/audit-{domain}-{YYYY-MM-DD}.snapshot.json` |
 
 - A domain with no stamps note yet has no project checked in: the report says so in its Unchecked

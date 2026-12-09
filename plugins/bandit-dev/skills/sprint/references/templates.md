@@ -10,16 +10,16 @@ A sprint's papers are notes, written and read through bandit:notes in the projec
 
 Each paper is a note on the project's board (`board:` in the Project Context) with the tag `sprint-{name}`, its role tag and the kind below (a paper is found by those two tags, never by its title: bandit:notes conventions §4 → Roles), written straight in: filed with `notes_file` into the column the sprint's cards sit in (the first card's in run order when they sit in several). **Every paper goes in its sprint's folder:** `notes_create` takes the sprint record's id as `sprintId` (with `boardId`; the id from `get_sprints`, the sprint named on the ledger's `Sprint record:` line), so the paper shows under the board's sprint row in the Notes tree and on the sprint's notes page with no move; the sprint's WBS note too. A paper that exists without it is put in with `notes_set_fields { noteId, sprintId }` (a note linked to a card keeps showing under its card). The sprint's papers are the board's notes with that tag (`notes_list`, and with `archived: true` once the sprint is closed): the tag stays, the folder is where they show.
 
-| Paper | Title | Role tag | Kind |
+| Paper | Title (bandit:notes conventions §4; older titles there) | Role tag | Kind |
 |---|---|---|---|
-| Plan | `{project}-sprint-{name}-plan` | `role/sprint-plan` | `plan`, with no card link (Plan note) |
-| Execution prompt | `{project}-sprint-{name}-handover-prompt` | `role/execution-prompt` | `reference` |
-| Ledger | `{project}-sprint-{name}-progress` | `role/ledger` | `reference` |
-| Wave note | `{project}-sprint-{name}-wave-{n}`, one per wave (written at plan step 12, Wave note below) | `role/wave-note` and `wave-{n}` | `reference` |
-| Handover report | `{project}-sprint-{name}-handover-report` (created by the execution chat) | `role/handover-report` | `reference` |
-| Wave report | `{project}-sprint-{name}-wave-report` (rebuilt at the end of every wave, Wave report below) | `role/wave-report` | `reference` |
-| Review record | `{project}-review-sprint-{name}-YYYY-MM-DD` (written at step 11 from the `plan-reviewer` agent's report) | `role/review-record` | `log` |
-| Sprint targets note | `{project}-sprint-targets`, one per project, in the project's place for planning documents, not tagged with a sprint (the home of a project's targets, keyed by measure name; a project's own, so they change without a release) | `role/sprint-targets` | `reference` |
+| Plan | `Plan` | `role/sprint-plan` | `plan`, with no card link (Plan note) |
+| Execution prompt | `Execution prompt` | `role/execution-prompt` | `reference` |
+| Ledger | `Ledger` | `role/ledger` | `reference` |
+| Wave note | `Wave {n}`, one per wave (written at plan step 12, Wave note below) | `role/wave-note` and `wave-{n}` | `reference` |
+| Handover report | `Handover report` (created by the execution chat) | `role/handover-report` | `reference` |
+| Wave report | `Wave report` (rebuilt at the end of every wave, Wave report below) | `role/wave-report` | `reference` |
+| Review record | `Plan review, {Mon d}` (written at step 11 from the `plan-reviewer` agent's report) | `role/review-record` | `log` |
+| Sprint targets note | `Sprint targets`, one per project, in the project's place for planning documents, not tagged with a sprint (the home of a project's targets, keyed by measure name; a project's own, so they change without a release) | `role/sprint-targets` | `reference` |
 | Briefs | one per card, bandit:notes brief naming (`references/plan.md` step 12) | none: found by its card link | `brief` |
 
 **Every paper is created with all its headings**, `_Pending_` under each heading not yet written, so every later write changes one section (bandit:notes create without a duplicate, then its edit by section). A paper the storage refuses as too large is bandit:notes' refusal (`references/storage-app.md` → Refusals): split on the user's yes, nothing cut.

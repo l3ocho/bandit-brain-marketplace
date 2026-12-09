@@ -35,7 +35,7 @@ An app project (a board of kind `project` in `get_context`) needs its hub only, 
    the user to edit: the column of the area the hub is about, or the board's first column when no
    area fits; the current state goes in the hub's column. On an app project: one row, the hub,
    naming no column, and no current state row. The row never leaves the place open
-   ("this column or that", "or left in its Inbox"). Each is created as a board document: tag
+   ("this column or that", "or left in its Inbox"). Each is created as a board document, titled `Front page` or `Current state` (Part 2 §4): tag
    `board-doc` and its role tag, status `active`, no card, the opening line of Part 2 §12 (`Last verified` with the
    date its facts were read and how; a current state with nothing read yet says `Last verified
    never` and lists what to verify). The hub's `## Docs` list names the current state.
@@ -133,7 +133,7 @@ the notes of the scope's boards (`notes_list`, then `archived: true`) and checks
 |---|---|
 | Scope | **The Inbox is skipped entirely**: the user's notes and helpers' drafts are not linted before review. On an app project (a board of kind `project`) the Inbox is the notes with status `inbox`: its notes sit in no column |
 | Summary | A note out of the Inbox with none |
-| Name | A title that breaks Part 2 §4 (a kind label in front, a date in the middle, a `.md` ending); two notes with one title in one place |
+| Name | A title that breaks Part 2 §4 (the board's or project's name in front, a kind label, a `.md` ending); an older title (Part 2 §4 → Older titles: fix row with the plain name); two notes with one title in one place |
 | Kind's fields | Minutes without `meeting` or `meetingDate`; a request without `requester` or `receivedOn` (Part 2 §5) |
 | Status | `done` and not archived (fix: `archive`), except a plan linked to its card, which follows the card; `inbox` out of the Inbox |
 | Card | A brief or plan with no card link and no `sprint-{name}` tag; a card link to a card that no longer resolves (read live, read-only) |

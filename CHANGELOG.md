@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.13.0 · 2026-12-09
 
 ### Changed
 - Sprints run their subagents on Sonnet, and Opus stays the orchestrator (BM-T31, Leo's decision of 2026-12-09). `/bandit-dev:sprint run` now launches each wave agent and each side-by-side card agent with the model Sonnet; before, they named no model and ran on the model of the chat that launched them. The chat you start a command in keeps the model you chose: the helper never sets it. The plan reviewer and the UX reviewer move from Fable to Opus, still at high effort. The records agent stays on Sonnet and the search agent on Haiku at low effort. No file of the plugins names Fable any more: you pick it yourself when you want it. The cheat sheet's Models box lists each part. Checker rules MD1 (each part's model) and FB1 (no Fable under `plugins/`) guard it.

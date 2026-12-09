@@ -76,15 +76,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `CLAUDE.md`: BM-T31 changes which model the sprint's agents run on; the "Done means released" rule and the approval line are unchanged.
-- `plugins/bandit-dev/skills/sprint/references/templates.md`: the execution prompt names no model; the wave agent's model is set where `run.md` launches it.
-- `plugins/bandit-dev/skills/sprint/references/execute.md`: step 4c (Haiku) and the records agent (Sonnet) stay as they are; a wave run with `execute` is the user's own chat on the user's model.
-- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py`: only plan step 11's model word changed; the plan's blocks it checks (step 7) did not.
-- `tests/fixture-notes/InstructionsGood/**`: same reason, step 7 unchanged.
-- `tests/fixture-notes/InstructionsBad/**`: same reason, step 7 unchanged.
-- `plugins/bandit/skills/tasks/references/dev-workflow.md`: only the UX reviewer's model changed; Journeys and the owed lines did not.
-- `plugins/bandit/skills/project/references/project-context.md`: only the UX reviewer's model changed; the `ux:` and `uxgates:` lines did not.
-- `tests/fixture-ux/**`: only the UX reviewer's model changed; what it gets and returns did not.
+- none yet
 
 ## ✅ Before saying done
 

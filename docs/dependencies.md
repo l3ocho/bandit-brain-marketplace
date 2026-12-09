@@ -77,28 +77,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `README.md`: it names no note title or lookup.
-- `plugins/bandit/skills/tasks/references/errors.md`: no refusal code changed.
-- `docs/pipeline.md`: it names no note title; the stages are unchanged.
-- `CLAUDE.md`: the release rule and the approval line are unchanged.
-- `plugins/bandit/skills/notes/references/model.md`: the private notes keep the `{slug}` tag; Roles in conventions §4 adds the role tag beside it.
-- `tests/fixture-notes/**`: kept with the older titles on purpose: they are the fallback's test, and RL1 builds the role-tagged copies from them.
-- `plugins/bandit/skills/minutes/references/notes.md`: minutes are never looked up again by a helper, so they get no role tag.
-- `plugins/bandit/skills/clarify/references/deliver.md`: its check is for a duplicate before a create, not a lookup of a known note.
-- `plugins/bandit/skills/audit/references/structure-rules.yaml`: its map and log titles only name the note in a finding; the lookup is in snapshot.md.
-- `plugins/bandit/skills/audit/scripts/check_structure.py`: it reads the snapshot the skill builds; it finds no note itself.
-- `tests/fixture-notes/SprintData/**`: same reason as the fixtures above; RL1 checks the tagged copy against the same CSV.
-- `tests/fixture-expected/sprint-data.csv`: the output is the same with role tags (RL1).
-- `plugins/bandit-dev/skills/sprint/references/homes.md`: the homes are unchanged.
-- `tests/fixture-estimate/estimate.csv`: the estimate reads the same waves.
-- `tests/fixture-expected/sprint-targets-*.md`: the targets note is found by key with or without its role tag (RL1).
-- `plugins/bandit-dev/hooks/hooks.json`: the Stop hook is unchanged; a paper write names its sprint tag in the input or the answer.
-- `plugins/bandit-dev/agents/plan-reviewer.md`: it gets the plan in its prompt and finds no note.
-- `tests/fixture-notes/InstructionsGood/**`: plan step 7 is unchanged.
-- `tests/fixture-notes/InstructionsBad/**`: plan step 7 is unchanged.
-- `plugins/bandit-dev/agents/wave-records.md`: it creates papers as templates.md → Papers says, which now carries each role tag.
-- `plugins/bandit/skills/project/references/project-context.md`: the ux lines are unchanged.
-- `tests/fixture-ux/**`: the reviewer's input is unchanged.
+- none yet
 
 ## ✅ Before saying done
 

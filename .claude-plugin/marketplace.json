@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude skills, agents and hooks for working with Bandit Brain: tasks, finance, notes, projects and the delivery pipeline.",
-    "version": "2.13.1"
+    "version": "2.14.0"
   },
   "plugins": [
     {

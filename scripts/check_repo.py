@@ -3866,7 +3866,8 @@ def check_models():
         bad.append("plan.md step 11 does not say the plan reviewer runs on Opus, high effort")
     if "Explore`) on the lightest model, Haiku, at low effort" not in execute:
         bad.append("execute.md step 4c no longer sends searches to Explore on Haiku at low effort")
-    tops = [str(f.relative_to(ROOT)) for f in PLUGINS.rglob("*.md") if "top model" in f.read_text(encoding="utf-8")]
+    docs = [ROOT / "docs" / "cheat-sheet.md", ROOT / "docs" / "pipeline.md", ROOT / "README.md"]
+    tops = [str(f.relative_to(ROOT)) for f in [*PLUGINS.rglob("*.md"), *docs] if "top model" in f.read_text(encoding="utf-8")]
     if tops:
         bad.append(f"'the top model' still names a reviewer's model in {tops}")
     report("MD1", not bad, "wave and card agents launched on Sonnet, the orchestrator's model left to the user, "

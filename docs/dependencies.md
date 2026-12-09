@@ -76,8 +76,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `docs/decisions.md`: MD1 only reads more files for the same wording; RS75 already names MD1.
-- `docs/dependencies.md`: the MD1 · FB1 row already names the cheat sheet and the pipeline.
+- none yet
 
 ## ✅ Before saying done
 

@@ -32,8 +32,8 @@ works too: "is this project in sync" → `check`.
 | Thing | Where | Written by |
 |---|---|---|
 | Rulebook, rules, scorer | `references/structure-rulebook.md`, `references/structure-rules.yaml`, `scripts/check_structure.py` | The marketplace repo. Read-only here |
-| Stamps | One note per domain, `{domain}-audit-stamps` (`stamps.note_title`), kind `reference`, on the domain's workflow project's board: one section per project | `check` |
-| Domain report | A `log` note `audit-{YYYY-MM-DD}` on the same board | `audit` |
+| Stamps | One note per domain, tagged `role/audit-stamps`, kind `reference`, on the domain's workflow project's board: one section per project | `check` |
+| Domain report | A `log` note tagged `role/audit-report` on the same board | `audit` |
 | Domain snapshot | `.audit/audit-{Domain}-{YYYY-MM-DD}.snapshot.json` at the root of the folder Claude Code runs from (`paths.snapshots`), git-ignored | `audit` |
 | Archived report + snapshot | The note's status `archived`; the snapshot in `.audit/_archive/` | `audit` (old report), `close` |
 

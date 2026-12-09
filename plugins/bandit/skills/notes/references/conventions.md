@@ -63,8 +63,9 @@ extension. Never a kind label in front (`Brief: …`, `Plan: …`): a card's `Br
 
 Dated by kind: `minutes`, `request`, `brief`, `log`. Evergreen: `note`, `reference`, `plan`.
 
-**Cards point to notes by the note's title.** A line written before, ending in `.md`, has it
-stripped first.
+**A card's lines name its notes by title, for the reader.** A helper finds a card's brief or plan by
+the card link (`notes_list` rows carry `cards`) and the kind, never by the title its line names. A
+line written before, ending in `.md`, has it stripped first.
 
 **Minutes names** carry the meeting, so a list groups them without opening each note:
 `{meeting}-minutes-YYYY-MM-DD` (`supervisors-minutes-…`, `department-minutes-…`), and for project
@@ -89,6 +90,35 @@ fact from a card is copied into the board document it belongs to. Found with
 → Projects) has one required board document, its hub: "Where it stands" on the hub holds its state
 and its close report holds the end state, so it has no current state note. Its hub sits in no column
 (`storage-app.md` → The hub note).
+
+#### Roles: how a note is found
+
+A helper finds a note by its place, its tags and its card link, never by its title: the title is for
+people. Each note a helper looks up carries a **role tag** next to its other tags, written
+when the note is created:
+
+| Role tag | The note | Also tagged |
+|---|---|---|
+| `role/hub` | A project's hub | `board-doc` |
+| `role/current-state` | A board's current state | `board-doc` |
+| `role/reference-doc` | A project's reference doc (bandit:project) | `board-doc` |
+| `role/instructions-copy` | The copy of a Claude.ai project's instructions (bandit:project) | `board-doc` |
+| `role/project-plan` · `role/architecture` · `role/wbs` | A project's plan, architecture and WBS (bandit:plan) | |
+| `role/experience-map` · `role/ux-review-log` | The product's experience map and UX review log (bandit-dev:sprint) | `board-doc` on the map |
+| `role/audit-stamps` · `role/audit-report` | A domain's audit stamps note and its live audit report (bandit:audit) | |
+| `role/sprint-targets` | A project's sprint targets (bandit-dev:sprint) | |
+| `role/sprint-plan` · `role/execution-prompt` · `role/ledger` · `role/handover-report` · `role/wave-report` · `role/review-record` · `role/sprint-wbs` | A sprint's papers (§13; bandit-dev:sprint `templates.md` → Papers) | `sprint-{name}` |
+| `role/wave-note` | One wave's note | `sprint-{name}` and `wave-{n}` |
+
+- **Find:** `notes_list { boardId, tags: [the role tag] }` (a private note: no `boardId`, and the
+  project's `{slug}` tag beside the role tag); a sprint's paper adds `sprint-{name}`. Archived ones
+  with `archived: true` when the step reads them too.
+- **One per place:** two live notes with one role tag in one place (one sprint's place for a paper)
+  is a finding for `lint`, never a guess: the helper names both and asks which is the note.
+- **Notes written before the role tags** carry none. Found by role tag → none: look once for the
+  older title §4's table gives (`{slug}-current-state`, `{project}-sprint-{name}-progress`, …) in the
+  same place. Found → that is the note: add its role tag (`notes_set_fields`, keeping every other
+  tag) and go on. The older titles are found this way only, never written for a new note.
 
 Inbox notes keep whatever title the user gave them ("Untitled", "Meeting - Project Updates")
 until review renames them on the way out.

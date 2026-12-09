@@ -50,7 +50,7 @@ What is not a note).
 ## 🏠 The hub note
 
 Every project has one: a `reference` note titled with the project's slug, a board document
-(conventions §4: tag `board-doc`, status `active`, linked to no card, the opening line of §12), with
+(conventions §4: tags `board-doc` and `role/hub`, found by the role tag (conventions §4 → Roles), status `active`, linked to no card, the opening line of §12), with
 its summary and a `## Docs` list as its text (one line per board document of the board, the current
 state first after the hub itself: its title and what it holds; then any other document of the
 project), in the column of the area it is about, or the board's first column when no area fits. It is how a
@@ -71,7 +71,7 @@ Conventions §5 names the fields. The app holds them like this:
 | Field (conventions §5) | In the app | How |
 |---|---|---|
 | Kind | `kind` | The same seven values. Left out at create, the app gives `note` |
-| Title | `title` | The name conventions §4 gives the kind: a brief `{project}-{lane}-{slug}-YYYY-MM-DD`, a plan `{project}-{lane}-{slug}-plan`, a sprint record `{project}-sprint-{name}-{record}`. Never a kind label in front (`Brief: …`, `Plan: …`): the card's `Brief:` or `Technical plan` line adds its own |
+| Title | `title` | The name conventions §4 gives the kind; a note a helper looks up again also gets its role tag (conventions §4 → Roles). Never a kind label in front (`Brief: …`, `Plan: …`): the card's `Brief:` or `Technical plan` line adds its own |
 | Status | `status` | The same values, `archived` included (Status and filing) |
 | Summary | `summary` | Needed to leave the Inbox |
 | Tags | `tags` | Free words. `notes_set_fields` replaces the whole list: send the user's tags back with any new one |
@@ -97,6 +97,9 @@ plain words, and the two notes are related with `notes_relate`.
 
 The app creates a second note with the same title without complaint. So, before every create:
 
+0. **A note with a role tag** (conventions §4 → Roles) is looked up by that tag in its place, then by its
+   older title for a note written before the tags. Found → it is the note (step 3). None → step 4.
+   The steps below are for a note without a role.
 1. `search` with the title. It reads the first 100 characters of what is sent, finds them anywhere
    in a title, a summary or a text, lists title hits first and returns up to 20 notes; it does not
    see archived notes. The helper compares the titles itself: a hit is not a match.

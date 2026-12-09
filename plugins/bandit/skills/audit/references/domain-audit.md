@@ -57,7 +57,7 @@ Per domain, written every run: the report as a note, and the snapshot in `.audit
 
 | What | Where |
 |---|---|
-| The report: the script's `out/audit-{domain}-{date}.md`, **byte for byte** | A note of kind `log`, title `audit-{YYYY-MM-DD}`, summary the report's score line, on the board that holds the domain's stamps note, written straight in through bandit:notes (create without a duplicate, then filed) |
+| The report: the script's `out/audit-{domain}-{date}.md`, **byte for byte** | A note of kind `log`, tag `role/audit-report`, title `audit-{YYYY-MM-DD}`, summary the report's score line, on the board that holds the domain's stamps note, written straight in through bandit:notes (create without a duplicate, then filed) |
 | The snapshot it scored | `.audit/audit-{domain}-{YYYY-MM-DD}.snapshot.json` |
 
 - A domain with no stamps note yet has no project checked in: the report says so in its Unchecked
@@ -67,9 +67,9 @@ Per domain, written every run: the report as a note, and the snapshot in `.audit
   new report is written, through `/bandit:notes archive`: its status set to `archived`
   (`notes_set_status`). Its snapshot in `.audit/` moves to `.audit/_archive/`. An invalid one is
   archived too; say it failed replay.
-- **Finding the live reports.** By the title prefix `audit-` and a date, whatever the note's kind:
-  the notes of the domain's boards (`notes_list`) whose title is `audit-{YYYY-MM-DD}`. The stamps
-  note (`…-audit-stamps`) is never a report. Every live one found is archived.
+- **Finding the live reports.** By the tag `role/audit-report` on the domain's boards (`notes_list`),
+  whatever the note's kind; a report written before the tag, by its older title `audit-{YYYY-MM-DD}`
+  (then tagged: bandit:notes conventions §4 → Roles). The stamps note (`role/audit-stamps`) is never a report. Every live one found is archived.
 
 ## 🔁 Replay
 

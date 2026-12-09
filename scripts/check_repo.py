@@ -1315,7 +1315,7 @@ def check_ux_map():
     if re.findall(r"^## (.+)$", shape, re.M) != UX_MAP_HEADINGS:
         bad.append("ux.md → The map: the body's headings are not the six in order")
     for want in ("a note of kind `reference`, status `active`, linked to no card, tagged `board-doc`",
-                 "titled `{project}-experience-map`", "A draft is never called verified", "**Could not read**",
+                 "tagged `board-doc` and `role/experience-map`", "A draft is never called verified", "**Could not read**",
                  "Last verified` stays `never` on a draft", "the built-in Explore agent", "never refuses",
                  "A board document from its first draft", "never left in the Inbox", "**Its column** is the project's call",
                  "{the note's summary: one line, what the map holds}", "each place is named \"{Module} › {Place}\"",
@@ -1353,7 +1353,7 @@ def check_ux_map():
     notes = PLUGINS / "bandit" / "skills" / "notes" / "references"
     if "except the experience map" not in " ".join((notes / "storage-app.md").read_text(encoding="utf-8").split()):
         bad.append("notes storage-app.md → Write does not name the map as the Inbox exception")
-    if "the experience map (`{project}-experience-map`)" not in (notes / "other-skills.md").read_text(encoding="utf-8"):
+    if "the experience map (`role/experience-map`)" not in (notes / "other-skills.md").read_text(encoding="utf-8"):
         bad.append("notes other-skills.md → Who writes what has no row for the map")
     broken = (("a route with no place", good.replace("| Settings | Name", "| Preferences | Name")),
               ("no Not connected row", re.sub(r"\| (Journal entry|Home) \| (Seeds|Journal entry) \|[^\n]*\n", "", good)),
@@ -1419,7 +1419,7 @@ def check_ux_review():
                  "Never the Technical plan, the plan note, the brief", "It never refuses", "`No map`",
                  "this command (never the reviewer, which stays without tools) checks each major and minor finding",
                  "read-only through the search agent", "`open` or `already so: {where", "the open findings first",
-                 "the note `{project}-ux-review-log`, kind `log`", "Every review, on its own or in plan step 2",
+                 "note tagged `role/ux-review-log`, kind `log`", "Every review, on its own or in plan step 2",
                  "written as its own note on the user's word only",
                  "- #{n} · {severity} · {kind} · {cards} · {the finding in one line} · {decision}",
                  "`kept: {card id}`", "`answered in the plan`", "`declined: {the user's reason}`", "`not decided`",
@@ -1507,7 +1507,7 @@ def check_ux_gates():
     plan = flat(sprint / "references" / "plan.md")
     step2 = plan.split("## 2 · Spec completeness check", 1)[-1].split("## 3 ·", 1)[0]
     for want in ("**With the UX gates** (`uxgates: on` after the `ux:` line", "changes a screen and has no Journeys (the UX gates are on): write them (/bandit:tasks spec {card}) or take the card out of the batch",
-                 "`UX review: {YYYY-MM-DD} · {project}-ux-review-log, entry \"{the entry's heading}\"`",
+                 "`UX review: {YYYY-MM-DD} · UX review log, entry \"{the entry's heading}\"`",
                  "`UX review: skipped on the user's word, {YYYY-MM-DD}`", "Step 10 waits for one of the two lines", "(SP17)"):
         if want not in step2:
             bad.append(f"plan.md step 2 lacks {want!r}")
@@ -1794,7 +1794,7 @@ def check_sp15():
     still = run_script(script, "--notes", notes_fixture("ClosedPlanOpen"))      # linked to an open card, and a done prompt
     close = " ".join((s / "references" / "close.md").read_text(encoding="utf-8").split())
     plan = " ".join((s / "references" / "plan.md").read_text(encoding="utf-8").split())
-    words = [w for w in ("and so is the sprint's WBS note (`{project}-sprint-{name}-wbs`",
+    words = [w for w in ("and so is the sprint's WBS note (tagged `role/sprint-wbs` and `sprint-{name}`",
                          "check_sprint.py --closed {name}", "on a notes file built after the archive",
                          "the sprint is not reported closed",
                          "A plan linked to a card stays at its card's state",
@@ -3501,7 +3501,7 @@ def wave_note_problems(files):
                ("templates.md", "copied word for word"), ("plan.md", "**Wave notes:** one note per wave"),
                ("execute.md", "**What a wave reads, and nothing beyond it.**"), ("execute.md", "Not the plan, not another wave's note"),
                ("execute.md", "right before the wave's first ledger write"),
-               ("run.md", "your wave note `{project}-sprint-{name}-wave-{n}`"), ("run.md", "never the whole plan or ledger to begin"))
+               ("run.md", "your wave note tagged `sprint-{name}`, `role/wave-note` and `wave-{n}`"), ("run.md", "never the whole plan or ledger to begin"))
     bad = [f"{n} lost '{w}'" for n, w in needles if w not in (files if w.startswith("## ") else flat).get(n, "")]
     if "Read the ledger, the plan and the execution prompt" in flat.get("execute.md", ""):
         bad.append("execute.md Start still reads the whole plan and ledger")
@@ -3836,6 +3836,107 @@ def check_wave_records():
 
 
 
+# ── RL1 · a note is found by its role tag: the sprint scripts give the same results on plain-named, role-tagged papers (BM-57) ─
+PLAIN_PAPERS = (("plan", "sprint-plan", "Plan"), ("handover-prompt", "execution-prompt", "Execution prompt"),
+                ("progress", "ledger", "Ledger"), ("handover-report", "handover-report", "Handover report"),
+                ("wave-report", "wave-report", "Wave report"))
+
+
+def plain_named(data):
+    """The notes file with every tagged sprint paper renamed to a plain name and given its role tag (and a wave note its
+    wave tag), the targets note too: what a notes file looks like once the notes carry role tags and plain titles."""
+    project = data.get("project") or ""
+    out = json.loads(json.dumps(data))
+    for note in out["notes"]:
+        title, tags = note["title"], note.setdefault("tags", [])
+        if title == f"{project}-sprint-targets":
+            note["title"], tags[:] = "Sprint targets", sorted(tags + ["role/sprint-targets"])
+            continue
+        names = [m.group(1) for m in (re.match(r"^sprint-(.+)$", x) for x in tags) if m]
+        for name in names:
+            for old, role, plain in PLAIN_PAPERS:
+                if title == f"{project}-sprint-{name}-{old}":
+                    note["title"], tags[:] = plain, sorted(tags + [f"role/{role}"])
+            wave = re.fullmatch(rf"{re.escape(project)}-sprint-{re.escape(name)}-wave-(\d+)", title)
+            if wave:
+                note["title"], tags[:] = f"Wave {wave.group(1)}", sorted(tags + ["role/wave-note", f"wave-{wave.group(1)}"])
+            if re.fullmatch(rf"{re.escape(project)}-review-sprint-{re.escape(name)}-\d{{4}}-\d{{2}}-\d{{2}}", title):
+                note["title"], tags[:] = "Plan review, Dec 9", sorted(tags + ["role/review-record"])
+    return out
+
+
+def sprint_codes(out):
+    return [m.group(1) for m in re.finditer(r"^- (SP\d+[A-Z]?)\b", out, re.M)]
+
+
+def check_role_lookup():
+    import importlib.util
+    s = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    script = s / "scripts" / "check_sprint.py"
+    bad, cases = [], 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in sorted(NOTES_FIXTURES.glob("*/*-sprint-notes.json")):
+            data = json.loads(f.read_text(encoding="utf-8"))
+            conv = plain_named(data)
+            if conv == data:
+                continue
+            dest = Path(tmp) / f.parent.name / f.name
+            dest.parent.mkdir()
+            dest.write_text(json.dumps(conv), encoding="utf-8")
+            old, new = run_script(script, "--notes", str(f)), run_script(script, "--notes", str(dest))
+            cases += 1
+            if old[0] != new[0] or sprint_codes(old[1]) != sprint_codes(new[1]):
+                bad.append(f"{f.parent.name}: titles → {old[0]} {sprint_codes(old[1])}, role tags → {new[0]} {sprint_codes(new[1])}")
+        spec = importlib.util.spec_from_file_location("sprint_data", s / "scripts" / "sprint_data.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        conv = Path(tmp) / "sprint-data" / "garden-sprint-notes.json"
+        conv.parent.mkdir()
+        conv.write_text(json.dumps(plain_named(json.loads(Path(notes_fixture("SprintData")).read_text(encoding="utf-8")))),
+                        encoding="utf-8")
+        waves, _ = mod.collect(mod.load_notes(conv), "garden")
+        if mod.to_csv(waves) != (ROOT / "tests" / "fixture-expected" / "sprint-data.csv").read_text(encoding="utf-8"):
+            bad.append("sprint_data.py on the role-tagged SprintData differs from tests/fixture-expected/sprint-data.csv")
+        keys = {n["title"]: n["key"] for n in mod.load_notes(conv)["notes"]}
+        if keys.get("Sprint targets") != "garden-sprint-targets":
+            bad.append("the role-tagged targets note is not found as the project's targets note")
+        # The rule's own self-test: papers renamed without their role tags are lost, so the comparison can fail.
+        good = json.loads(Path(notes_fixture("Good")).read_text(encoding="utf-8"))
+        bare = plain_named(good)
+        for note in bare["notes"]:
+            note["tags"] = [x for x in note["tags"] if not x.startswith("role/")]
+        mutant = Path(tmp) / "mutant" / "garden-sprint-notes.json"
+        mutant.parent.mkdir()
+        mutant.write_text(json.dumps(bare), encoding="utf-8")
+        lost = not sprint_codes(run_script(script, "--notes", str(mutant))[1])
+    report("RL1", not bad and cases >= 10 and not lost,
+           f"check_sprint.py gives the same result on {cases} fixtures with plain-named, role-tagged papers as on their "
+           "older titles; sprint_data.py and the targets note too" if not bad and cases >= 10 and not lost
+           else f"{'; '.join(bad[:6])}; {cases} fixtures compared; Good → {lost} (BM-57)")
+
+
+# ── RL2 · no skill finds a note by an older title pattern outside the files that name older titles (BM-57) ─
+TITLE_PATTERN = re.compile(r"`\{(?:project|slug|domain)\}-[a-z{}\-]+`")
+OLDER_TITLE_HOMES = {"notes/references/conventions.md", "sprint/references/templates.md", "tasks/references/hard-rules.md",
+                     "sprint/references/close.md"}
+
+
+def check_no_title_lookup():
+    hits = []
+    for f in sorted(PLUGINS.rglob("*.md")):
+        rel = "/".join(f.relative_to(PLUGINS).parts[-3:])
+        if rel in OLDER_TITLE_HOMES:
+            continue
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            hits += [f"{f.relative_to(ROOT)}:{i} {m.group(0)}" for m in TITLE_PATTERN.finditer(line)]
+    probes = {"`{project}-sprint-{name}-progress`": True, "`{slug}-current-state`": True, "`{domain}-audit-stamps`": True,
+              "`.sprint/{project}-sprint-notes.json`": False, "`{slug}:{path}`": False, "`{prefix}-{task}`": False}
+    wrong = [p for p, want in probes.items() if bool(TITLE_PATTERN.search(p)) != want]
+    ok = not hits and not wrong
+    report("RL2", ok, f"no older title pattern outside the {len(OLDER_TITLE_HOMES)} files that name older titles "
+           f"({len(probes)} self-test lines)" if ok else f"title patterns in {hits[:8]}{' …' if len(hits) > 8 else ''}; "
+           f"self-test wrong on {wrong} (BM-57)")
+
 # ── MD1 · each part of a sprint names its model: wave and card agents Sonnet, the reviewers Opus (BM-T31) ─
 def agent_front(path):
     text = path.read_text(encoding="utf-8")
@@ -4019,6 +4120,8 @@ def main(argv):
     check_wave_records()
     check_side_by_side()
     check_models()
+    check_role_lookup()
+    check_no_title_lookup()
     check_no_fable()
     check_l5()
     check_humanize()

@@ -16,8 +16,8 @@ Journeys name places, and the only thing besides the cards that the UX review re
 - **Where.** On the board the `ux:` line names: the home board for `ux: on`, the named board for
   `ux: board "{name}"`. No `ux:` line → the home board, and the report carries the owed line for the switch.
 - **What it is.** A board document from its first draft: a note of kind `reference`, status `active`,
-  linked to no card, tagged `board-doc`, titled `{project}-experience-map` (an evergreen title,
-  bandit:notes conventions §4), filed in a column of its board, never left in the Inbox. `Last verified
+  linked to no card, tagged `board-doc` and `role/experience-map` (found by that tag, titled as
+  bandit:notes conventions §4 names a board document), filed in a column of its board, never left in the Inbox. `Last verified
   never` is what marks it unreviewed. It holds how the product stands now, so it is changed in the session
   the product changes, never kept as a dated copy.
 - **Its column** is the project's call: the one its settings name for the map, else its hub note's column,
@@ -103,8 +103,8 @@ the product's repository. Gate 0 applies without its Sprints step.
 1. **Read the Project Context.** The `ux:` line names the map's board (The map → Where). Resolve the
    board live. A line whose board does not resolve → say so and stop (bandit:project's rule for a value
    that does not check out).
-2. **Find the map**: `notes_list { boardId, tags: ["board-doc"] }` on that board, the note titled
-   `{project}-experience-map`, then `notes_get`. Found → this run updates it; none → it drafts it.
+2. **Find the map**: `notes_list { boardId, tags: ["role/experience-map"] }` on that board (one written
+   before the role tags: bandit:notes conventions §4 → Roles), then `notes_get`. Found → this run updates it; none → it drafts it.
 3. **Read the repository, read-only.** Sweep through the search agent (the built-in Explore agent), not
    file by file: for a web product its routes or pages, its navigation (menus, tabs, links between pages,
    buttons that open another place) and the screens' own labels; for a command-line product its commands,
@@ -190,7 +190,7 @@ for a sprint. It changes no card, no Spec and no sprint.
    row (`references/plan.md`). On its own, the report is the result: shown whole, with the owed lines;
    the user says which findings they keep. A finding marked `known` needs no new card: its card exists.
 7. **Log it.** Every review, on its own or in plan step 2, adds one entry to the project's review log: the
-   note `{project}-ux-review-log`, kind `log`, status `active`, linked to no card, on the map's board
+   note tagged `role/ux-review-log`, kind `log`, status `active`, linked to no card, on the map's board
    (The map → Where), created at the first review and filed in the map's column. One section `Reviews`,
    newest entry first, written with `notes_update_section`:
 
@@ -208,7 +208,7 @@ for a sprint. It changes no card, no Spec and no sprint.
    In plan step 2 the entry is written once the step's rows are answered, so a row the user answered never
    reads `not decided`; on its own, a finding the user did not answer in the session is `not decided`.
    The full report is written as its own note on the user's word only (through bandit:notes, kind `log`
-   on the map's board, `{project}-ux-review-{date}`); the log entry then names it.
+   on the map's board, titled as bandit:notes conventions §4 names a dated note); the log entry then names it.
 8. **It never refuses.** No finding holds a card, a stage, a step or a sprint. A major finding is a fix
    row or a line for the user to decide, never a stop. With the UX gates on, what stops is the plan, not
    a finding: it waits for the review to have run, or for the user's word to skip it (`references/plan.md`

@@ -128,13 +128,13 @@ and bandit:tasks' (Journeys); this rule only scores what they leave behind, and 
   no map and no Journeys:
   1. The `ux:` line is in the project's settings: a map with no line, or `uxgates` with no `ux:` line, is
      the finding (fix: the line, in the project).
-  2. The experience map `{project}-experience-map` exists as a board document (tag `board-doc`, status
+  2. The experience map (tag `role/experience-map`) exists as a board document (tag `board-doc`, status
      active) and was reviewed with the user (`Last verified {date}` and `reviewed with the user on`).
   3. The map is not older than the last closed sprint of the home board: its age is the newer of its
      `Last verified` date and the newest date in its Change log; the sprint's `updatedAt` stands for its
      closing day, which the app does not give.
   4. Every sprint planned since UX was turned on (the day the map was created), past Planning and not
-     cancelled, has an entry in `{project}-ux-review-log` (`### {date} · {sprint name}`) or its plan's
+     cancelled, has an entry in the UX review log (`role/ux-review-log`; `### {date} · {sprint name}`) or its plan's
      line `UX review: skipped on the user's word, {date}`.
   5. The screen cards of the last closed sprint (a `Design:` line in the Spec's Source block) carry their
      Journeys as Acceptance lines.
@@ -158,9 +158,9 @@ is superseded (**📄 Report lifecycle**).
 
 ## 📄 Report lifecycle
 
-- One live report per domain: a note of kind `log` titled `audit-{YYYY-MM-DD}` on the board that holds the domain's stamps note (its workflow project's board), written straight in through bandit:notes.
+- One live report per domain: a note of kind `log` tagged `role/audit-report`, titled as bandit:notes conventions §4 names a dated note, on the board that holds the domain's stamps note (its workflow project's board), written straight in through bandit:notes.
 - Per project: the score line, then numbered fix rows `| # | Action | Target | Owner | Rule |`. The audit runs every row in reach in the same turn; no approval is asked. A row inside another project is handed over as one line saying where to run what.
-- **The stamps** are a note too: `{domain}-audit-stamps`, kind `reference`, one section per project, each written only by `check` run inside that project.
+- **The stamps** are a note too, tagged `role/audit-stamps`, kind `reference`, one section per project, each written only by `check` run inside that project.
 - **The snapshot** the script scored is a data file, not a note: `audit-{Domain}-{YYYY-MM-DD}.snapshot.json` in `.audit/` at the root of the folder Claude Code runs the audit from (`paths.snapshots`), git-ignored. So `audit` and `close` run from Claude Code; `check` runs in the project, on its surface. The report is written exactly as the script printed it; its footer carries the rules, snapshot and script hashes.
 - **Replay:** `close` and the next audit re-run the script on the saved snapshot. A report that doesn't reproduce byte for byte (trailing newlines aside) is invalid.
 - **Superseded:** a report with no footer, built with other rules or script hashes, from a snapshot of an earlier schema, or whose snapshot isn't in `.audit/`, can't replay. The fresh audit that replaces it archives it as-is; its rows are never run.

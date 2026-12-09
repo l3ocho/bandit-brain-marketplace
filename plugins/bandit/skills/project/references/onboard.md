@@ -33,7 +33,7 @@ own rules: this skill loads them and runs their onboarding procedures, it never 
 | 8 | notes | create note | "Home Reno" · Docs · home-reno-reference | reference doc |
 ```
 
-On Claude.ai, rows 4 to 7 do not exist; a row for the note `{slug}-instructions` is added, and the
+On Claude.ai, rows 4 to 7 do not exist; a row for the instructions copy (the note tagged `role/instructions-copy`) is added, and the
 instructions are handed over after the proposal runs.
 
 **Findings come fixed.** Anything noticed along the way (a stale `board:` line, a settings line

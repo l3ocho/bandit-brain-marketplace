@@ -24,9 +24,9 @@ This skill does NOT do these. It tells the user when to invoke them:
 | What | Where |
 |---|---|
 | Place | The project's place for planning documents, from `domain` and `project` in the `## 🧭 Project Context` section (owned by bandit:project). bandit:notes names it (`references/other-skills.md` there → Who writes what). `notes: none` in the Project Context → the documents are handed over in the chat, no note is written. Missing, or `domain: none` → ask once where they go. Never guess |
-| Project plan | A note named `{project}-project-plan` |
-| Architecture | A note named `{project}-architecture` |
-| WBS | A note named `{project}-wbs`, written by `wbs` mode (`references/wbs.md`), not this mode |
+| Project plan | A note tagged `role/project-plan` |
+| Architecture | A note tagged `role/architecture` |
+| WBS | A note tagged `role/wbs` (a sprint's WBS: `role/sprint-wbs` and the sprint's tag), written by `wbs` mode (`references/wbs.md`), not this mode |
 | Note format | Kind `reference`, its summary, the project linking its hub note; body per the **bandit:notes** conventions (§5, §12). Read that skill before the first write. Every write goes through it |
 
 Planning documents are written straight into that place, not to the inbox: they are worked on
@@ -170,7 +170,7 @@ If gaps: list them and ask user to fill before proceeding.
 
 ### Entry Point
 
-Read the `{project}-project-plan` note from the project's place (through bandit:notes).
+Read the project plan note (`role/project-plan`) from the project's place (through bandit:notes).
 > "I've read your project plan. I'll auto-draft the architecture document from it.
 > Let's walk through — I'll show what I generated and you confirm or adjust."
 

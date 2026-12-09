@@ -159,7 +159,7 @@ def main(argv) -> int:
         path = Path(args.targets)
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
     else:
-        note = next((n for n in data["notes"] if n["title"] == f"{project}-sprint-targets"), None)
+        note = next((n for n in data["notes"] if (n.get("key") or n["title"]) == f"{project}-sprint-targets"), None)
         text = note["text"] if note else ""
     rows, problems = parse_targets(text) if text else ([], [])
     if problems:

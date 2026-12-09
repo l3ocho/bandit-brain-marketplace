@@ -26,7 +26,7 @@ project's place (`references/other-skills.md` there):
 
 | Found | Do |
 |---|---|
-| `{project}-project-plan` **and** `{project}-architecture` | Offer: *"This project has a plan and architecture in its notes. Read those, or do you have newer versions to upload?"* |
+| A project plan **and** an architecture note (`role/project-plan`, `role/architecture`) | Offer: *"This project has a plan and architecture in its notes. Read those, or do you have newer versions to upload?"* |
 | The plan only | Read it. Tell the user the WBS will be thinner on technical work without the architecture |
 | Neither, or no Project Context | Ask for uploaded docs as usual |
 
@@ -53,7 +53,7 @@ When the input is an existing breakdown rather than project docs (e.g. the Gitea
 `WBS: Home Reno Templates`), rewrite it into the Output Format below instead of generating from
 scratch: map its levels onto L1 phase · L2 deliverable · L3 work package · L4 sub-step, keep its
 IDs' meaning, and list everything that didn't map under **⚠️ Assumptions & Gaps** as a gap.
-Skip Phase 5 (the source isn't a file this skill edits). Save the `{slug}-wbs` note as below; the old page becomes a pointer, changed wherever it lives (Claude Code for a repo wiki).
+Skip Phase 5 (the source isn't a file this skill edits). Save the WBS note (`role/wbs`) as below; the old page becomes a pointer, changed wherever it lives (Claude Code for a repo wiki).
 
 ### Ingest Process
 
@@ -364,7 +364,7 @@ After the WBS is finalized, review the source document against these categories:
 
 ### Note Source (the Project Plan Note)
 
-When the source was the `{project}-project-plan` note, don't produce a copy. Show the backport
+When the source was the project plan note (`role/project-plan`), don't produce a copy. Show the backport
 as a short list of changes; on confirmation, edit the plan **in place** through bandit:notes:
 read it right before, then change only the sections the backport touches. If it changed since
 you read it: say so, ask. The plan's format belongs to `project` mode and bandit:notes; change
@@ -376,16 +376,16 @@ content only.
 
 **Ask bandit:notes for the place**, never hard-code it: the project's place for planning
 documents (`references/other-skills.md` there). When that
-place exists, offer: *"Save this WBS as the `{project}-wbs` note in {place}?"*
+place exists, offer: *"Save this WBS as the project's WBS note in {place}?"* It is tagged `role/wbs`, or in sprint mode `role/sprint-wbs` with the sprint's tag.
 
 **Only the final note is saved.** Drafts stay in the chat: never written to the inbox or
 anywhere else.
 
 | Case | Write, through bandit:notes |
 |---|---|
-| No `{project}-wbs` note yet | It looks first (create without a duplicate), then creates it. One appeared meanwhile: stop and ask |
+| No WBS note yet (none tagged `role/wbs`, or `role/sprint-wbs` with the sprint's tag) | It looks first (create without a duplicate), then creates it. One appeared meanwhile: stop and ask |
 | It exists | Show that it will be replaced, then on confirmation it replaces the note's whole text, read right before. **Carry its `## 🔗 Card links` rows over unchanged** |
-| Over 200 KB (the app's Notes refuses it) | One note until it is refused; then propose splitting it by section (its L1 phases), each part its own note related to the others, the overview and `## 🔗 Card links` in the first, which keeps the name `{project}-wbs`. A reader of the WBS takes that note and the parts related to it. Nothing cut |
+| Over 200 KB (the app's Notes refuses it) | One note until it is refused; then propose splitting it by section (its L1 phases), each part its own note related to the others, the overview and `## 🔗 Card links` in the first, which keeps the WBS's role tag. A reader of the WBS takes that note and the parts related to it. Nothing cut |
 
 Kind `reference`, status `triaged`, its summary, the project linking its hub note (the
 bandit:notes conventions). No version numbers, no copies, no stored IDs (the one exception: card

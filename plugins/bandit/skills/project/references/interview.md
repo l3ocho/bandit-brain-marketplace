@@ -146,7 +146,7 @@ After the interview completes:
    - Open questions (anything flagged during interview that wasn't resolved)
    Even minimal projects get this document. It keeps a consistent structure from day one and
    gives future audits a baseline to compare against. Format as markdown with ND-friendly
-   formatting. Title: "Project Reference: {project name}". It is saved as the note
-   `{slug}-reference` (`references/output.md`).
+   formatting. Title: "Project Reference: {project name}". It is saved as the reference doc,
+   tagged `role/reference-doc` (`references/output.md`).
 9. Onboarding proposal: run steps 2 to 7 of 🚀 Onboarding (`references/onboard.md`): the
    notes, board and settings rows in one proposal.

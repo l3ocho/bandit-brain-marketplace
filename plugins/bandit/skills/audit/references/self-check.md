@@ -29,16 +29,17 @@
 
    ```
    | # | Action | Target | Effect | Why |
-   | 1 | stamp {domain}/{project} = 9.0.0 | note `{domain}-audit-stamps` · section `{project}` | one section | checks in for the domain audit |
+   | 1 | stamp {domain}/{project} = 9.0.0 | the stamps note (`role/audit-stamps`) · section `{project}` | one section | checks in for the domain audit |
    ```
 
 4. **Write the stamp** through bandit:notes (its write safety; `references/other-skills.md` there →
    Who writes what):
-   - **Find the note.** `search` its title (`stamps.note_title`, `{domain}` as a slug), then
-     `notes_list` of the domain's boards. Found → use it, wherever it is.
+   - **Find the note.** `notes_list` of the domain's boards with the tag `role/audit-stamps`; none →
+     its older title (`stamps.note_title`, `{domain}` as a slug), then tag it (bandit:notes conventions §4 →
+     Roles). Found → use it, wherever it is.
    - **Not found → create it** on the domain's workflow board (the board of the domain's folder
      whose name ends in ` - wkflw`); the domain has none → ask once which board of the domain keeps
-     its audit notes. Kind `reference`, summary "Self-check stamps of the {domain} projects, one
+     its audit notes. Kind `reference`, tag `role/audit-stamps`, summary "Self-check stamps of the {domain} projects, one
      section each: written by /bandit:audit check, read by /bandit:audit.", filed in that board's
      first column.
    - **This project's section only.** A `## {project}` heading and under it one fenced `json`

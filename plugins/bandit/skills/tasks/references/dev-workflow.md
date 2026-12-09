@@ -133,7 +133,7 @@ owns it). Without it nothing here runs and `spec` writes what it always has. On 
 1. **Which cards.** Every card whose result a user reads or acts on: what it shows, stores, sends or
    changes for a person, whether or not it changes a screen. Any other card (a refactor, a dependency,
    a change nobody sees) gets `<h3>Journeys</h3><p>No journey: {reason}</p>`.
-2. **The map.** Read the product's experience map: the note `{project}-experience-map` on the board
+2. **The map.** Read the product's experience map: the note tagged `role/experience-map` on the board
    the `ux:` line names (the home board for `ux: on`), through bandit:notes. Places are named as the
    map names them. No map → the places are named as the user says them, and the report carries
    `UX owed: the experience map · /bandit-dev:sprint ux-map (Claude Code)`.

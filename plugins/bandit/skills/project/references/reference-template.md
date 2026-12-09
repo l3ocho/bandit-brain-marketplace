@@ -122,7 +122,7 @@ Heading: exactly `## Environment`, directly after Project Context (an older `## 
 
 Must contain:
 - The machine it runs on and the folder it runs from
-- Where its reference doc is: the note `{slug}-reference` on its board (`references/output.md`); with `notes: none`, the file `REFERENCE.md` in the folder
+- Where its reference doc is: the note tagged `role/reference-doc` on its board (`references/output.md`); with `notes: none`, the file `REFERENCE.md` in the folder
 - Notes go to the app's Notes on its board; working files (data, scripts, outputs) stay in the folder
 - A workflow agent: the Working folder line from `references/workdir.md` (S12), with the project's real `prefix`
 

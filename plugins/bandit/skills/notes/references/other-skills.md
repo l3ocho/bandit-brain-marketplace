@@ -19,17 +19,17 @@ in one line and hands its text over in the chat instead.
 | Its place | A board, and a column of it (Places) |
 | Written straight in | Filed with `notes_file` in the same step |
 
-**Who writes what:**
+**Who writes what:** each writer gives a note it will look up again its role tag when it creates it, and finds it again by that tag (Part 2 §4 → Roles), never by its title.
 
 | Skill | Kind | Place |
 |---|---|---|
 | bandit:minutes | `minutes` | Inbox first: created in the Inbox of the domain's workflow board, then filed there by the review |
 | bandit:plan (both modes) | `reference` (the project plan, the architecture, the WBS) | **Written straight in**, not to the Inbox, because they're worked on across many sessions: the project's board, in the column of the area it is about (Places). Still Part 2: kind, status, summary, name |
 | bandit-dev:sprint | the sprint's records (plan, execution prompt, ledger, report, briefs) | **Written straight in**, for the same reason: the project's board with the tag `sprint-{name}` |
-| bandit-dev:sprint `ux-map`, `ux-review` | `reference`: the experience map (`{project}-experience-map`), a board document; `log`: the review log (`{project}-ux-review-log`) | **Written straight in**, even as an unreviewed draft: active, linked to no card, filed in a column of the map's board (`references/ux.md` there). `Last verified never` marks a map not yet reviewed |
+| bandit-dev:sprint `ux-map`, `ux-review` | `reference`: the experience map (`role/experience-map`), a board document; `log`: the review log (`role/ux-review-log`) | **Written straight in**, even as an unreviewed draft: active, linked to no card, filed in a column of the map's board (`references/ux.md` there). `Last verified never` marks a map not yet reviewed |
 | bandit:tasks (dev projects) | a card's `brief` and `plan` | Linked to its card from the start and waiting in the Inbox for review: a plan is linked with no summary, so it waits until the review gives it one (`references/storage-app.md` → Status and filing). Part 2 §13 |
-| bandit:project | `reference`: the project's reference doc (`{slug}-reference`) and, for a project that runs on Claude.ai, the copy of its instructions (`{slug}-instructions`) | **Written straight in**, on the user's yes to its row: the project's board, in the hub note's column. One note each, updated in place: the app keeps the text before each save as a version |
-| bandit:audit | `log` (a domain's structure audit report, `audit-{YYYY-MM-DD}`) and `reference` (the self-check stamps, `{domain}-audit-stamps`) | **Written straight in**, as the script printed it: the domain's workflow project's board. The report is archived when the next audit or `close` replaces it; the stamps note is updated one section at a time. Its snapshot is a data file in `.audit/` in the folder Claude Code runs from, not a note |
+| bandit:project | `reference`: the project's reference doc (`role/reference-doc`) and, for a project that runs on Claude.ai, the copy of its instructions (`role/instructions-copy`) | **Written straight in**, on the user's yes to its row: the project's board, in the hub note's column. One note each, updated in place: the app keeps the text before each save as a version |
+| bandit:audit | `log` (a domain's structure audit report, `role/audit-report`) and `reference` (the self-check stamps, `role/audit-stamps`) | **Written straight in**, as the script printed it: the domain's workflow project's board. The report is archived when the next audit or `close` replaces it; the stamps note is updated one section at a time. Its snapshot is a data file in `.audit/` in the folder Claude Code runs from, not a note |
 | bandit:tasks `done`, bandit-dev:sprint `close` | a finished card's conclusions | The `Conclusions` section of the card's linked note, replaced at each close; a card with no note gets a `note` linked to it, on the user's yes, waiting in the Inbox (`references/conclusions.md`) |
 
 - **A project's instructions and settings are not notes.** The file a project runs on (the

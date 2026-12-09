@@ -29,14 +29,14 @@ Project scope: this project's board. Domain scope: every project board in the do
 An app project (a board of kind `project` in `get_context`) needs its hub only, in no column
 (`references/storage-app.md` → The hub note).
 
-1. Look for both on each board (Create without a duplicate): `reference` notes titled with the
-   project's slug and with `{slug}-current-state` (or the title the project's settings name).
+1. Look for both on each board by their role tags, `role/hub` and `role/current-state` (Part 2 §4 →
+   Roles, which also finds one written before the tags by its older title and tags it).
 2. Missing → one create row each, naming **one** column, with the summary drafted in the row for
    the user to edit: the column of the area the hub is about, or the board's first column when no
    area fits; the current state goes in the hub's column. On an app project: one row, the hub,
    naming no column, and no current state row. The row never leaves the place open
    ("this column or that", "or left in its Inbox"). Each is created as a board document: tag
-   `board-doc`, status `active`, no card, the opening line of Part 2 §12 (`Last verified` with the
+   `board-doc` and its role tag, status `active`, no card, the opening line of Part 2 §12 (`Last verified` with the
    date its facts were read and how; a current state with nothing read yet says `Last verified
    never` and lists what to verify). The hub's `## Docs` list names the current state.
 3. Found without a summary, without the `board-doc` tag or without the opening line → one `fields`
@@ -138,6 +138,7 @@ the notes of the scope's boards (`notes_list`, then `archived: true`) and checks
 | Status | `done` and not archived (fix: `archive`), except a plan linked to its card, which follows the card; `inbox` out of the Inbox |
 | Card | A brief or plan with no card link and no `sprint-{name}` tag; a card link to a card that no longer resolves (read live, read-only) |
 | Tags | A `sprint-{name}` tag whose sprint does not resolve through `get_sprints` |
+| Roles | A note with an older title from Part 2 §4 → Roles (a current state's, a sprint paper's) and no role tag (fix: `fields` row adding it, Part 2 §4 → Roles); two live notes with one role tag in one place |
 | Board documents | A project board with no hub note, two hub notes, or no current state note (fix: `onboard`); on an app project (a board of kind `project`), a missing current state note and a hub in no column are not breaches; a board document (tag `board-doc`) linked to a card (fix: unlink it, `notes_unlink_card`, after copying what the card needs into the card's own note); a board document without the opening line of Part 2 §12, or whose `Last verified` is more than 30 days old (fix: a row naming its owner and what to verify; the date moves only once the facts are checked again); a note of a card's kind (brief, plan, sprint record) tagged `board-doc` (fix: remove the tag) |
 | Customer data | Names, account numbers, addresses or call contents in a note's text (fix: a body row with placeholders, Part 2 §12) |
 

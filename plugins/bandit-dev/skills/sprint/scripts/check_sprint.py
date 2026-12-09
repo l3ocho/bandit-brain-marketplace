@@ -7,7 +7,8 @@ object `{"project", "built", "notes": [{"title", "kind", "status", "tags", "card
 "sprints": [{"name", "status"}]}` (`sprints` the home board's sprints from get_sprints, absent in an older file): in
 `notes` every paper, WBS note and targets note of the project and every brief of the project whatever its tag (the
 Inbox, the project's root and the domain's inbox included), in `titles` the titles of the project's other notes. A sprint's papers are the notes
-tagged `sprint-{name}`; a paper is found by its title. No script reads the app.
+tagged `sprint-{name}`; a paper is found by its role tag (`role/ledger`, …), or by its older title when it has
+none (`note_key`). No script reads the app.
 
 Rules (each one a failure, not a warning):
   SP1  every sprint has its plan, handover prompt and ledger: notes titled {project}-sprint-{name}-{record} with its tag
@@ -116,6 +117,32 @@ UX_GATES = re.compile(r"^\W*UX gates:\W*on\b", re.M | re.I)
 UX_REVIEW_LINE = re.compile(r"^\W*UX review:\s*(?:\d{4}-\d{2}-\d{2}\s*·\s*\S.*|skipped on the user's word, \d{4}-\d{2}-\d{2})\s*$", re.M)
 DESIGN_CARD = re.compile(r"^\W*Design:|matches the design handover", re.M | re.I)
 FIELDS = ("title", "kind", "status", "tags", "cards", "text")
+# A note is found by its role tag (bandit:notes conventions §4, Roles), or by its older title when it has none. Each
+# note gets a key: the older title its role stands for, so one lookup serves notes of both kinds.
+ROLE_TAG = re.compile(r"^role/(.+)$")
+WAVE_TAG = re.compile(r"^wave-(\d+)$")
+SPRINT_ROLES = {"sprint-plan": "plan", "execution-prompt": "handover-prompt", "ledger": "progress",
+                "handover-report": "handover-report", "wave-report": "wave-report", "sprint-wbs": "wbs"}
+UNDATED = "0000-00-00"  # a review record found by its role tag: its key's date, which no check reads
+
+
+def note_key(project: str, title: str, tags: list) -> str:
+    """The older title a note's role tag stands for, or its own title when it carries no role tag the scripts know."""
+    role = next((m.group(1) for m in map(ROLE_TAG.match, tags) if m), None)
+    if role == "sprint-targets":
+        return f"{project}-sprint-targets"
+    name = next((m.group(1) for m in map(SPRINT_TAG.match, tags) if m), None)
+    if role is None or name is None:
+        return title
+    if role in SPRINT_ROLES:
+        return f"{project}-sprint-{name}-{SPRINT_ROLES[role]}"
+    if role == "review-record":
+        dated = re.search(r"\d{4}-\d{2}-\d{2}", title)
+        return f"{project}-review-sprint-{name}-{dated.group(0) if dated else UNDATED}"
+    wave = next((m.group(1) for m in map(WAVE_TAG.match, tags) if m), None)
+    if role == "wave-note" and wave:
+        return f"{project}-sprint-{name}-wave-{wave}"
+    return title
 
 
 def section(text: str, heading: str) -> str:
@@ -142,9 +169,11 @@ def load_notes(path) -> dict:
     for i, note in enumerate(data["notes"]):
         if not isinstance(note, dict) or not isinstance(note.get("title"), str) or not note["title"]:
             raise NotesFileError(f"could not read the notes file {path}: note {i} has no title")
+        tags = [str(t) for t in note.get("tags") or []]
         notes.append({"title": note["title"], "kind": str(note.get("kind") or ""), "status": str(note.get("status") or ""),
-                      "tags": [str(t) for t in note.get("tags") or []], "cards": [str(c) for c in note.get("cards") or []],
-                      "text": str(note.get("text") or "")})
+                      "tags": tags, "cards": [str(c) for c in note.get("cards") or []],
+                      "text": str(note.get("text") or ""),
+                      "key": note_key(str(data.get("project") or ""), note["title"], tags)})
     titles = data.get("titles") or []
     if not isinstance(titles, list):
         raise NotesFileError(f"could not read the notes file {path}: `titles` is not a list")
@@ -159,13 +188,13 @@ def load_notes(path) -> dict:
 
 
 def sprints_of(notes: list) -> dict:
-    """Sprint name -> its papers (the notes carrying the tag `sprint-{name}`), title -> note."""
+    """Sprint name -> its papers (the notes carrying the tag `sprint-{name}`), key (`note_key`) -> note."""
     papers = defaultdict(dict)
     for note in notes:
         for tag in note["tags"]:
             m = SPRINT_TAG.match(tag)
             if m:
-                papers[m.group(1)].setdefault(note["title"], note)
+                papers[m.group(1)].setdefault(note.get("key") or note["title"], note)
     return dict(papers)
 
 
@@ -376,7 +405,7 @@ def check_owed(where, plan_text: str) -> list[str]:
 def check_closed(project: str, notes: list, papers: dict, closed_in_app: set) -> list[str]:
     """SP15: a closed sprint's papers and WBS note are all archived."""
     errors = []
-    by_title = {n["title"]: n for n in notes}
+    by_title = {n.get("key") or n["title"]: n for n in notes}
     for name in sorted(set(papers) | set(closed_in_app)):
         mine = papers.get(name, {})
         if not sprint_closed(project, name, mine, closed_in_app):
@@ -425,7 +454,7 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
 
     # SP3 two notes of the project with one title (the notes read whole, and the titles of the others)
     by_title = defaultdict(int)
-    for title in [n["title"] for n in notes] + data.get("titles", []):
+    for title in [n.get("key") or n["title"] for n in notes] + data.get("titles", []):
         by_title[title] += 1
     for title, count in sorted(by_title.items()):
         if count > 1:
@@ -452,7 +481,7 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
             untagged.add(note["title"])
             errors.append(f"SP1 {note['title']}: a paper of sprint {m.group(1)} without the tag sprint-{m.group(1)}, "
                           "so the checks do not count it (add the tag through bandit:notes)")
-    all_titles = {n["title"] for n in notes} | set(data.get("titles", []))
+    all_titles = {n.get("key") or n["title"] for n in notes} | set(data.get("titles", []))
     in_app = data.get("sprints")   # sprint name (lower case) -> its status in the app, or None for an older file
 
     for name in ordered_sprints(project, papers):

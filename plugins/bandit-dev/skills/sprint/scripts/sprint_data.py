@@ -305,7 +305,7 @@ def main(argv) -> int:
         print(f"sprint_data: {exc}", file=sys.stderr)
         return 2
     project = args.project or data["project"]
-    if not any(t.startswith(f"{project}-sprint-") for t in (n["title"] for n in data["notes"])):
+    if not any(t.startswith(f"{project}-sprint-") for t in (n.get("key") or n["title"] for n in data["notes"])):
         print(f"sprint_data: no sprint paper of {project or 'the project'} in {args.notes}", file=sys.stderr)
         return 2
     waves, notes = collect(data, project)

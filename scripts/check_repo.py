@@ -1753,12 +1753,12 @@ def check_sp16():
         ("execute.md: the build makes no change no step names", "A change no step names is not made" in execute),
         ("plan-reviewer: the Instructions pass, major when missing", "**3 · Instructions.**" in reviewer
          and "is **major**" in reviewer),
-        ("plan-reviewer: still the top model at high effort", "model: fable" in reviewer and "effort: high" in reviewer)) if not ok]
+        ("plan-reviewer: on Opus at high effort", "model: opus" in reviewer and "effort: high" in reviewer)) if not ok]
     ok = (good[0] == 0 and old[0] == 0 and bad[0] == 1 and bad[1].count("SP16") == 3 and "Handover map" in bad[1]
           and "names no file" in bad[1] and "Already there" in bad[1] and not words)
     report("SP16", ok, "check_sprint refuses a plan whose card lacks Already there, a build step with its file, or a screen "
            "card's Handover map, and leaves plans committed before the rule alone; planning writes the three blocks, the "
-           "build changes nothing no step names, and the plan reviewer on the top model checks them as major"
+           "build changes nothing no step names, and the plan reviewer on Opus checks them as major"
            if ok else f"SP16: InstructionsGood → {good[0]} {good[1][-120:]!r}; InstructionsBad → {bad[0]} {bad[1][-240:]!r}; "
            f"StepsGood → {old[0]}; missing {words} (BM-41)")
 
@@ -3835,6 +3835,65 @@ def check_wave_records():
            "note writes (section checked) and leaves every other chat, reads, refusals and unreadable answers alone")
 
 
+
+# ── MD1 · each part of a sprint names its model: wave and card agents Sonnet, the reviewers Opus (BM-T31) ─
+def agent_front(path):
+    text = path.read_text(encoding="utf-8")
+    return text.split("---", 2)[1] if text.count("---") >= 2 else ""
+
+
+def check_models():
+    dev = PLUGINS / "bandit-dev"
+    refs = dev / "skills" / "sprint" / "references"
+    run = " ".join((refs / "run.md").read_text(encoding="utf-8").split())
+    plan = " ".join((refs / "plan.md").read_text(encoding="utf-8").split())
+    execute = " ".join((refs / "execute.md").read_text(encoding="utf-8").split())
+    bad = []
+    for want, where in (("**Launch one subagent** (the Agent tool, type `general-purpose`, model `sonnet`)", "loop step 1, the wave agent"),
+                        ("(the Agent tool, type `general-purpose`, model `sonnet`, in the background)", "Side by side step 2, the card agents"),
+                        ("The orchestrator stays on the model the user started this chat with; the helper never sets it.", "Rules, Models")):
+        if want not in run:
+            bad.append(f"run.md {where} lacks {want!r}")
+    if re.search(r"type `general-purpose`(?!, model `sonnet`)", run):
+        bad.append("run.md launches a general-purpose agent with no model `sonnet`")
+    for name, model, effort in (("plan-reviewer", "opus", "high"), ("ux-reviewer", "opus", "high"), ("wave-records", "sonnet", None)):
+        front = agent_front(dev / "agents" / f"{name}.md")
+        if not re.search(rf"^model: {model}$", front, re.M):
+            bad.append(f"agents/{name}.md does not name model: {model}")
+        if effort and not re.search(rf"^effort: {effort}$", front, re.M):
+            bad.append(f"agents/{name}.md does not name effort: {effort}")
+    if "(Opus, high effort)" not in plan:
+        bad.append("plan.md step 11 does not say the plan reviewer runs on Opus, high effort")
+    if "Explore`) on the lightest model, Haiku, at low effort" not in execute:
+        bad.append("execute.md step 4c no longer sends searches to Explore on Haiku at low effort")
+    tops = [str(f.relative_to(ROOT)) for f in PLUGINS.rglob("*.md") if "top model" in f.read_text(encoding="utf-8")]
+    if tops:
+        bad.append(f"'the top model' still names a reviewer's model in {tops}")
+    report("MD1", not bad, "wave and card agents launched on Sonnet, the orchestrator's model left to the user, "
+           "plan-reviewer and ux-reviewer on Opus at high effort, wave-records on Sonnet, searches on Haiku" if not bad
+           else "; ".join(bad) + " (BM-T31)")
+
+
+# ── FB1 · no file under plugins/ names Fable: the user picks it himself (BM-T31) ─
+FABLE = re.compile(r"\bfable\b", re.I)
+
+
+def check_no_fable():
+    files = [p for p in PLUGINS.rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    hits = []
+    for p in sorted(files):
+        try:
+            text = p.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        hits += [f"{p.relative_to(ROOT)}:{i}" for i, line in enumerate(text.splitlines(), 1) if FABLE.search(line)]
+    probes = {"model: fable": True, "Fable 5.2": True, "claude-fable-5-2": True, "fables": False, "affable": False}
+    wrong = [s for s, n in probes.items() if bool(FABLE.search(s)) != n]
+    ok = not hits and not wrong
+    report("FB1", ok, f"no file under plugins/ names Fable ({len(files)} files, {len(probes)} self-test lines)" if ok
+           else f"Fable named in {hits[:10]}{' …' if len(hits) > 10 else ''}; self-test wrong on {wrong} (BM-T31)")
+
+
 # ── SS1 · independent cards of one wave are built side by side, one agent and one working copy each (BM-18) ─
 def check_side_by_side():
     sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
@@ -3958,6 +4017,8 @@ def main(argv):
     check_retired_text()
     check_wave_records()
     check_side_by_side()
+    check_models()
+    check_no_fable()
     check_l5()
     check_humanize()
     for rule, ok, msg in results:

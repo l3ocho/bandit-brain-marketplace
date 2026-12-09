@@ -1,7 +1,7 @@
 ---
 name: ux-reviewer
 description: Reads a batch of cards as the product's user would, before a sprint is planned or after it closed. Gets only the product's experience map and each card's Outcome, Scope and Journeys, in its prompt; walks the user's main tasks across the whole batch and returns a findings table with severity. Launched by /bandit-dev:sprint ux-review and plan step 2; reads nothing else and never edits.
-model: fable
+model: opus
 effort: high
 disallowedTools: Read, Glob, Grep, Bash, Monitor, Edit, Write, NotebookEdit, Agent, Skill, WebFetch, WebSearch, ListMcpResourcesTool, ReadMcpResourceTool, ReadMcpResourceDirTool, mcp__*
 ---

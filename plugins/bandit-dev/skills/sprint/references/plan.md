@@ -125,7 +125,7 @@ Ready means: Spec clear with no open questions, acceptance testable, dependencie
 Automatic, after the approval and before the commit. It stops the user only on a blocker.
 
 1. **Launch the `plan-reviewer` agent** (the Agent tool, `bandit-dev` agent `plan-reviewer`) and wait
-   for it. Its definition names its model and effort (the top model, high effort), whatever model this chat
+   for it. Its definition names its model and effort (Opus, high effort), whatever model this chat
    uses: launch it with no model or effort of your own. Its prompt carries: the sprint's name, the plan note's full text, each batch card's
    Spec and brief, the WBS, the Migration tail table, the repo path and the project's `bandit.yaml`.
 2. **Write the review record**, a paper of the sprint: `{project}-review-sprint-{name}-YYYY-MM-DD`,

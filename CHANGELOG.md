@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.17.0 · 2026-12-11
 
 ### Changed
 - A resumed debug chat no longer finishes debug on its own (BM-59, Leo's decision of 2026-12-10 after the CS Notes debug of that day). When the prompt says resume, pick up or continue, debug goes on from its list and its fixes; it runs Finishing only when you say in that chat that debug is done. Until then it ticks no `Found:` line an earlier chat left open, keeps the debug card in Doing and writes no `Debug done` in the ledger.

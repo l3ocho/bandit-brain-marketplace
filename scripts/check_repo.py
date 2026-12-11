@@ -2076,6 +2076,80 @@ def check_debug_card():
            "debug reads it first, close refuses an unticked line, run names it")
 
 
+# ── DK2 · a resumed debug never finishes on its own; a UI Spec step only for a big departure; plans for the model that builds them (BM-59) ─
+DK2_NEEDLES = (
+    ("debug.md", "**A resume never finishes.**"),
+    ("debug.md", "resume, pick up or continue"),
+    ("debug.md", "runs Finishing only on the user's word in this chat that debug is done"),
+    ("debug.md", "no `Found:` line is ticked except by a fix made and verified in this chat"),
+    ("debug.md", "the debug card stays in `doing`, and no `Debug done` goes in the ledger"),
+    ("debug.md", "In a resumed chat, only on the user's word in it that debug is done"),
+    ("debug.md", "Run Finishing, tick a `Found:` line an earlier chat left open, or move the debug card to `standby` in a resumed chat without the user's word in it."),
+    ("debug.md", "## UI Spec step"),
+    ("debug.md", "a new component, a new layout, or something moving to another place on screen"),
+    ("debug.md", "Read the project's design-system documents"),
+    ("debug.md", "the component it uses and the design rule it follows"),
+    ("debug.md", "Show a screenshot or a mockup of the change."),
+    ("debug.md", "Build only on the user's yes to it"),
+    ("debug.md", "**Small adjustments skip it:** text, size, spacing, or a fix to behaviour already specified go straight to the Fix loop."),
+    ("debug.md", "Build a new component, layout or placement before the UI Spec step's yes."),
+    ("plan.md", "**Written for the model that builds it.**"),
+    ("plan.md", "`Model: {name}` on its row of the Summary wave table"),
+    ("plan.md", "Its build steps are written for that model"),
+    ("plan.md", "the project's design-system files it follows"),
+    ("plan.md", "its wave's `Model:` named"),
+    ("templates.md", "each wave's `Model:`"),
+    ("templates.md", "the wave's `Model:` line"))
+
+
+def dk2_problems(files):
+    """`files` maps a sprint reference name to its text."""
+    flat = {n: " ".join(x.split()) for n, x in files.items()}
+    bad = [f"{n} lacks {w!r}" for n, w in DK2_NEEDLES if w not in flat.get(n, "")]
+    contents = flat.get("debug.md", "").split("## Rules", 1)[0]
+    if "Intake · UI Spec step · Combined test" not in contents:
+        bad.append("debug.md Contents does not list the UI Spec step")
+    finishing = flat.get("debug.md", "").split("## Finishing", 1)[-1].split("## Never", 1)[0]
+    if "resumed chat" not in finishing:
+        bad.append("debug.md Finishing does not stop a resumed chat")
+    return bad
+
+
+def check_debug_resume_ui():
+    s = PLUGINS / "bandit-dev" / "skills" / "sprint" / "references"
+    files = {n: (s / n).read_text(encoding="utf-8") for n in ("debug.md", "plan.md", "templates.md")}
+    bad = dk2_problems(files)
+    reviewer = " ".join((PLUGINS / "bandit-dev" / "agents" / "plan-reviewer.md").read_text(encoding="utf-8").split())
+    if "Every wave names its model (`Model:`)" not in reviewer or "names the project's design-system files" not in reviewer:
+        bad.append("agents/plan-reviewer.md pass 3 does not check each wave's model and a UI card's design-system files")
+
+    def without(name, old, new=""):
+        copy = dict(files)
+        assert old in copy[name], (name, old)
+        copy[name] = copy[name].replace(old, new)
+        return copy
+    mutants = [without("debug.md", "**A resume never finishes.**", "**A resume.**"),
+               without("debug.md", "on the user's word in this chat that debug is done", "when nothing is left"),
+               without("debug.md", "In a resumed chat, only on the user's word in it that debug is done", "When nothing is left"),
+               without("debug.md", "the debug card stays in `doing`", "the debug card goes to `standby`"),
+               without("debug.md", "## UI Spec step", "## UI step"),
+               without("debug.md", "Read the project's design-system documents", "Read the code"),
+               without("debug.md", "Show a screenshot or a mockup of the change.", "Describe the change."),
+               without("debug.md", "Build only on the user's yes to it", "Build it"),
+               without("debug.md", "**Small adjustments skip it:**", "**Small adjustments too:**"),
+               without("plan.md", "**Written for the model that builds it.**", "**Written.**"),
+               without("plan.md", "the project's design-system files it follows", "the files it follows"),
+               without("templates.md", "the wave's `Model:` line", "the wave's line")]
+    missed = [i for i, m in enumerate(mutants) if not dk2_problems(m)]
+    if missed:
+        bad.append(f"the rule does not fail on every broken copy (missed {missed})")
+    report("DK2", not bad, "; ".join(bad) + " (BM-59)" if bad else
+           "debug: a resumed chat runs Finishing only on the user's word in it (no Found line from an earlier chat ticked, "
+           "debug card kept in doing, no Debug done); a UI Spec step (design-system docs, component and rule named, a screenshot "
+           "or mockup, the user's yes) only for a new component, layout or placement, small adjustments built directly; "
+           "plan: each wave names its model and its steps are written for it, UI cards name design-system files and component")
+
+
 # ── DL1 · the design page link and the handover files' place ride on the card, and every reader finds the files through `Handover:` ─
 DESIGN_LINK_FILES = {"dev-workflow.md": ("plugins", "bandit", "skills", "tasks", "references", "dev-workflow.md"),
                      "dev.md": ("plugins", "bandit", "skills", "tasks", "references", "dev.md"),
@@ -4102,6 +4176,7 @@ def main(argv):
     check_app_compat()
     check_wave_order()
     check_debug_card()
+    check_debug_resume_ui()
     check_design_link()
     check_design_sync()
     check_tag_creation()

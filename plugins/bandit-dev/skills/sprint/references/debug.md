@@ -2,7 +2,7 @@
 
 Part of `bandit-dev:sprint`. Read before running `/bandit-dev:sprint debug {sprint}`. Run in a fresh chat after the last wave is done. The user tests the delivered sprint and brings the adjustments; this chat turns them into verified fixes with the sprint's own documents and diff as context.
 
-Contents: Rules · Read first · Intake · Combined test · Fix loop · Pushing · Board · Finishing · Never
+Contents: Rules · Read first · Intake · UI Spec step · Combined test · Fix loop · Pushing · Board · Finishing · Never
 
 ## Rules
 
@@ -10,6 +10,7 @@ Contents: Rules · Read first · Intake · Combined test · Fix loop · Pushing 
 - **The user's words are the baseline.** Each adjustment is judged against what they asked for, never against the plan's summary of it.
 - **Every adjustment is a row in the one decision table** (`references/plan.md` → Conventions), plain words, no numbers or codes: what the user saw, the card, the cause, the fix, the recommendation. A fix is applied only on the user's say-so, or under their standing "go with the recommendations".
 - **The debug list holds defects only:** what does not match its card's Spec or the project's approved design. A visual point is checked against the card's design handover (its files are found through the `Handover:` line: the design card's, or the build card's own Source without a design card; the `Design:` line is the page to look at) before it is called a defect. Anything new (more than the card asked for, a better layout, an idea) goes to the board as a card for a later sprint, through bandit:tasks capture, with no question about joining this one. A card the user rejects outright becomes such a card too, and its approval line on the debug card is renamed to end `(rejected: new card {id})` (`templates.md` → Approval line); `close` ticks it on the user's quoted word.
+- **A resume never finishes.** A chat whose prompt says resume, pick up or continue goes on from Intake and the Fix loop. It runs Finishing only on the user's word in this chat that debug is done. Until then no `Found:` line is ticked except by a fix made and verified in this chat (Fix loop, step 4), the debug card stays in `doing`, and no `Debug done` goes in the ledger. A row an earlier chat left open is shown as open, with where it stands, and waits for the user.
 - **Same authority as `execute`:** work on the trunk; the push follows `execute.md` → Pushing `development`. Never deploy or touch production: release is its own command.
 
 ## Read first
@@ -24,7 +25,18 @@ Contents: Rules · Read first · Intake · Combined test · Fix loop · Pushing 
 
 1. **The debug card first.** Move the sprint's debug card (`Debug card:` in the ledger) to `doing` (`update_tasks`, read back; a refused move is a Process line and a line under "Needs the user", never a stop). Read it: its `Expected:`, `Found:` and `Process:` lines are the starting list. Every point the user raises in chat becomes a `Found:` line on it before it is worked (`references/templates.md` → Debug card). The user gives adjustments in any form, questions included (a question that ends in a choice is an adjustment). Restate them in their own words as table rows, each tied to a card and to the document line, acceptance row or design point it breaks. One that breaks none is new: a card for a later sprint (Rules).
 2. Investigate read-only first, in parallel where cards differ (the investigator brief in `plan.md`). A live check at this stage writes nothing on existing data; if a case needs data the database lacks, it creates it and removes it afterwards, through `/bandit-dev:testdata` when the project has a `testdata` section (Test data in `plan.md`).
-3. Present one list with a recommendation per row. Ask follow-ups only for what the answers raise.
+3. Present one list with a recommendation per row; a row that needs the UI Spec step says so. Ask follow-ups only for what the answers raise.
+
+## UI Spec step
+
+Only for a UI row that departs from what was delivered: a new component, a new layout, or something moving to another place on screen. Before any code for that row:
+
+1. Read the project's design-system documents: the ones its `CLAUDE.md`, `.claude` folder or docs name. None found: say so in the row and ask where they are.
+2. Name, in the row, the component it uses and the design rule it follows, each with its document and line.
+3. Show a screenshot or a mockup of the change.
+4. Build only on the user's yes to it; the Fix loop then runs on that row.
+
+**Small adjustments skip it:** text, size, spacing, or a fix to behaviour already specified go straight to the Fix loop. The step is never run for every adjustment.
 
 ## Process lines
 
@@ -64,6 +76,8 @@ Right after the push, the staging step (`execute.md` → Pushing `development`, 
 
 ## Finishing
 
+In a resumed chat, only on the user's word in it that debug is done (Rules → A resume never finishes).
+
 **No leftovers.** Before this step ends, anything it used to make something else and no longer needs (a draft, a scratch file, a superseded copy, a test fixture, a temporary branch) is archived or deleted, only on proof that its successor exists (`references/homes.md` → Leftovers). A fix branch is deleted once merged; test data is removed.
 
 
@@ -74,4 +88,6 @@ Every row fixed or declined with the user's word; anything new filed as a card. 
 - Rewrite a locked Spec (show old and new, get a yes, use the bandit:tasks Spec lock rules).
 - Edit the plan after approval; live changes go in the ledger.
 - Fix something nobody approved because it looked wrong. Raise it as a row.
+- Run Finishing, tick a `Found:` line an earlier chat left open, or move the debug card to `standby` in a resumed chat without the user's word in it.
+- Build a new component, layout or placement before the UI Spec step's yes.
 - Complete cards, merge into `main`, deploy, force-push.

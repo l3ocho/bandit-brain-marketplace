@@ -2,6 +2,14 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
+## Unreleased
+
+### Changed
+- A resumed debug chat no longer finishes debug on its own (BM-59, Leo's decision of 2026-12-10 after the CS Notes debug of that day). When the prompt says resume, pick up or continue, debug goes on from its list and its fixes; it runs Finishing only when you say in that chat that debug is done. Until then it ticks no `Found:` line an earlier chat left open, keeps the debug card in Doing and writes no `Debug done` in the ledger.
+- Debug has a UI Spec step, only for a UI change that departs from what was delivered: a new component, a new layout, or something moving to another place on screen. It reads the project's design-system documents, names the component and the design rule it follows, shows a screenshot or mockup, and builds on your yes. Text, size, spacing and fixes to behaviour already specified are built directly, with no extra step.
+- A sprint plan is written for the model that builds it. Each wave names its model (`Model:` on its row of the Summary wave table, copied into its wave note), and its build steps leave that model nothing to infer: file, symbol, exact change and values. A card that touches the UI names the project's design-system files and the component it uses; a plan reviewer finding and a readiness failure otherwise.
+- Checker rule DK2 holds all three (fails on 2.16.1's text, passes now).
+
 ## 2.16.1 · 2026-12-11
 
 ### Fixed

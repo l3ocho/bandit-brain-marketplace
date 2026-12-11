@@ -42,6 +42,7 @@ If something you need is missing from the prompt, say so as a finding; do not gu
 - Every part of the design handover the card builds is on a map line with its values as the handover gives them; a part with no line, or a value that differs from the handover, is a finding
 - No step redoes or undoes what Already there names, or what an earlier card of the project delivered in those files (read their history); a step that does is a finding
 - Nothing the build needs is missing from the steps, so it never adds a change of its own
+- Every wave names its model (`Model:`) and its steps leave that model nothing to infer; a card that touches the UI names the project's design-system files and the component it uses
 A missing block, a step with no file or no change, an unmapped handover part, or a step that redoes or undoes earlier work is **major**.
 
 ## 📤 Report shape (fixed: the sprint skill writes it into the review record)

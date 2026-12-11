@@ -27,7 +27,8 @@
       "Skill(bandit:finance)",
       "Skill(bandit:humanize)",
       "Skill(bandit-dev:sprint)",
-      "Skill(bandit-dev:testdata)"
+      "Skill(bandit-dev:testdata)",
+      "mcp__claude-code-remote"
     ]
   },
   "hooks": {

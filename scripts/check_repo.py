@@ -978,11 +978,17 @@ def check_sp8():
           and got["unbuilt"][0] == 0 and "before this session" in got["unbuilt"][1]
           and got["silent"] == (0, "") and got["lists"] == (0, "") and got["lists-old"] == (0, "")
           and 'check_sprint.py" --hook' in hooks and "--vault" not in hooks)
+    said = {f: " ".join((ROOT / f).read_text(encoding="utf-8").split()) for f in (
+        "docs/cheat-sheet.md", "README.md", "plugins/bandit-dev/skills/sprint/references/templates.md",
+        "plugins/bandit-dev/skills/sprint/scripts/check_sprint.py")}
+    stale = [f"{f} says {w!r}" for f, t in said.items() for w in ("blocks once", "blocks the stop", "a hook holds it") if w in t]
+    if stale:
+        ok, got["stale wording"] = False, (1, "; ".join(stale))
     report("SP8", ok, "the Stop hook runs with no vault: it reads the repository's notes file, reminds on a real error (exit 0, never blocks: BM-58), "
            "says so (exit 0) when the file is missing, and when it has no built time or was built before the session (times read "
            "with their offset) in a chat that wrote a sprint paper, by id or with its tag, never in one that only read papers "
            "or wrote another note (BM-50), and stays silent in a chat that did not use the sprint helper (no Skill call, typed command or tool call "
-           "on the notes file), the skill's name in the chat's lists included"
+           "on the notes file), the skill's name in the chat's lists included; no doc says the hook blocks"
            if ok else "hook: " + "; ".join(f"{k} → {v[0]} {v[1][-120:]!r}" for k, v in got.items()))
 
 

@@ -70,7 +70,7 @@ Usage:
                             the skill's name in the chat's lists; the project is the repository's own (its Project Context). A missing notes file is said
                             in a notice (exit 0); one built before the session began is said in a notice only when the chat
                             wrote a sprint paper (a notes write naming a sprint tag or a paper's title), and is otherwise
-                            silent; an error in a notes file built in this session blocks the stop once (exit 2))
+                            silent; an error in a notes file built in this session is a reminder (systemMessage, exit 0): Stop hooks never block)
 """
 import argparse
 import json

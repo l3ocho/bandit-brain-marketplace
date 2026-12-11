@@ -77,7 +77,13 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `plugins/bandit-dev/skills/sprint/references/templates.md`: its Stop hook line was fixed in 2.16.0; 2.16.1 changes only check_sprint.py's usage text.
+- `tests/fixture-notes/**`: only the usage text of check_sprint.py changed, no check.
+- `plugins/bandit-dev/hooks/hooks.json`: the Stop commands are unchanged.
+- `plugins/bandit-dev/skills/sprint/references/plan.md`: no check changed.
+- `plugins/bandit-dev/skills/sprint/references/close.md`: no check changed.
+- `plugins/bandit/skills/audit/references/structure-rulebook.md`: no check changed.
+- `docs/decisions.md`: HK9 (2.16.0) already holds the decision; 2.16.1 fixes wording only.
 
 ## ✅ Before saying done
 

@@ -720,12 +720,17 @@ def main() -> int:
             print(f"OK: {path.name} passes the sprint rules {RULES} "
                   f"({len(sprints_of(data['notes']))} sprint(s))")
         return 0
-    out = sys.stderr if args.hook else sys.stdout
+    if args.hook:
+        # A reminder, never a block: Stop hooks never block (the user, 2026-12-09). stop_gate.py is the one exception.
+        print(json.dumps({"systemMessage": f"bandit-dev:sprint check FAILED on {path.name} ({len(errors)}), not blocking. "
+                          "Fix these through bandit:notes, rebuild the notes file and run check_sprint.py again: "
+                          + " | ".join(errors)}))
+        return 0
     print(f"bandit-dev:sprint check FAILED on {path.name} ({len(errors)}). Fix these before finishing "
-          "(then rebuild the notes file and run it again):", file=out)
+          "(then rebuild the notes file and run it again):")
     for line in errors:
-        print(f"- {line}", file=out)
-    return 2 if args.hook else 1
+        print(f"- {line}")
+    return 1
 
 
 if __name__ == "__main__":

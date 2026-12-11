@@ -68,6 +68,6 @@ The `testdata` section is read by the testdata skill's guard, `dbguard.py`, thro
 | `release_guard.py before`, the deploy push with neither `ci` nor `no_ci` | `release guard: {deploy} is pushed and the recipe names no CI watch …` (the user confirms) | 6 |
 | `staging_wait.py --state`, 30 minutes since the refresh and staging still runs another commit | `staging wait: 30 minutes since the refresh and staging runs {commit}, not {hash}` | 5 |
 | `release_guard.py`, a recipe naming both `ci` and `no_ci` | ``release guard: bandit.yaml names both `release_checks.ci` and `release_checks.no_ci` …`` | 3 |
-| Stop gate, an uncommitted change under `stop.paths` | `Implementation changes are uncommitted: … Close the loop before stopping: {stop.close}.` (the chat does not end) | 2 |
+| Stop gate, an uncommitted change under `stop.paths` | `Implementation changes are uncommitted: … Close the loop before stopping: {stop.close}. This is the one Stop hook that blocks …` (the chat does not end: the one Stop hook that blocks, since code left uncommitted is lost work) | 2 |
 | Stop gate, a `stop` section it cannot read | ``bandit-dev stop gate: bandit.yaml `stop` cannot be read (…); not checked.`` (the chat ends) | 0 |
 | Credential guard, a `guard` section it cannot read (broken YAML, bad regex, no `block`, no PyYAML) | `Blocked: the credential guard cannot read bandit.yaml (…)`: every command, until fixed | 2 |

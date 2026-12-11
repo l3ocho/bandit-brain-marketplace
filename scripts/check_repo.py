@@ -897,7 +897,7 @@ def check_sp7():
 
 
 # ── SP8 · the Stop hook needs no vault: it reads the repository's notes file, says when it is missing or old,
-#          and blocks once on a real error (fixtures, BB-601) ─
+#          and reminds, never blocks, on a real error (fixtures, BB-601, BM-58) ─
 def check_sp8():
     import tempfile
     script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py"
@@ -970,14 +970,15 @@ def check_sp8():
     stop = json.loads((PLUGINS / "bandit-dev" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["Stop"]
     hooks = " ".join(h["command"] for entry in stop for h in entry["hooks"])
     ok = (got["missing"][0] == 0 and "could not read the notes file" in got["missing"][1]
-          and got["fresh"][0] == 2 and "SP7" in got["fresh"][1] and got["named"][0] == 2
+          and all(got[k][0] == 0 and '"systemMessage"' in got[k][1] and "SP7" in got[k][1] and "not blocking" in got[k][1]
+                  for k in ("fresh", "named", "offset"))
           and got["old"][0] == 0 and "before this session" in got["old"][1] and "SP7" in got["old"][1]
           and got["old-created"][0] == 0 and "before this session" in got["old-created"][1]
           and got["old-debug"] == (0, "") and got["old-unwritten"] == (0, "")
-          and got["offset"][0] == 2 and got["unbuilt"][0] == 0 and "before this session" in got["unbuilt"][1]
+          and got["unbuilt"][0] == 0 and "before this session" in got["unbuilt"][1]
           and got["silent"] == (0, "") and got["lists"] == (0, "") and got["lists-old"] == (0, "")
           and 'check_sprint.py" --hook' in hooks and "--vault" not in hooks)
-    report("SP8", ok, "the Stop hook runs with no vault: it reads the repository's notes file, blocks once on a real error, "
+    report("SP8", ok, "the Stop hook runs with no vault: it reads the repository's notes file, reminds on a real error (exit 0, never blocks: BM-58), "
            "says so (exit 0) when the file is missing, and when it has no built time or was built before the session (times read "
            "with their offset) in a chat that wrote a sprint paper, by id or with its tag, never in one that only read papers "
            "or wrote another note (BM-50), and stays silent in a chat that did not use the sprint helper (no Skill call, typed command or tool call "
@@ -3038,6 +3039,7 @@ def check_stop_gate():
         case("docs-only change", 0)
         (repo / "src" / "a.py").write_text("a = 2\n")
         case("src change", 2, "/close-round")
+        case("src change names the exception", 2, "the one Stop hook that blocks")
         case("src change, stop_hook_active", 0, stop_hook_active=True)
         agent = ("Agent", {"prompt": "wave"})
         case("src change by a background agent", 0, transcript_path=transcript("t1", agent))
@@ -3054,7 +3056,7 @@ def check_stop_gate():
         case("broken recipe", 0, "not checked")
         (repo / "bandit.yaml").write_text(recipe_text)
         case("no transcript, rename staged", 2, "src/b.py")
-    report("SG1", not bad, "; ".join(bad) or "stop gate: 10 fixture cases (src change held with the close step, "
+    report("SG1", not bad, "; ".join(bad) or "stop gate: 11 fixture cases (src change held with the close step and named as the one Stop hook that blocks, "
            "clean and docs-only pass, a background agent's files pass, own edits by absolute path and rename "
            "held, stop_hook_active, no section and a broken recipe pass)")
 

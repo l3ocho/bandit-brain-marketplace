@@ -69,7 +69,7 @@ with its evidence in its row**; the checker (SP9, SP10) refuses a done row witho
 1. **The checker is the proof.** `python3 ${CLAUDE_SKILL_DIR}/scripts/check_sprint.py` enforces the
    sprint rules (SP1–SP3, SP6, SP7, SP9–SP11, SP13–SP16) on the project's notes file, built fresh before each run
    (`references/templates.md` → Notes file). Step 12, every wave end, `run` and `close` run it and
-   paste its output; a step with a failing check is not done. The plugin's Stop hook runs it too
+   paste its output; a step with a failing check is not done. The plugin's Stop hook runs it too, as a reminder
 2. **Gates read the recipe, never guess it:** `scripts/recipe.py` reads the project's `bandit.yaml`; a
    missing key refuses by name. `development` and `main` in the references mean `branches.trunk` and
    `branches.deploy`

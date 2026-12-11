@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Stop hook: refuses to end a chat that leaves implementation changes uncommitted.
 
+The one exception to the rule that Stop hooks never block (the user, 2026-12-09): it keeps blocking (the user, 2026-12-10),
+because code left uncommitted is lost work. Every other Stop hook of this plugin only reminds.
+
 The project names what counts as implementation and its close step in `bandit.yaml`:
 
   stop:
@@ -110,7 +113,8 @@ def main():
     if not files:
         return 0
     print("Implementation changes are uncommitted:\n" + "\n".join(f"  {f}" for f in files)
-          + f"\n\nClose the loop before stopping: {close}.", file=sys.stderr)
+          + f"\n\nClose the loop before stopping: {close}.\n"
+          "This is the one Stop hook that blocks (the user's decision, 2026-12-10): code left uncommitted is lost work.", file=sys.stderr)
     return 2
 
 

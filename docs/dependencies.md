@@ -77,7 +77,13 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `CLAUDE.md`: BM-59 changes neither the "Done means released" rule nor the approval line.
+- `plugins/bandit-dev/skills/sprint/references/execute.md`: a wave reads its wave note, which now carries the wave's `Model:` line (templates.md); no execute step changes.
+- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py`: SP16's three plan blocks are unchanged; the model line sits in the Summary wave table, which no SP rule reads.
+- `tests/fixture-notes/InstructionsGood/**`: no plan block or note shape the checker reads changed.
+- `tests/fixture-notes/InstructionsBad/**`: same; it still fails as before.
+- `plugins/bandit-dev/agents/wave-records.md`: the templates.md edit adds the model to the plan's wave table and the wave note; no record the agent writes changes.
+- `plugins/bandit/skills/notes/references/storage-app.md`: no sprintId or note place changed.
 
 ## ✅ Before saying done
 

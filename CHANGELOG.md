@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.16.1 · 2026-12-11
 
 ### Fixed
 - The cheat sheet still said the sprint checker's Stop hook blocks once on an error, and that a hook holds an execute chat while its code review or browser check runs (that hook was removed in 2.5.0, BM-40). Both lines now say what the hooks do: the checker reminds and lets the chat end; nothing holds the chat. `check_sprint.py`'s usage text too (BM-58). Checker rule SP8 now refuses that wording in the cheat sheet, the README, the sprint templates and the script.

@@ -77,19 +77,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `docs/pipeline.md`: BM-58 changes no pipeline step; the pipeline does not mention the Stop hooks.
-- `CLAUDE.md`: no rule of this project names the Stop hooks.
-- `tests/fixture-notes/**`: the Bad fixture still fails SP7; SP8 now reads its reminder instead of exit 2.
-- `plugins/bandit-dev/hooks/hooks.json`: both Stop commands stay as they are; only the scripts' answers change.
-- `plugins/bandit-dev/skills/sprint/references/plan.md`: step 12 runs check_sprint.py by hand, exit 1 unchanged.
-- `plugins/bandit-dev/skills/sprint/references/close.md`: close runs check_sprint.py by hand, exit 1 unchanged.
-- `plugins/bandit/skills/audit/references/structure-rulebook.md`: no audit rule reads the Stop hook's exit.
-- `plugins/bandit-dev/agents/wave-records.md`: the edit to templates.md is the Stop hook line, not a paper shape.
-- `plugins/bandit/skills/notes/references/storage-app.md`: no sprintId or notes file shape changed.
-- `plugins/bandit-dev/skills/sprint/scripts/recipe.py`: no `bandit.yaml` key changed, only the stop gate's message.
-- `docs/bandit-yaml.md`: the `stop` keys and what they hold are unchanged; the message lives in the skill's bandit-yaml.md.
-- `docs/dependencies.md`: no new file or rule; SP8 and SG1 keep their rows.
-- `docs/install.md`: the README line only adds what each Stop hook does; install steps unchanged.
+- none yet
 
 ## ✅ Before saying done
 

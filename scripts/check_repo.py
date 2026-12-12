@@ -3312,6 +3312,101 @@ def check_subtask_gate():
            "sprint card; a helper's own record read through the completion gate's record_path, the main one without it)")
 
 
+# ── WG1 · no card goes to Doing, and no commit names a card, while it has no work step (BM-61) ─
+def check_work_gate():
+    import tempfile
+    tasks = PLUGINS / "bandit" / "skills" / "tasks"
+    script = tasks / "scripts" / "work_gate.py"
+    bad = []
+    hooks = json.loads((PLUGINS / "bandit" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    pre = [(e.get("matcher", ""), h.get("command", "")) for e in hooks.get("PreToolUse", []) for h in e.get("hooks", [])]
+    for tool in ("update_tasks", "Bash"):
+        if not any("work_gate.py" in c and tool in m for m, c in pre):
+            bad.append(f"bandit hooks.json: no PreToolUse hook runs work_gate.py on {tool}")
+    if set(hooks) != {"PreToolUse"}:
+        bad.append(f"bandit hooks.json registers more than the work gate: {sorted(hooks)}")
+    execution = " ".join((tasks / "references" / "execution.md").read_text(encoding="utf-8").split())
+    if not re.search(r"\*\*The steps before the work\.\*\* Before the card goes to Doing.*?commit naming it", execution):
+        bad.append("execution.md → Taking a card: no step putting the work's sub-tasks on the card before Doing and a commit")
+    if "work gate refuses both (`references/execution.md` → Taking a card)" not in (tasks / "references" / "hard-rules.md").read_text(encoding="utf-8"):
+        bad.append("hard-rules.md: no line pointing to the steps-before-the-work rule")
+
+    def card(short, uid, subtasks=(), title="Build it", completed=False):
+        return {"id": uid, "shortId": short, "title": title, "completed": completed,
+                "subtasks": [{"id": f"s{i}", "title": t, "completed": False} for i, t in enumerate(subtasks)]}
+
+    def chat(name, *calls, where=None):
+        lines = []
+        for i, (tool, given, answer) in enumerate(calls):
+            lines.append({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": f"t{i}", "name": f"mcp__board__{tool}", "input": given}]}})
+            lines.append({"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": f"t{i}", "content": [{"type": "text", "text": json.dumps(answer)}]}]}})
+        path = Path(where or Path(d) / f"{name}.jsonl")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(x) + "\n" for x in lines))
+        return str(path)
+
+    bare = ("get_task", {"taskId": "AB-1"}, card("AB-1", "u-1"))
+    steps = ("get_task", {"taskId": "AB-1"}, card("AB-1", "u-1", ["Write the gate"]))
+    add = lambda title, ok=True: ("manage_subtasks", {"action": "add", "taskId": "u-1", "title": title},  # noqa: E731
+                                  {"ok": ok} if ok else {"ok": False, "code": "NOT_FOUND"})
+    context = ("get_context", {}, {"boards": [{"name": "Garden", "shortPrefix": "AB"}]})
+    doing = lambda ref="AB-1", state="doing": {"tool_name": "mcp__board__update_tasks",  # noqa: E731
+                                               "tool_input": {"items": [{"taskId": ref, "executionState": state}]}}
+    git = lambda command: {"tool_name": "Bash", "tool_input": {"command": command}}  # noqa: E731
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "msg.txt").write_text("AB-1: the gate\n")
+        main = chat("main")
+        chat("sub", steps, where=Path(main[:-6]) / "subagents" / "agent-a1.jsonl")
+        cases = [
+            ("Doing, a card with no sub-task", 2, "AB-1: no work step", doing(), chat("d1", bare)),
+            ("Doing, only an approval, a gate and check lines", 2, "AB-1: no work step", doing(),
+             chat("d2", bare, add("Tested and approved by you"), add("Gate: AB-9 delivered"), add("Full check green"))),
+            ("Doing, a card with a work step", 0, "", doing(), chat("d3", steps)),
+            ("Doing after a step was added", 0, "", doing(), chat("d4", bare, add("Write the gate"))),
+            ("Doing, a refused add does not count", 2, "AB-1: no work step", doing(), chat("d5", bare, add("x", ok=False))),
+            ("Doing, a card not read", 2, "get_task AB-1", doing(), chat("d6")),
+            ("Doing by uuid, steps known by short id", 0, "", doing("u-1"), chat("d7", steps)),
+            ("Doing, the debug card", 0, "", doing(), chat("d8", ("get_task", {"taskId": "AB-1"},
+                                                                  card("AB-1", "u-1", title="Debug: sprint one")))),
+            ("Doing, a completed card", 0, "", doing(), chat("d9", ("get_task", {"taskId": "AB-1"},
+                                                                    card("AB-1", "u-1", completed=True)))),
+            ("Doing, a card created with its steps", 0, "", doing("AB-2"),
+             chat("d10", ("create_tasks", {"items": [{"title": "New", "subtasks": ["Write it"]}]},
+                          {"ok": True, "results": [{"ok": True, "taskId": "u-2", "shortId": "AB-2"}]}))),
+            ("Doing, a card created with no step", 2, "AB-2: no work step", doing("AB-2"),
+             chat("d11", ("create_tasks", {"items": [{"title": "New"}]},
+                          {"ok": True, "results": [{"ok": True, "taskId": "u-2", "shortId": "AB-2"}]}))),
+            ("another move (Stand By)", 0, "", doing(state="standby"), chat("d12", bare)),
+            ("a helper's own record is read", 0, "", {**doing(), "agent_id": "a1"}, main),
+            ("an unreadable record", 0, "", doing(), str(Path(d) / "missing.jsonl")),
+            ("commit naming a card with no step", 2, "AB-1: no work step", git('git commit -m "AB-1: the gate"'),
+             chat("g1", bare)),
+            ("commit naming a card with a step", 0, "", git('git commit -m "AB-1: the gate"'), chat("g2", steps)),
+            ("commit naming no card", 0, "", git('git commit -m "Release 2.17.1"'), chat("g3", bare)),
+            ("commit naming UTF-8, no board's prefix", 0, "", git('git commit -m "Read files as UTF-8"'), chat("g4", bare)),
+            ("commit by a here-document", 2, "AB-1: no work step",
+             git("git add -A && git commit -q -F - <<'EOF'\nAB-1: the gate\nEOF"), chat("g5", bare)),
+            ("commit by a message file", 2, "AB-1: no work step", git("git commit -F msg.txt"), chat("g6", bare)),
+            ("git -C path commit", 2, "AB-1: no work step", git('git -C repo commit -m "AB-1 done"'), chat("g7", bare)),
+            ("commit naming an unread card of a known board", 2, "get_task AB-5", git('git commit -m "AB-5: next"'),
+             chat("g8", context)),
+            ("not a commit", 0, "", git("git log --grep AB-1"), chat("g9", bare)),
+            ("commit naming the debug card", 0, "", git('git commit -m "AB-1: fix"'),
+             chat("g10", ("get_task", {"taskId": "AB-1"}, card("AB-1", "u-1", title="Debug: sprint one")))),
+        ]
+        for label, code, text, payload, transcript in cases:
+            got, out = run_hook(script, {**payload, "transcript_path": transcript, "cwd": d}, ROOT)
+            if got != code or text not in out:
+                bad.append(f"{label} → {got} {out[-120:]!r}")
+    report("WG1", not bad, "; ".join(bad) or f"work gate in bandit, the plugin every agent loads: {len(cases)} recorded chats "
+           "(a move to Doing and a git commit naming a card refused while the card has no work step or was not read; "
+           "approval, gate and check lines and refused adds do not count; -m, -F file, a here-document and git -C read; "
+           "a word counts as a card only with a board's prefix; debug and completed cards, other moves and an "
+           "unreadable record pass); the rule in execution.md → Taking a card and the hard rules")
+
+
 # ── CP1 · a card of a sprint is completed only once every one of its sub-tasks is ticked (BM-25) ─
 def check_completion_gate():
     import tempfile
@@ -4199,6 +4294,7 @@ def main(argv):
     check_stop_gate()
     check_dependency_gate()
     check_subtask_gate()
+    check_work_gate()
     check_completion_gate()
     check_description_gate()
     check_todo_name()

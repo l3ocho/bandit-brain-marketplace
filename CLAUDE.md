@@ -57,6 +57,7 @@ Decide this before every change. Leo, 2026-11-26.
 assets/                             the Bandit Brain logo
 .work/                              git-ignored working files: import/ (frozen skill snapshot), test/ (test folder)
 plugins/bandit/                     skills/{tasks,notes,project,audit,clarify,rewrite,plan,minutes}/
+                                    hooks/hooks.json: the work gate (no card to Doing or in a commit without its steps)
 plugins/bandit-dev/                 skills/sprint/ · agents/plan-reviewer.md, wave-records.md · hooks/hooks.json
 plugins/bandit-maker/               skills/skill/
 templates/instructions/             one-page project instructions per project type

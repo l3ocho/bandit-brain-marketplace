@@ -38,6 +38,7 @@ The third is the rule that enforces it, if one does.
 | `docs/bandit-yaml.md` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `bandit.yaml` | — |
 | `plugins/bandit-dev/hooks/hooks.json` | `README.md` · `docs/decisions.md` | — |
 | `plugins/bandit-dev/skills/sprint/scripts/dependency_gate.py` | `docs/decisions.md` · `README.md` | 🔒 DG1 |
+| `plugins/bandit/skills/tasks/scripts/work_gate.py` | `plugins/bandit/hooks/hooks.json` · `plugins/bandit/skills/tasks/references/execution.md` (Taking a card) · `plugins/bandit/skills/tasks/references/hard-rules.md` · `docs/cheat-sheet.md` · `README.md` (the plugin table) | 🔒 WG1 |
 | `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/plan.md` (steps 7 and 12) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines: the four titles) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (plan-tech: the rule's home named in the refusal) · `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` (record_path) · `README.md` · `docs/decisions.md` (RS29, RS67) | 🔒 SB1 |
 | `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines) · `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` (imports record_path) · `README.md` · `docs/decisions.md` (HK6) | 🔒 CP1 |
 | `plugins/bandit-dev/skills/sprint/scripts/description_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit/skills/tasks/references/board.md` (Card descriptions) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Debug card) · `README.md` · `docs/decisions.md` (HK4) | 🔒 DF1 |
@@ -77,7 +78,8 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `plugins/bandit/skills/tasks/references/errors.md`: it lists the app's refusal codes; the work gate is a hook's refusal, named in execution.md, not an app code
+- `docs/pipeline.md`: its Run row names the gates a wave passes; reading a card before its move to Doing is a step of execute.md, not a stage gate
 
 ## ✅ Before saying done
 

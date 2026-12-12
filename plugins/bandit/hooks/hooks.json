@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*__update_tasks",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "if command -v python3 >/dev/null 2>&1; then exec python3 \"${CLAUDE_PLUGIN_ROOT}/skills/tasks/scripts/work_gate.py\"; else exec python \"${CLAUDE_PLUGIN_ROOT}/skills/tasks/scripts/work_gate.py\"; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "if command -v python3 >/dev/null 2>&1; then exec python3 \"${CLAUDE_PLUGIN_ROOT}/skills/tasks/scripts/work_gate.py\"; else exec python \"${CLAUDE_PLUGIN_ROOT}/skills/tasks/scripts/work_gate.py\"; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

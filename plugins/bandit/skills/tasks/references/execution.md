@@ -76,7 +76,8 @@ Report the breach. Propose what moves back to To Do or Stand By, starting from t
 
 ### `/bandit:tasks doing`
 
-1. Resolve the named task — `list_tasks` or the board just read
+1. Resolve the named task — `list_tasks` or the board just read — and `get_task` it: no step of the
+   work among its sub-tasks → write them first (Taking a card, step 2)
 2. `update_tasks { items: [{ taskId, executionState: "doing" }] }`. **A card with no due date gets
    today's** in the same entry (`dueDate`): work that is started is dated (Taking a card, below).
    A card in an Inbox lands in its board's first column when it is dated
@@ -88,10 +89,17 @@ Report the breach. Propose what moves back to To Do or Stand By, starting from t
 Whoever takes a card to work on it, a person or an agent, with `doing` or without typing it:
 
 1. **The due date first.** Read the card. No due date → set today's. A date it already has stays.
-2. **The card follows the work** in Execution: `doing` while it is worked, `standby` when it waits
+2. **The steps before the work.** Before the card goes to Doing, and before any work on it (a build, a
+   change, a commit naming it), the steps of that work are on the card as sub-tasks, a few words each
+   (`manage_subtasks { action: "add" }`; an add lands at the top, so add them last to first), then
+   `get_task` to read them back. An approval line, a `Gate:` line or a sprint check line is not a step.
+   Tick each one as its part is done. The plugin's work gate refuses a move to Doing, and a `git commit`
+   whose message names the card, while the card has no step (Claude Code and Cowork; with hooks off,
+   this line is the rule). Skipped: the debug card and a completed card.
+3. **The card follows the work** in Execution: `doing` while it is worked, `standby` when it waits
    on someone else, complete (`done`) when it is finished. One `update_tasks` entry at each change,
    never at the end for all of them.
-3. Not for cards a sprint moves: bandit-dev:sprint sets its batch's dates and states itself.
+4. Not for cards a sprint moves: bandit-dev:sprint sets its batch's dates and states itself.
 
 ### `/bandit:tasks done`
 

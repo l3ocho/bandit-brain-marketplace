@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.17.1 · 2026-12-12
 
 ### Fixed
 - The sprint checker no longer fails a sprint whose first wave is the design card (BM-60). A design session runs with you, not in a wave chat, so it has no time or token numbers to record. A one-card wave whose card is not in the ledger's Batch table now passes when its Numbers cell says `Time: not measured` and `Total: not measured`; a build card's wave still needs its real numbers. BanditBrain's sprint notes-in-place, closed with this failure accepted, now passes. Checker rule OC1 holds both sides.

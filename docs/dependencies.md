@@ -77,7 +77,16 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `docs/cheat-sheet.md`: it names SP11 only in the list of rules the checker enforces; the rule's detail lives in templates.md
+- `docs/pipeline.md`: it names checker SP11 only as a gate of the run step; nothing about the Numbers cell
+- `CLAUDE.md`: no sprint rule detail in this project's settings
+- `plugins/bandit-dev/hooks/hooks.json`: the Stop hook runs the same script with the same arguments
+- `plugins/bandit-dev/skills/sprint/references/plan.md`: the design card's place in the Batch and the Waves is unchanged; the cell's wording has its one home in templates.md
+- `plugins/bandit-dev/skills/sprint/references/close.md`: close step 4 runs the checker unchanged
+- `plugins/bandit/skills/audit/references/structure-rulebook.md`: it does not describe SP11
+- `plugins/bandit-dev/agents/wave-records.md`: it runs after a wave chat, which a design wave never has; its one-card rule is unchanged
+- `plugins/bandit/skills/notes/references/storage-app.md`: no notes tool or sprint folder change
+- `docs/dependencies.md`: no new script or file to map; the fixtures sit under `tests/fixture-notes/**`, already mapped
 
 ## ✅ Before saying done
 

@@ -35,7 +35,9 @@ Rules (each one a failure, not a warning):
   SP11 a committed sprint kept in the app has, for every wave marked done in its ## Waves table (sprints committed after
        2026-11-04), a section `## 🌊 Wave {n}` in its wave report {project}-sprint-{name}-wave-report holding a
        `#### ⏱️ Flow` and a `#### 🪙 Tokens` block; a wave of one card may instead carry its numbers on its card's row
-       of the Waves and cards table, a Numbers cell holding `Time:` and `Total:` (wave_flow.py --row), with no section
+       of the Waves and cards table, a Numbers cell holding `Time:` and `Total:` (wave_flow.py --row), with no section;
+       a wave of one card that is not a build card (not in the ## Batch table, as the design card the user runs in a
+       design session) passes with `Time:` and `Total:` written as `not measured`, since no wave chat ran to measure it
   SP13 a committed sprint kept in the app (committed after 2026-11-08) has, in its step 9 evidence, `{card}: {n} steps`
        (n at least 1, build steps only) for every card in its ## Batch table: every planned card carries its build steps as sub-tasks
   SP14 a live sprint's plan (not archived, its sprint not closed as SP15 reads it) leaves nothing for after debug: its `Items to register` section
@@ -242,6 +244,11 @@ def holds_numbers(cell: str) -> bool:
     return bool(re.search(r"\bTime:\s*\d", cell)) and bool(re.search(r"\bTotal:\s*[\d.]", cell))
 
 
+def unmeasured(cell: str) -> bool:
+    """A Numbers cell that says its wave was never measured: `Time: not measured` and `Total: not measured`."""
+    return bool(re.search(r"\bTime:\s*not measured\b", cell)) and bool(re.search(r"\bTotal:\s*not measured\b", cell))
+
+
 def card_dependencies(text: str, plan_text: str) -> dict:
     """card -> the cards it depends on: the Batch table's `Blocked by` column and the plan's `Lands after:` pairs."""
     deps = defaultdict(set)
@@ -320,7 +327,8 @@ def check_build_steps(where, text: str) -> list[str]:
 
 def check_wave_report(where, ledger_text: str, title: str, report) -> list[str]:
     """SP11: every done wave has its section, Flow block and Tokens block in the wave report (`report` is its note); a
-    wave of one card may carry its numbers on its card's row instead (a Numbers cell), with no section."""
+    wave of one card may carry its numbers on its card's row instead (a Numbers cell), with no section, and a wave of
+    one card outside the Batch table (the design card) may write them `not measured`."""
     on = COMMITTED_ON.search(ledger_text)
     if not on or on.group(1) <= REPORTS_FROM:
         return []
@@ -328,6 +336,7 @@ def check_wave_report(where, ledger_text: str, title: str, report) -> list[str]:
     if not done:
         return []
     numbers = numbers_of(ledger_text)
+    batch = set(BATCH_CARD.findall(section(ledger_text, "Batch")))
     text = report["text"] if report else ""
     errors = []
     for n, cards in done:
@@ -335,10 +344,14 @@ def check_wave_report(where, ledger_text: str, title: str, report) -> list[str]:
         if not m:
             if len(cards) == 1 and holds_numbers(numbers.get(cards[0], "")):
                 continue
+            if len(cards) == 1 and batch and cards[0] not in batch and unmeasured(numbers.get(cards[0], "")):
+                continue  # not a build card (the design card, run with the user): no wave chat ran, nothing to measure
             if len(cards) == 1:
                 errors.append(f"SP11 {where}: Wave {n} (one card, {cards[0]}) is done but neither its card's row in the "
                               "Waves and cards table has a Numbers cell with `Time:` and `Total:` (wave_flow.py --row) "
-                              f"nor {title} has a `## 🌊 Wave {n}` section")
+                              f"nor {title} has a `## 🌊 Wave {n}` section"
+                              + ("" if cards[0] in batch else "; a card outside the Batch table may write both "
+                                 "`not measured`"))
             elif report is None:
                 errors.append(f"SP11 {where}: Wave {n} done but there is no wave report {title} (the wave-end rebuild)")
             else:

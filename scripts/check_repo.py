@@ -3799,6 +3799,14 @@ def check_one_card_wave():
         bad.append(f"OneCardWave (numbers on the card's row, no section) → {good[0]} {good[1][-160:]!r}")
     if not (wrong[0] == 1 and wrong[1].count("\n- ") == 1 and "SP11" in wrong[1] and "one card, GA-3" in wrong[1]):
         bad.append(f"OneCardWaveBad (no numbers, no section) → {wrong[0]} {wrong[1][-200:]!r}")
+    # BM-60: the design card's wave (a card outside the Batch table) may write `not measured`; a build card may not.
+    design = run_script(script, "--notes", notes_fixture("DesignWave"))
+    design_bad = run_script(script, "--notes", notes_fixture("DesignWaveBad"))
+    if design[0] != 0:
+        bad.append(f"DesignWave (the design card's wave, `not measured`, outside the Batch) → {design[0]} {design[1][-200:]!r}")
+    if not (design_bad[0] == 1 and design_bad[1].count("\n- ") == 1 and "SP11" in design_bad[1]
+            and "one card, GA-3" in design_bad[1]):
+        bad.append(f"DesignWaveBad (a build card's wave written `not measured`) → {design_bad[0]} {design_bad[1][-200:]!r}")
     wf, sd = sprint_module("wave_flow"), sprint_module("sprint_data")
     blocks = ("#### ⏱️ Flow\n- Time: 0:35 · per card: GA-3 0:35\n- Full checks: 2 runs, 9 min total, 1 failed (tests | red; slow)\n"
               "- Test runs: 1 whole suite, 2 targeted\n- Gates: code review 2 rounds, UI check 1 rounds\n"
@@ -3827,7 +3835,8 @@ def check_one_card_wave():
     if "**One-card wave.**" not in t or "--row" not in t or "--row" not in (s / "references" / "execute.md").read_text(encoding="utf-8"):
         bad.append("templates.md → Wave report (One-card wave) and execute.md → Finishing a wave do not write the card's Numbers cell")
     report("OC1", not bad, "; ".join(bad) or "a one-card wave: its Numbers cell from wave_flow.py --row passes SP11 with no section, "
-           "a missing one fails naming the card, the sprint data reads every measure from the cell as from a section")
+           "a missing one fails naming the card, the design card's wave passes written `not measured` and a build card's does "
+           "not, the sprint data reads every measure from the cell as from a section")
 
 
 # ── RT1 · no text of the retired sprint card, sprint tags or deployment handover cards in the helpers or the docs (BM-17) ─

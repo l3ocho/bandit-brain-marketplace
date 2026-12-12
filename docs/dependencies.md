@@ -78,8 +78,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `plugins/bandit/skills/tasks/references/errors.md`: it lists the app's refusal codes; the work gate is a hook's refusal, named in execution.md, not an app code
-- `docs/pipeline.md`: its Run row names the gates a wave passes; reading a card before its move to Doing is a step of execute.md, not a stage gate
+- none yet
 
 ## ✅ Before saying done
 

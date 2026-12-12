@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.18.0 · 2026-12-12
 
 ### Added
 - A work gate in `bandit`, the plugin every agent loads (BM-61). A card goes to Doing, and a `git commit` names it, only once the card has the steps of its work as sub-tasks. An approval line, a `Gate:` line or a sprint check line is not a step; the debug card and completed cards are skipped. The refusal names the card and the step to take: add the sub-tasks, read the card back, retry. It runs in Claude Code and Cowork; Claude.ai Chat ignores plugin hooks and still installs the plugin. While hooks are off, the same rule is written in bandit:tasks (Taking a card) and the hard rules. Checker rule WG1.

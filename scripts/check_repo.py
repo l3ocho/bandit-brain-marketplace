@@ -896,100 +896,25 @@ def check_sp7():
            f"PapersBad → {papers[0]} {papers[1][-240:]!r}; SprintData SP4 lines → {yaml_bad[1].count(chr(10) + '- SP4 ')}")
 
 
-# ── SP8 · the Stop hook needs no vault: it reads the repository's notes file, says when it is missing or old,
-#          and reminds, never blocks, on a real error (fixtures, BB-601, BM-58) ─
+# ── SP8 · no Stop hook runs the sprint check (BM-63): ending a chat never shows its alert; the steps run it by hand ─
 def check_sp8():
-    import tempfile
     script = PLUGINS / "bandit-dev" / "skills" / "sprint" / "scripts" / "check_sprint.py"
-    bad = Path(notes_fixture("Bad")).read_text(encoding="utf-8")
-    got = {}
-    with tempfile.TemporaryDirectory() as d:
-        home, repo = Path(d) / "home", Path(d) / "repo"
-        home.mkdir()
-        (repo / ".sprint").mkdir(parents=True)
-        (repo / "CLAUDE.md").write_text("# x\n\n## 🧭 Project Context\n\ndomain: Bad\nproject: home-reno\n", encoding="utf-8")
-        env = {k: v for k, v in os.environ.items() if k not in ("MYNOTES_DIR", "CLAUDE_PROJECT_DIR")}
-        env.update(HOME=str(home), CLAUDE_PROJECT_DIR=str(repo))   # no MYNOTES_DIR and no ~/Documents/MyNotes
-        notes = repo / ".sprint" / "home-reno-sprint-notes.json"
-        # Chat records as Claude Code writes them (BM-19): the helper is used through a Skill call, a typed command or a
-        # tool call on the notes file; the skill and agent lists, a tool's result and the hook's own notice are not use.
-        def tool(name, **inp):
-            return {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "name": name, "input": inp}]}}
-        skill = [tool("Skill", skill="bandit-dev:sprint", args="plan spring")]
-        typed = [{"type": "user", "message": {"role": "user", "content": "<command-message>bandit-dev:sprint</command-message>\n"
-                                                                          "<command-name>/bandit-dev:sprint</command-name>\n<command-args>run spring</command-args>"}}]
-        named = [tool("Bash", command="python3 check_sprint.py --notes .sprint/home-reno-sprint-notes.json")]
-        lists = [{"type": "attachment", "attachment": {"type": "skill_listing", "content": "- bandit-dev:sprint: Plans, runs, "
-                                                                                             "debugs and closes a sprint"}},
-                 {"type": "attachment", "attachment": {"type": "agent_listing", "content": "plan-reviewer: Launched by "
-                                                                                             "/bandit-dev:sprint plan"}},
-                 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "content":
-                     "Stop says: bandit-dev:sprint check: the notes file home-reno-sprint-notes.json was built before"}]}},
-                 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text":
-                     "No sprint here: bandit-dev:sprint is for planning."}]}},
-                 tool("Skill", skill="bandit:tasks", args="capture a card")]
-        # A paper written in the chat (BM-50): by id, the title only in the answer; or created with its tag in the input.
-        def answered(tid, body):
-            return {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": tid,
-                    "content": [{"type": "text", "text": json.dumps(body)}]}]}}
-        def call(tid, name, **inp):
-            r = tool(name, **inp)
-            r["message"]["content"][0]["id"] = tid
-            return r
-        wrote = [*typed, call("t1", "mcp__claude_ai_BanditBrain__notes_update_section", noteId="n1", heading="Waves", text="x"),
-                 answered("t1", {"ok": True, "note": {"id": "n1", "title": "home-reno-sprint-one-progress", "tags": ["sprint-one"]}})]
-        created = [*skill, call("t2", "mcp__claude_ai_BanditBrain__notes_create", title="home-reno-feature-x-2026-12-04",
-                                kind="brief", tags=["sprint-one"])]
-        debug = [*typed, call("t3", "mcp__claude_ai_BanditBrain__notes_get", noteId="n1"),
-                 answered("t3", {"ok": True, "note": {"id": "n1", "title": "home-reno-sprint-one-progress", "tags": ["sprint-one"]}}),
-                 call("t4", "mcp__claude_ai_BanditBrain__notes_update_section", noteId="n9", heading="Notes", text="x"),
-                 answered("t4", {"ok": True, "note": {"id": "n9", "title": "home-reno-reference", "tags": []}})]
-        cases = (("missing", None, skill),
-                 ("fresh", "2026-11-20T12:00:00Z", skill),
-                 ("named", "2026-11-20T12:00:00Z", named),
-                 ("old", "2026-11-19T08:00:00Z", wrote),
-                 ("old-created", "2026-11-19T08:00:00Z", created),
-                 ("old-debug", "2026-11-19T08:00:00Z", debug),      # read papers, wrote another note: silent (BM-50)
-                 ("old-unwritten", "2026-11-19T08:00:00Z", typed),
-                 ("offset", "2026-11-20T08:00:00-05:00", skill),   # 13:00 UTC, after the 10:00 start
-                 ("unbuilt", "", wrote),
-                 ("silent", "2026-11-20T12:00:00Z", [{"type": "user", "message": {"role": "user", "content": "something else"}}]),
-                 ("lists", "2026-11-20T12:00:00Z", lists),          # a fresh file with an error: still silent
-                 ("lists-old", "2026-11-19T08:00:00Z", lists))      # the notice every ordinary chat used to get
-        for name, built, records in cases:
-            if notes.exists():
-                notes.unlink()
-            if built is not None:
-                notes.write_text(bad.replace('"built": "2026-11-20T00:00:00Z"', f'"built": "{built}"'), encoding="utf-8")
-            t = Path(d) / f"{name}.jsonl"
-            first = {"type": "user", "timestamp": "2026-11-20T10:00:00Z", "message": {"role": "user", "content": "hello"}}
-            t.write_text("".join(json.dumps(r) + "\n" for r in [first, *records]), encoding="utf-8")
-            r = subprocess.run([sys.executable, "-B", str(script), "--hook"], input=json.dumps({"transcript_path": str(t)}),
-                               capture_output=True, text=True, env=env, cwd=str(repo))
-            got[name] = (r.returncode, r.stdout + r.stderr)
-    stop = json.loads((PLUGINS / "bandit-dev" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["Stop"]
-    hooks = " ".join(h["command"] for entry in stop for h in entry["hooks"])
-    ok = (got["missing"][0] == 0 and "could not read the notes file" in got["missing"][1]
-          and all(got[k][0] == 0 and '"systemMessage"' in got[k][1] and "SP7" in got[k][1] and "not blocking" in got[k][1]
-                  for k in ("fresh", "named", "offset"))
-          and got["old"][0] == 0 and "before this session" in got["old"][1] and "SP7" in got["old"][1]
-          and got["old-created"][0] == 0 and "before this session" in got["old-created"][1]
-          and got["old-debug"] == (0, "") and got["old-unwritten"] == (0, "")
-          and got["unbuilt"][0] == 0 and "before this session" in got["unbuilt"][1]
-          and got["silent"] == (0, "") and got["lists"] == (0, "") and got["lists-old"] == (0, "")
-          and 'check_sprint.py" --hook' in hooks and "--vault" not in hooks)
+    hooks = json.loads((PLUGINS / "bandit-dev" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    named = [f"{event} runs check_sprint.py" for event, entries in hooks.items() for entry in entries
+             for h in entry.get("hooks", []) if "check_sprint.py" in h.get("command", "")]
+    stop = " ".join(h.get("command", "") for entry in hooks.get("Stop", []) for h in entry.get("hooks", []))
+    if "stop_gate.py" not in stop:
+        named.append("the stop gate (stop_gate.py) is missing from Stop")
+    r = subprocess.run([sys.executable, "-B", str(script), "--hook"], input="{}", capture_output=True, text=True)
+    if r.returncode != 2 or "unrecognized arguments: --hook" not in r.stderr:
+        named.append(f"check_sprint.py --hook still runs (exit {r.returncode})")
     said = {f: " ".join((ROOT / f).read_text(encoding="utf-8").split()) for f in (
-        "docs/cheat-sheet.md", "README.md", "plugins/bandit-dev/skills/sprint/references/templates.md",
-        "plugins/bandit-dev/skills/sprint/scripts/check_sprint.py")}
-    stale = [f"{f} says {w!r}" for f, t in said.items() for w in ("blocks once", "blocks the stop", "a hook holds it") if w in t]
-    if stale:
-        ok, got["stale wording"] = False, (1, "; ".join(stale))
-    report("SP8", ok, "the Stop hook runs with no vault: it reads the repository's notes file, reminds on a real error (exit 0, never blocks: BM-58), "
-           "says so (exit 0) when the file is missing, and when it has no built time or was built before the session (times read "
-           "with their offset) in a chat that wrote a sprint paper, by id or with its tag, never in one that only read papers "
-           "or wrote another note (BM-50), and stays silent in a chat that did not use the sprint helper (no Skill call, typed command or tool call "
-           "on the notes file), the skill's name in the chat's lists included; no doc says the hook blocks"
-           if ok else "hook: " + "; ".join(f"{k} → {v[0]} {v[1][-120:]!r}" for k, v in got.items()))
+        "docs/cheat-sheet.md", "README.md", "plugins/bandit-dev/skills/sprint/SKILL.md",
+        "plugins/bandit-dev/skills/sprint/references/templates.md", str(script.relative_to(ROOT)))}
+    named += [f"{f} says {w!r}" for f, t in said.items() for w in (
+        "Stop hook runs it", "sprint checker (Stop", "The Stop hook** runs only", "check_sprint.py --hook") if w in t]
+    report("SP8", not named, "no Stop hook runs the sprint check (BM-63): hooks.json names check_sprint.py nowhere, the stop gate "
+           "stays, the script refuses --hook, and no doc says a hook runs it" if not named else "; ".join(named))
 
 
 # ── EX1 · the sprint commit proves the Execution board by due date, not by column ─
@@ -1855,8 +1780,7 @@ def check_planning_tags():
     lines = [ln for ln in now[1].splitlines() if ln.startswith("- ")]
     planning = ("tasks-cards-views", "app-polish-1", "finance-design-review", "rebrand")
     text = " ".join((s / "references" / "templates.md").read_text(encoding="utf-8").split())
-    words = [w for w in ('"sprints": [{"name", "status"}, …]', "`get_sprints { boardId }` of the home board gives `sprints`",
-                         "a notice only when the chat wrote a sprint paper") if w not in text]
+    words = [w for w in ('"sprints": [{"name", "status"}, …]', "`get_sprints { boardId }` of the home board gives `sprints`") if w not in text]
     ok = (now[0] == 1 and not any(f"sprint-{n} " in now[1] or f"sprint {n}:" in now[1] for n in planning)
           and "the tag sprint-nosuch names no sprint" in now[1]
           and sum("sprint summer: missing" in ln for ln in lines) == 3 and len(lines) == 4

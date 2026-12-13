@@ -106,7 +106,7 @@ Numbered last so old reports keep their numbers; it's a must.
 ### S13 · Sprint briefs
 
 Numbered last so old reports keep their numbers. The conventions are bandit:notes'; this rule only
-scores them. bandit-dev:sprint's local checker (`check_sprint.py`, a `Stop` hook) reads the project's
+scores them. bandit-dev:sprint's local checker (`check_sprint.py`, run by the sprint steps) reads the project's
 notes file, and its SP2 is this rule at write time. The audit scores it from the snapshot and never
 replaces that checker.
 

@@ -59,7 +59,7 @@ Rules (each one a failure, not a warning):
        the gates were on passes
 Retired with app 0.56.0, whose sprint page draws the map: SP12 (the sprint map page beside the notes file).
 Retired with the vault (2.0.0): SP4 (a vault note's frontmatter). Retired with the vault folder: SP5 (the project folder's root; bandit:audit's S16, retired with it) and the `--listing`
-mode; SP8 is the repo checker's rule on this script's Stop hook.
+mode; SP8 is the repo checker's rule that no Stop hook runs this script.
 
 Usage:
   check_sprint.py [--notes FILE] [--closed NAME[,NAME…]]
@@ -67,12 +67,6 @@ Usage:
                             {project} from the `project:` line of the repo CLAUDE.md Project Context;
                             --closed: sprints closed or cancelled in the app, from get_sprints)
   No notes file, or one that is not a notes file: says it could not read the notes file (exit 1).
-  check_sprint.py --hook   (Stop hook: reads the hook JSON on stdin, checks only when the chat used the sprint helper:
-                            a Skill call or a typed /bandit-dev:sprint command, or a tool call on a notes file, never
-                            the skill's name in the chat's lists; the project is the repository's own (its Project Context). A missing notes file is said
-                            in a notice (exit 0); one built before the session began is said in a notice only when the chat
-                            wrote a sprint paper (a notes write naming a sprint tag or a paper's title), and is otherwise
-                            silent; an error in a notes file built in this session is a reminder (systemMessage, exit 0): Stop hooks never block)
 """
 import argparse
 import json
@@ -80,7 +74,6 @@ import os
 import re
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
 
 RECORDS = ("plan", "handover-prompt", "progress")
@@ -555,109 +548,6 @@ def check(data: dict, folder: Path, closed_in_app: set = frozenset()) -> list[st
     return errors
 
 
-def transcript_text(payload: dict) -> str:
-    transcript = payload.get("transcript_path")
-    if not transcript or not os.path.exists(transcript):
-        return ""
-    with open(transcript, encoding="utf-8", errors="replace") as fh:
-        return fh.read()
-
-
-SPRINT_SKILL = "bandit-dev:sprint"
-TYPED_COMMAND = "<command-name>/bandit-dev:sprint</command-name>"
-NOTES_SUFFIX = "-sprint-notes.json"
-
-
-def message_parts(record: dict) -> list:
-    """The content parts of one transcript record's message (a plain string becomes one text part)."""
-    message = record.get("message")
-    content = message.get("content") if isinstance(message, dict) else None
-    if isinstance(content, str):
-        return [{"type": "text", "text": content}]
-    return [p for p in content if isinstance(p, dict)] if isinstance(content, list) else []
-
-
-def session_names_sprint(text: str) -> bool:
-    """The chat used the sprint helper: Claude called the Skill tool with it, the user typed its command, or a tool call
-    built, read or checked a notes file. The skill's name in the chat's skill and agent lists, in a loaded skill's text,
-    in a tool's result or in this hook's own notice is not use: those records are never read."""
-    for line in text.splitlines():
-        try:
-            record = json.loads(line)
-        except ValueError:
-            continue
-        if not isinstance(record, dict):
-            continue
-        kind = record.get("type")
-        for part in message_parts(record):
-            if kind == "assistant" and part.get("type") == "tool_use":
-                tool_input = part.get("input") if isinstance(part.get("input"), dict) else {}
-                if part.get("name") == "Skill" and tool_input.get("skill") == SPRINT_SKILL:
-                    return True
-                if NOTES_SUFFIX in json.dumps(tool_input, ensure_ascii=False):
-                    return True
-            elif kind == "user" and part.get("type") == "text" and TYPED_COMMAND in str(part.get("text") or ""):
-                return True
-    return False
-
-
-NOTE_WRITE = re.compile(r"^mcp__.+__notes_(create|update|update_section|set_fields|set_status|file|move|link_card|"
-                        r"unlink_card|relate|unrelate)$")
-
-
-def names_paper(blob: str, project: str) -> bool:
-    """A tool call's input or answer names a sprint paper: a `sprint-{name}` tag, or a {project}-sprint-… or
-    {project}-review-sprint-… title."""
-    if re.search(r'"sprint-[^"\s]+"', blob):
-        return True
-    return bool(project) and bool(re.search(rf'"{re.escape(project)}-(?:review-)?sprint-[^"\s]+"', blob))
-
-
-def session_wrote_paper(text: str, project: str) -> bool:
-    """The chat wrote a sprint paper: a notes write tool call whose input, or whose answer, names a sprint tag or a
-    paper's title (an update by note id names it only in the answer). Reads, and writes of other notes, are not."""
-    writes, answers = {}, defaultdict(str)
-    for line in text.splitlines():
-        try:
-            record = json.loads(line)
-        except ValueError:
-            continue
-        if not isinstance(record, dict):
-            continue
-        for part in message_parts(record):
-            if record.get("type") == "assistant" and part.get("type") == "tool_use" and NOTE_WRITE.match(str(part.get("name") or "")):
-                writes[str(part.get("id") or len(writes))] = json.dumps(part.get("input"), ensure_ascii=False)
-            elif record.get("type") == "user" and part.get("type") == "tool_result":
-                answers[str(part.get("tool_use_id") or "")] += json.dumps(part.get("content"), ensure_ascii=False)
-    # An answer arrives as JSON inside a text part, so its quotes are escaped once more: read both forms.
-    return any(names_paper(blob, project) or names_paper(answers.get(i, "").replace('\\"', '"'), project)
-               for i, blob in writes.items())
-
-
-def session_start(text: str) -> str:
-    """The first timestamp the transcript holds (when the session began), or ""."""
-    m = re.search(r'"timestamp"\s*:\s*"([^"]+)"', text)
-    return m.group(1) if m else ""
-
-
-def when(stamp: str):
-    """An ISO 8601 time as an aware datetime (`Z` or an offset; no offset read as UTC), or None."""
-    try:
-        t = datetime.fromisoformat(stamp.strip().replace("Z", "+00:00").replace("z", "+00:00"))
-    except (ValueError, AttributeError):
-        return None
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
-
-
-def built_before(built: str, start: str) -> bool:
-    """The notes file is old: no `built` time it can be read by, or built before the session began."""
-    b = when(built)
-    if b is None:
-        return True
-    s = when(start)
-    return s is not None and b < s
-
-
 def repo_root() -> Path:
     return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
 
@@ -680,28 +570,15 @@ def default_notes(project: str) -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--notes", default=None, help="the project's notes file (default: .sprint/{project}-sprint-notes.json)")
-    ap.add_argument("--hook", action="store_true")
     ap.add_argument("--closed", default="", help="comma-separated names of sprints closed or cancelled in the app")
     args = ap.parse_args()
     closed = {n.strip() for n in args.closed.split(",") if n.strip()}
-
-    text = ""
-    if args.hook:
-        try:
-            payload = json.load(sys.stdin)
-        except Exception:
-            payload = {}
-        text = transcript_text(payload)
-        if payload.get("stop_hook_active") or not session_names_sprint(text):
-            return 0
 
     if args.notes:
         path = Path(args.notes).expanduser()
     else:
         project = context_project()
         if not project:
-            if args.hook:
-                return 0  # not a repository with a Project Context: nothing to check
             print("check_sprint: no --notes and no Project Context `project:` in CLAUDE.md", file=sys.stderr)
             return 1
         path = default_notes(project)
@@ -709,35 +586,13 @@ def main() -> int:
     try:
         data = load_notes(path)
     except NotesFileError as exc:
-        if args.hook:
-            print(json.dumps({"systemMessage": f"bandit-dev:sprint check: {exc}; nothing was checked. Build the notes "
-                              "file through bandit:notes (templates.md → Notes file) and run check_sprint.py."}))
-            return 0
         print(f"check_sprint: {exc}. Build it through bandit:notes (templates.md → Notes file)", file=sys.stderr)
         return 1
 
     errors = check(data, path.parent, closed)
-    if args.hook:
-        if built_before(data["built"], session_start(text)):
-            # An old file only matters when this chat wrote a paper it cannot hold: otherwise nothing to say.
-            if not session_wrote_paper(text, data["project"] or context_project() or ""):
-                return 0
-            note = (f"bandit-dev:sprint check: the notes file {path.name} was built {data['built'] or 'at no time it says'}, "
-                    "before this session began, so it may not hold this session's writes: rebuild it and run check_sprint.py.")
-            if errors:
-                note += f" On that copy, {len(errors)} problem(s), not blocking: " + " | ".join(errors)
-            print(json.dumps({"systemMessage": note}))
-            return 0
     if not errors:
-        if not args.hook:
-            print(f"OK: {path.name} passes the sprint rules {RULES} "
-                  f"({len(sprints_of(data['notes']))} sprint(s))")
-        return 0
-    if args.hook:
-        # A reminder, never a block: Stop hooks never block (the user, 2026-12-09). stop_gate.py is the one exception.
-        print(json.dumps({"systemMessage": f"bandit-dev:sprint check FAILED on {path.name} ({len(errors)}), not blocking. "
-                          "Fix these through bandit:notes, rebuild the notes file and run check_sprint.py again: "
-                          + " | ".join(errors)}))
+        print(f"OK: {path.name} passes the sprint rules {RULES} "
+              f"({len(sprints_of(data['notes']))} sprint(s))")
         return 0
     print(f"bandit-dev:sprint check FAILED on {path.name} ({len(errors)}). Fix these before finishing "
           "(then rebuild the notes file and run it again):")

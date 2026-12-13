@@ -77,19 +77,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `docs/cheat-sheet.md`: it never said a Stop hook runs the sprint check (searched)
-- `docs/pipeline.md`: it names no Stop hook and no `--hook` mode (searched)
-- `CLAUDE.md`: its hook lines are this repo's cheat-sheet hook and the build guards, not the sprint check
-- `tests/fixture-notes/**`: what the checker checks is unchanged; the fixtures feed the manual runs
-- `plugins/bandit-dev/skills/sprint/references/plan.md`: steps 1 and 12 already run the check by hand and paste its output
-- `plugins/bandit-dev/skills/sprint/references/close.md`: step 4 already runs the check by hand
-- `plugins/bandit/skills/notes/references/storage-app.md`: no notes tool changed
-- `plugins/bandit-dev/agents/wave-records.md`: it names no Stop hook
-- `plugins/bandit-dev/skills/sprint/references/execute.md`: the wave end already runs the check by hand; it names no Stop hook
-- `tests/fixture-gate/**`: the fixtures are the stop gate's, which stays unchanged
-- `docs/install.md`: 2.20.0 row added
-- `plugins/bandit/skills/audit/references/structure-rules.yaml`: its hook rules are the workdir guard's, not the sprint check
-- `plugins/bandit/skills/audit/scripts/check_structure.py`: it scores the workdir guard hook; the rulebook's wording alone changed
+- none yet
 
 ## ✅ Before saying done
 

@@ -25,8 +25,7 @@ A card the record has not read is refused too, with the read that settles it (`g
 already has its build steps passes on the next try.
 
 Which record: inside a helper agent the hook input carries `agent_id` and `transcript_path` still names the main
-chat's file, so the helper's own record is read, through the completion gate's `record_path` (one function for both
-gates); the main file when that record is missing.
+chat's file, so the helper's own record is read (`record_path`); the main file when that record is missing.
 
 Skipped: the debug card (title `Debug: …`) and a completed card.
 Silent on every other call, and when the payload cannot be read.
@@ -38,7 +37,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dependency_gate import answer_of, refused  # noqa: E402  (one reader of a tool's answer)
-from completion_gate import record_path  # noqa: E402  (one finder of the calling chat's record)
 
 TOOL = re.compile(r"^mcp__.+__(manage_sprints|update_tasks|create_tasks|get_task|get_sprints|manage_subtasks)$")
 COMMIT = "ready_to_execute"
@@ -49,6 +47,17 @@ PLACEHOLDER = "how it will be built"
 HTML = re.compile(r"<[^>]+>|&nbsp;")
 SKIP = ("Debug:",)
 SHORT = re.compile(r"^[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*-[Tt]?\d+$")  # a proper id ({prefix}-{n}) or a temporary one ({prefix}-T{n}); a prefix may hold digits
+
+
+def record_path(payload):
+    """The record of the chat making the call: a helper agent's own file when the input names one."""
+    main = payload.get("transcript_path")
+    agent = payload.get("agent_id")
+    if isinstance(main, str) and isinstance(agent, str) and agent.strip():
+        own = Path(main[:-6] if main.endswith(".jsonl") else main) / "subagents" / f"agent-{agent.strip()}.jsonl"
+        if own.exists():
+            return str(own)
+    return main
 
 
 def plan_filled(description):

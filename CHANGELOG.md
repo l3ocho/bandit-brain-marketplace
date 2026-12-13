@@ -2,6 +2,11 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
+## Unreleased
+
+### Removed
+- The marketplace's copies of the board rules the app now enforces (BM-62, BanditBrain 0.67.0, BB-727). The completion gate is gone: the app refuses completing a sprint card with an open sub-task. The work gate no longer checks a move to Doing: the app refuses it with no sub-task. Both refusals come back as `CARD_NOT_READY`, now in bandit:tasks errors. The work gate still refuses a `git commit` naming a card with no step, which the app cannot see; the sub-task gate and the description gate stay.
+
 ## 2.18.0 · 2026-12-12
 
 ### Added

@@ -2385,7 +2385,7 @@ CHECK_LINES = ("`Code review passed, its fixes in`", "`Browser check passed`", "
 SHAPE_LINE = "`Approvals: debug card`"
 CHECK_NEEDLES = (
     ("templates.md", "## Check lines"), ("templates.md", "**Completing is the delivery.**"),
-    ("templates.md", "completion_gate.py"), ("templates.md", "**An old-shape sprint**"),
+    ("templates.md", "CARD_NOT_READY"), ("templates.md", "**An old-shape sprint**"),
     ("templates.md", "`Tested and approved by you: {card id} {title}`"), ("templates.md", "<h3>Test plan</h3>"),
     ("templates.md", "An open approval line refuses the close"), ("templates.md", "(rejected: new card {id})"),
     ("plan.md", "then its **check lines**, last"), ("plan.md", "no build card gets an approval line"),
@@ -3213,8 +3213,6 @@ def check_subtask_gate():
     plan = " ".join((sprint / "references" / "plan.md").read_text(encoding="utf-8").split())
     if not re.search(r"\*\*first\*\* write its \*\*build steps\*\*.*?\*\*Only then\*\* fill the card's `Technical plan`", plan):
         bad.append("plan.md step 7: the build steps are not written before the Technical plan")
-    if "def record_path" in script.read_text(encoding="utf-8"):
-        bad.append("subtask_gate.py has its own record_path: it uses the completion gate's, one function for both")
 
     def card(short, uid, subtasks=(), title="Build it", completed=False, sprint=None):
         return {"id": uid, "shortId": short, "title": title, "completed": completed, "sprint": sprint,
@@ -3320,15 +3318,14 @@ def check_work_gate():
     bad = []
     hooks = json.loads((PLUGINS / "bandit" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
     pre = [(e.get("matcher", ""), h.get("command", "")) for e in hooks.get("PreToolUse", []) for h in e.get("hooks", [])]
-    for tool in ("update_tasks", "Bash"):
-        if not any("work_gate.py" in c and tool in m for m, c in pre):
-            bad.append(f"bandit hooks.json: no PreToolUse hook runs work_gate.py on {tool}")
+    if not any("work_gate.py" in c and m == "Bash" for m, c in pre) or any("update_tasks" in m for m, c in pre):
+        bad.append("bandit hooks.json: the work gate runs on Bash only (the app refuses the move to Doing, BB-727)")
     if set(hooks) != {"PreToolUse"}:
         bad.append(f"bandit hooks.json registers more than the work gate: {sorted(hooks)}")
     execution = " ".join((tasks / "references" / "execution.md").read_text(encoding="utf-8").split())
     if not re.search(r"\*\*The steps before the work\.\*\* Before the card goes to Doing.*?commit naming it", execution):
         bad.append("execution.md → Taking a card: no step putting the work's sub-tasks on the card before Doing and a commit")
-    if "work gate refuses both (`references/execution.md` → Taking a card)" not in (tasks / "references" / "hard-rules.md").read_text(encoding="utf-8"):
+    if "the app refuses the move, the work gate the commit (`references/execution.md` → Taking a card)" not in (tasks / "references" / "hard-rules.md").read_text(encoding="utf-8"):
         bad.append("hard-rules.md: no line pointing to the steps-before-the-work rule")
 
     def card(short, uid, subtasks=(), title="Build it", completed=False):
@@ -3360,27 +3357,9 @@ def check_work_gate():
         main = chat("main")
         chat("sub", steps, where=Path(main[:-6]) / "subagents" / "agent-a1.jsonl")
         cases = [
-            ("Doing, a card with no sub-task", 2, "AB-1: no work step", doing(), chat("d1", bare)),
-            ("Doing, only an approval, a gate and check lines", 2, "AB-1: no work step", doing(),
-             chat("d2", bare, add("Tested and approved by you"), add("Gate: AB-9 delivered"), add("Full check green"))),
-            ("Doing, a card with a work step", 0, "", doing(), chat("d3", steps)),
-            ("Doing after a step was added", 0, "", doing(), chat("d4", bare, add("Write the gate"))),
-            ("Doing, a refused add does not count", 2, "AB-1: no work step", doing(), chat("d5", bare, add("x", ok=False))),
-            ("Doing, a card not read", 2, "get_task AB-1", doing(), chat("d6")),
-            ("Doing by uuid, steps known by short id", 0, "", doing("u-1"), chat("d7", steps)),
-            ("Doing, the debug card", 0, "", doing(), chat("d8", ("get_task", {"taskId": "AB-1"},
-                                                                  card("AB-1", "u-1", title="Debug: sprint one")))),
-            ("Doing, a completed card", 0, "", doing(), chat("d9", ("get_task", {"taskId": "AB-1"},
-                                                                    card("AB-1", "u-1", completed=True)))),
-            ("Doing, a card created with its steps", 0, "", doing("AB-2"),
-             chat("d10", ("create_tasks", {"items": [{"title": "New", "subtasks": ["Write it"]}]},
-                          {"ok": True, "results": [{"ok": True, "taskId": "u-2", "shortId": "AB-2"}]}))),
-            ("Doing, a card created with no step", 2, "AB-2: no work step", doing("AB-2"),
-             chat("d11", ("create_tasks", {"items": [{"title": "New"}]},
-                          {"ok": True, "results": [{"ok": True, "taskId": "u-2", "shortId": "AB-2"}]}))),
-            ("another move (Stand By)", 0, "", doing(state="standby"), chat("d12", bare)),
-            ("a helper's own record is read", 0, "", {**doing(), "agent_id": "a1"}, main),
-            ("an unreadable record", 0, "", doing(), str(Path(d) / "missing.jsonl")),
+            ("a helper's own record is read", 0, "", {**git('git commit -m "AB-1: x"'), "agent_id": "a1"}, main),
+            ("an unreadable record", 0, "", git('git commit -m "AB-1: x"'), str(Path(d) / "missing.jsonl")),
+            ("a move to Doing is the app's, never the gate's", 0, "", doing(), chat("d1", bare)),
             ("commit naming a card with no step", 2, "AB-1: no work step", git('git commit -m "AB-1: the gate"'),
              chat("g1", bare)),
             ("commit naming a card with a step", 0, "", git('git commit -m "AB-1: the gate"'), chat("g2", steps)),
@@ -3401,83 +3380,9 @@ def check_work_gate():
             if got != code or text not in out:
                 bad.append(f"{label} → {got} {out[-120:]!r}")
     report("WG1", not bad, "; ".join(bad) or f"work gate in bandit, the plugin every agent loads: {len(cases)} recorded chats "
-           "(a move to Doing and a git commit naming a card refused while the card has no work step or was not read; "
-           "approval, gate and check lines and refused adds do not count; -m, -F file, a here-document and git -C read; "
-           "a word counts as a card only with a board's prefix; debug and completed cards, other moves and an "
-           "unreadable record pass); the rule in execution.md → Taking a card and the hard rules")
-
-
-# ── CP1 · a card of a sprint is completed only once every one of its sub-tasks is ticked (BM-25) ─
-def check_completion_gate():
-    import tempfile
-    sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
-    script = sprint / "scripts" / "completion_gate.py"
-    bad = []
-    hooks = json.loads((PLUGINS / "bandit-dev" / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    if not any("completion_gate.py" in h.get("command", "") and "update_tasks" in e.get("matcher", "")
-               for e in hooks["hooks"].get("PreToolUse", []) for h in e.get("hooks", [])):
-        bad.append("hooks.json: no PreToolUse hook runs completion_gate.py on update_tasks")
-
-    def card(sprint=True, ticks=(False, False), done=False, title="Build it"):
-        return {"id": "u-1", "shortId": "AB-1", "title": title, "completed": done,
-                "sprint": {"id": "sp-1", "name": "one"} if sprint else None,
-                "subtasks": [{"id": f"s{i}", "title": t, "completed": c}
-                             for i, (t, c) in enumerate(zip(["Write it", "Merged into the trunk"], ticks))]}
-
-    def chat(name, *calls, extra=(), where=None):
-        """A recorded chat: each call is (tool, input, answer); `extra` lines are appended as they are."""
-        lines = [{"type": "api-request-blob", "message": {"content": []}}]
-        for i, (tool, given, answer) in enumerate(calls):
-            lines.append({"type": "assistant", "message": {"content": [
-                {"type": "tool_use", "id": f"{name}{i}", "name": f"mcp__board__{tool}", "input": given}]}})
-            lines.append({"type": "user", "message": {"content": [
-                {"type": "tool_result", "tool_use_id": f"{name}{i}", "content": [{"type": "text", "text": json.dumps(answer)}]}]}})
-        path = Path(where or Path(d) / f"{name}.jsonl")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(json.dumps(x) + "\n" for x in [*lines, *extra]))
-        return str(path)
-
-    read = ("get_task", {"taskId": "AB-1"}, card())
-    tick = lambda sid, ok=True: ("manage_subtasks", {"action": "tick", "subtaskId": sid, "completed": True},  # noqa: E731
-                                 {"ok": True} if ok else {"ok": False, "code": "NOT_FOUND"})
-    done = lambda ref="AB-1": {"tool_name": "mcp__board__update_tasks",  # noqa: E731
-                               "tool_input": {"items": [{"taskId": ref, "complete": True}]}}
-    blob = {"type": "api-request-blob", "message": {"content": [
-        {"type": "tool_use", "id": "zz", "name": "mcp__board__manage_subtasks",
-         "input": {"action": "tick", "subtaskId": "s1", "completed": True}},
-        {"type": "tool_result", "tool_use_id": "zz", "content": [{"type": "text", "text": "{\"ok\": true}"}]}]}}
-    with tempfile.TemporaryDirectory() as d:
-        main = chat("main")
-        chat("sub", read, tick("s0"), tick("s1"), where=Path(main[:-6]) / "subagents" / "agent-a1.jsonl")
-        cases = [
-            ("open lines are named", 2, '"Merged into the trunk"', done(), chat("c1", read), {}),
-            ("every line ticked", 0, "", done(), chat("c2", read, tick("s0"), tick("s1")), {}),
-            ("a card not read", 2, "get_task AB-1", done(), chat("c3"), {}),
-            ("a card in no sprint", 0, "", done(), chat("c4", ("get_task", {"taskId": "AB-1"}, card(sprint=False))), {}),
-            ("a refused tick does not count", 2, "Merged", done(), chat("c5", read, tick("s0"), tick("s1", ok=False)), {}),
-            ("completed by uuid", 2, "AB-1: open", done("u-1"), chat("c6", read), {}),
-            ("a line added after the read is open", 2, "Gate: AB-9", done(), chat("c7", read, tick("s0"), tick("s1"),
-             ("manage_subtasks", {"action": "add", "taskId": "AB-1", "title": "Gate: AB-9"}, {"ok": True})), {}),
-            ("a deleted line no longer counts", 0, "", done(), chat("c8", read, tick("s0"), ("delete_tasks", {
-             "items": [{"kind": "subtask", "subtaskId": "s1"}]}, {"ok": True, "results": [{"ok": True}]})), {}),
-            ("the debug card is covered", 2, "Tested and approved by you: AB-1",  done("AB-2"), chat("c9", ("get_task",
-             {"taskId": "AB-2"}, {"id": "u-2", "shortId": "AB-2", "title": "Debug: sprint one", "completed": False,
-                                  "sprint": {"id": "sp-1"}, "subtasks": [{"id": "d0", "title": "Tested and approved by you: "
-                                  "AB-1 Build it", "completed": False}]})), {}),
-            ("an already completed card", 0, "", done(), chat("c10", ("get_task", {"taskId": "AB-1"}, card(done=True))), {}),
-            ("another update is silent", 0, "", {"tool_name": "mcp__board__update_tasks", "tool_input": {"items": [
-             {"taskId": "AB-1", "executionState": "doing"}]}}, chat("c11"), {}),
-            ("a subagent's own record is read", 0, "", done(), main, {"agent_id": "a1"}),
-            ("the main record alone does not hold the subagent's reads", 2, "get_task", done(), main, {}),
-            ("request copies are not read", 2, "Merged", done(), chat("c12", read, tick("s0"), extra=[blob]), {}),
-        ]
-        for label, code, text, payload, transcript, extra in cases:
-            got, out = run_hook(script, {**payload, "transcript_path": transcript, **extra}, ROOT)
-            if got != code or text not in out:
-                bad.append(f"{label} → {got} {out[-100:]!r}")
-    report("CP1", not bad, "; ".join(bad) or f"completion gate: registered on update_tasks, {len(cases)} recorded chats "
-           "(completing a sprint card with an open line refused naming it, the debug card too; a card not read refused "
-           "with its get_task; a subagent's own record read; refused ticks and request copies not counted)")
+           "(a git commit naming a card refused while the card has no work step or was not read; -m, -F file, "
+           "a here-document and git -C read; a word counts as a card only with a board's prefix; the debug card, "
+           "a move to Doing (the app's, BB-727) and an unreadable record pass); the rule in execution.md → Taking a card and the hard rules")
 
 
 # ── TC1 · the Execution column is called To Do; the stored value stays `assigned` (BB-481) ─
@@ -4295,7 +4200,6 @@ def main(argv):
     check_dependency_gate()
     check_subtask_gate()
     check_work_gate()
-    check_completion_gate()
     check_description_gate()
     check_todo_name()
     check_card_ids()

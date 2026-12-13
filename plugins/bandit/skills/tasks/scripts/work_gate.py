@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""PreToolUse hook (every agent): a card carries its work steps as sub-tasks before it is worked.
+"""PreToolUse hook (every agent): no git commit names a card that has no work step.
 
-The rule's one home: bandit:tasks `references/execution.md` → Taking a card. Two calls are refused with exit 2
-(the reason on stderr), so the call never runs:
-
-  1. `update_tasks` moving a card to Doing (`executionState: "doing"`) while that card has no work step.
-  2. A shell `git commit` whose message names a card that has no work step.
+The rule's one home: bandit:tasks `references/execution.md` → Taking a card. A shell `git commit` whose message names
+a card that has no work step is refused with exit 2 (the reason on stderr), so the call never runs. The move to Doing
+is the app's to refuse (BanditBrain 0.67.0, `CARD_NOT_READY`); the app cannot see a commit, so this hook keeps that.
 
 A work step is a sub-task that is not a `Gate:` line, a sprint check line or an approval line
 (`Tested and approved by you`, alone or followed by `: {card id} {title}`).
@@ -212,13 +210,7 @@ def refusal(tool, given, transcript, cwd=None):
     """The lines that refuse this call, or None."""
     if not isinstance(given, dict):
         return None
-    m = BOARD_TOOL.match(tool or "")
-    if m and m.group(1) == "update_tasks":
-        refs = [i.get("taskId") for i in given.get("items") or []
-                if isinstance(i, dict) and i.get("executionState") == "doing"]
-        record = read_record(transcript) if refs else None
-        what = "it goes to Doing only once they are there"
-    elif tool == "Bash":
+    if tool == "Bash":
         text = commit_message(given.get("command"), cwd)
         record = read_record(transcript) if text is not None else None
         refs = [f"{p}-{n}" for p, n in CARD.findall(text) if p in record.prefixes] if record else []
@@ -246,8 +238,7 @@ def main():
     lines = refusal(payload.get("tool_name"), payload.get("tool_input"), record_path(payload), payload.get("cwd"))
     if not lines:
         return 0
-    print("\n".join(["🧩 Work gate: a card carries the steps of its work as sub-tasks before it goes to Doing and "
-                     "before a commit names it (bandit:tasks references/execution.md → Taking a card).", *lines,
+    print("\n".join(["🧩 Work gate: a card carries the steps of its work as sub-tasks before a commit names it (bandit:tasks references/execution.md → Taking a card).", *lines,
                      "Then retry this call. Say in your reply which cards got their steps."]), file=sys.stderr)
     return 2
 

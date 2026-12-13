@@ -38,9 +38,8 @@ The third is the rule that enforces it, if one does.
 | `docs/bandit-yaml.md` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `bandit.yaml` | — |
 | `plugins/bandit-dev/hooks/hooks.json` | `README.md` · `docs/decisions.md` | — |
 | `plugins/bandit-dev/skills/sprint/scripts/dependency_gate.py` | `docs/decisions.md` · `README.md` | 🔒 DG1 |
-| `plugins/bandit/skills/tasks/scripts/work_gate.py` | `plugins/bandit/hooks/hooks.json` · `plugins/bandit/skills/tasks/references/execution.md` (Taking a card) · `plugins/bandit/skills/tasks/references/hard-rules.md` · `docs/cheat-sheet.md` · `README.md` (the plugin table) | 🔒 WG1 |
-| `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/plan.md` (steps 7 and 12) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines: the four titles) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (plan-tech: the rule's home named in the refusal) · `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` (record_path) · `README.md` · `docs/decisions.md` (RS29, RS67) | 🔒 SB1 |
-| `plugins/bandit-dev/skills/sprint/scripts/completion_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines) · `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` (imports record_path) · `README.md` · `docs/decisions.md` (HK6) | 🔒 CP1 |
+| `plugins/bandit/skills/tasks/scripts/work_gate.py` | `plugins/bandit/hooks/hooks.json` · `plugins/bandit/skills/tasks/references/execution.md` (Taking a card) · `plugins/bandit/skills/tasks/references/hard-rules.md` · `docs/cheat-sheet.md` · `README.md` (the plugin table) · the app's board rules (BB-727: what the app refuses is not copied here) | 🔒 WG1 |
+| `plugins/bandit-dev/skills/sprint/scripts/subtask_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit-dev/skills/sprint/references/plan.md` (steps 7 and 12) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Check lines: the four titles) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (plan-tech: the rule's home named in the refusal) · `README.md` · `docs/decisions.md` (RS29, RS67) | 🔒 SB1 |
 | `plugins/bandit-dev/skills/sprint/scripts/description_gate.py` | `plugins/bandit-dev/hooks/hooks.json` · `plugins/bandit/skills/tasks/references/board.md` (Card descriptions) · `plugins/bandit-dev/skills/sprint/references/templates.md` (Debug card) · `README.md` · `docs/decisions.md` (HK4) | 🔒 DF1 |
 | `plugins/bandit-dev/skills/sprint/scripts/code_changed.py` | `plugins/bandit-dev/skills/sprint/references/templates.md` (Gate order) · `plugins/bandit-dev/skills/sprint/references/debug.md` · `plugins/bandit-dev/skills/sprint/references/release.md` · `plugins/bandit-dev/skills/sprint/references/run.md` · `plugins/bandit-dev/skills/sprint/references/execute.md` · `docs/decisions.md` (RS30) | 🔒 FC1 · GO1 |
 | `plugins/bandit-dev/skills/sprint/scripts/wave_flow.py` | `tests/fixture-logs/**` · `plugins/bandit-dev/skills/sprint/references/templates.md` (the wave report's Flow and Tokens blocks, including tokens by source, hooks and the estimated cost with its price date) · `docs/decisions.md` (RS14, RS26) | 🔒 WF1 |
@@ -78,7 +77,11 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `plugins/bandit-dev/agents/wave-records.md`: it names no gate; it completes cards through update_tasks, which the app now checks
+- `plugins/bandit-dev/skills/sprint/references/plan.md`: the sub-task gate it names stays unchanged
+- `plugins/bandit/skills/notes/references/storage-app.md`: no notes tool changed
+- `plugins/bandit/skills/tasks/references/dev-workflow.md`: the sub-task gate it names stays unchanged
+- `tests/fixture-gate/**`: the gate-wait fixture records no completion gate
 
 ## ✅ Before saying done
 

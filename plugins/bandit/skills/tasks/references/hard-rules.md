@@ -34,5 +34,5 @@ break one is not sent, and the reason is said in one line.
 - Anything long goes in a note linked to the card: a plan, a brief, a spec draft, a report, minutes (bandit:notes `references/other-skills.md`).
 - A comment is the card's dated log: what was delivered, decided or found, and by whom. Never a Spec change, never placement or scheduling.
 - A sub-task is one step in a few words, never prose.
-- A card worked by anyone carries the steps of that work as sub-tasks before it goes to Doing and before a commit names it; the work gate refuses both (`references/execution.md` → Taking a card).
+- A card worked by anyone carries the steps of that work as sub-tasks before it goes to Doing and before a commit names it; the app refuses the move, the work gate the commit (`references/execution.md` → Taking a card).
 - A note's body never carries card state (column, lane, stage): the card holds it (bandit:notes `references/conventions.md` §13).

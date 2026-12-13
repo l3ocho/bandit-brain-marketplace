@@ -93,9 +93,10 @@ Whoever takes a card to work on it, a person or an agent, with `doing` or withou
    change, a commit naming it), the steps of that work are on the card as sub-tasks, a few words each
    (`manage_subtasks { action: "add" }`; an add lands at the top, so add them last to first), then
    `get_task` to read them back. An approval line, a `Gate:` line or a sprint check line is not a step.
-   Tick each one as its part is done. The plugin's work gate refuses a move to Doing, and a `git commit`
-   whose message names the card, while the card has no step (Claude Code and Cowork; with hooks off,
-   this line is the rule). Skipped: the debug card and a completed card.
+   Tick each one as its part is done. The app refuses an assistant's move to Doing with no sub-task, and a
+   move out of Backlog with no due date (and, on a Technical board, no priority, effort or complexity):
+   `CARD_NOT_READY` (`references/errors.md`). The plugin's work gate refuses a `git commit` whose message
+   names a card with no step (Claude Code and Cowork). Skipped: the debug card and a completed card.
 3. **The card follows the work** in Execution: `doing` while it is worked, `standby` when it waits
    on someone else, complete (`done`) when it is finished. One `update_tasks` entry at each change,
    never at the end for all of them.

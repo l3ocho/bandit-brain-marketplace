@@ -77,11 +77,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `plugins/bandit-dev/agents/wave-records.md`: it names no gate; it completes cards through update_tasks, which the app now checks
-- `plugins/bandit-dev/skills/sprint/references/plan.md`: the sub-task gate it names stays unchanged
-- `plugins/bandit/skills/notes/references/storage-app.md`: no notes tool changed
-- `plugins/bandit/skills/tasks/references/dev-workflow.md`: the sub-task gate it names stays unchanged
-- `tests/fixture-gate/**`: the gate-wait fixture records no completion gate
+- none yet
 
 ## ✅ Before saying done
 

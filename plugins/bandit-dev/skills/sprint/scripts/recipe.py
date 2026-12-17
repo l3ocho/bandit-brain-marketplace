@@ -48,11 +48,12 @@ KEYS = {
     "release_checks.no_ci": "release: says the release has no CI run and where its build is checked instead",
     "release_checks.version": "release: prints the version production runs",
     "release_checks.whats_new": "release: prints the version the app's What's new shows",
+    "dev_check": "run, debug: the project's dev standard check; non-zero stops the command before it starts (optional)",
 }
-# A repo without an optional section leaves it out; a section present is complete, except its
+# A repo without an optional section leaves it out (`dev_check` is a one-line section); a section present is complete, except its
 # optional parts: `testdata.owner` and `staging`'s `commit`, `after_push`, `branch` and `switch_on` may be left out, and each
 # `release_checks` command may be left out on its own.
-OPTIONAL = ("migrations", "staging", "testdata", "guard", "stop", "release_checks")
+OPTIONAL = ("migrations", "staging", "testdata", "guard", "stop", "release_checks", "dev_check")
 OPTIONAL_PARTS = ("testdata.owner", "staging.commit", "staging.after_push", "staging.branch", "staging.switch_on",
                   "release_checks.gate",
                   "release_checks.ci", "release_checks.no_ci", "release_checks.version", "release_checks.whats_new")

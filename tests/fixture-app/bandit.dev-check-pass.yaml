@@ -1,0 +1,6 @@
+# Test fixture: a recipe whose dev_check passes (plugins/bandit-dev/skills/sprint/references/bandit-yaml.md, dev_check).
+verify: "true"
+branches: { trunk: development, deploy: main }
+release:
+  - "echo release {version}"
+dev_check: python3 fake_dev_check.py pass

@@ -15,6 +15,8 @@ Contents: Rules · Read first · Intake · UI Spec step · Combined test · Fix 
 
 ## Read first
 
+Gate 0 from SKILL.md first, its dev standard step included: a refusal there stops debug before the debug card moves, with each gap printed.
+
 0. **The ledger and the board win over memory.** A memory note that disagrees with them is stale: use the documents and say so in one line.
 1. The sprint (`get_sprints { sprintId }`: status, cards in run order) and the ledger's Plan steps, Waves and Decisions log.
 2. The sprint's papers, through bandit:notes: plan, execution prompt, ledger (needs-the-user list, deviations, bug log, conventions applied), the handover report and every brief with its change log.

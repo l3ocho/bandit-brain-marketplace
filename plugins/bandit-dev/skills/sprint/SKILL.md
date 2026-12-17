@@ -57,6 +57,9 @@ live, `get_sprints { boardId }`). No command → offer the table and ask which.
 4. **Repo state.** `git branch --show-current`, `git status --short`. Work on the deploy branch → say
    so and keep every commit for the trunk
 5. **Tools.** Board server and a browser tool. A missing server stops the run
+6. **Dev standard** (`run` and `debug` only). `python3 ${CLAUDE_SKILL_DIR}/scripts/dev_gate.py` in the repo
+   runs the recipe's `dev_check`. Non-zero → print its lines as they are (each gap) and stop: the command
+   does not start until the repo passes. No key → its one line, then go on
 
 ## The plan cycle
 

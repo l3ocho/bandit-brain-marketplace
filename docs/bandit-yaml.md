@@ -39,6 +39,7 @@ guard:
 stop:
   paths: [src, drizzle, package.json, compose.yaml]
   close: /close-round (code review, npm run verify, the UI check when the UI changed, then commit; never push)
+dev_check: ~/bandit-cto/bin/dev-check --path .
 release_checks:
   gate: node scripts/check-release-docs.mjs
   ci: gh run watch "$(gh run list --branch main --workflow Deploy --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
@@ -59,6 +60,8 @@ The `staging` section may also carry `commit` (a command printing the commit sta
 The `staging` section may also carry `switch_on`: the project's command that turns one per-person switch on for staging's logins, `{switch}` in it (BM-29, RS59). The app's line is the app's to write (the app agent's card on BB: Development).
 
 The `release_checks` section may carry `no_ci` in place of `ci`: one line saying the release has no CI run and where its build is checked instead (BM-30, RS58). BanditBrain's release lost its CI build when GitHub Actions stopped (its D219): its steps run `verify` and its release gate on the development machine before the push and deploy an image built on Home Lab. Its line is the app's to write (the app agent's card on BB: Development).
+
+The `dev_check` line is a proposal for the dev repos (BM-64, 2026-12-16, asked by Bandit CTO under BC-205): the fleet's dev standard check, `~/bandit-cto/bin/dev-check` against the manifest `~/bandit-cto/fleet/dev-standard.yaml` (exit 0 pass, 1 gaps, 2 unreadable; one `GAP` line per gap; `--path DIR` checks the repo holding DIR and passes silently for a repo not in the manifest). `run` and `debug` run it before they start (`scripts/dev_gate.py`, SKILL.md → Gate 0) and stop while it fails, printing each gap; a recipe without the key gets one line and goes on. The plugin never names the command: it is the project's line, and Bandit CTO writes it in each repo's recipe.
 
 The `staging` section may also carry `branch`: the branch staging follows, when it is not the trunk (BM-28, RS57). Absent means the trunk. A project whose staging deploys a `staging` branch that only its release moves writes `branch: staging`.
 

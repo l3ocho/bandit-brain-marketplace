@@ -51,10 +51,11 @@ The third is the rule that enforces it, if one does.
 | `plugins/bandit-dev/skills/sprint/scripts/release_guard.py` | `plugins/bandit-dev/skills/sprint/references/release.md` · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `tests/fixture-app/bandit.notes-after-bump.yaml` · `docs/decisions.md` (RS33) | 🔒 RG1 · Y2 |
 | `plugins/bandit-dev/skills/sprint/scripts/staging_wait.py` | `plugins/bandit-dev/skills/sprint/references/execute.md` (Pushing, Staging step) · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/decisions.md` | 🔒 SW1 · ST1 |
 | `plugins/bandit-dev/hooks/hooks.json` (the Stop and SubagentStop hooks) | `plugins/bandit-dev/skills/sprint/references/execute.md` (The wave, step 4b) · `tests/fixture-gate/**` · `README.md` · `docs/decisions.md` (HK5) | 🔒 GW1 |
+| `plugins/bandit-dev/skills/sprint/scripts/dev_gate.py` | `plugins/bandit-dev/skills/sprint/SKILL.md` (Gate 0, Dev standard) · `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `tests/fixture-app/**` · `docs/decisions.md` (RS80) | 🔒 DV1 · Y1 · Y2 |
 | `plugins/bandit-dev/skills/sprint/scripts/stop_gate.py` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `docs/decisions.md` | 🔒 SG1 |
 | `plugins/bandit-dev/skills/sprint/scripts/credential_guard.py` | `plugins/bandit-dev/skills/sprint/references/bandit-yaml.md` · `docs/bandit-yaml.md` · `docs/decisions.md` | 🔒 CG1 |
 | `plugins/bandit-dev/skills/sprint/references/ux.md` · `plugins/bandit-dev/agents/ux-reviewer.md` | `plugins/bandit-dev/skills/sprint/references/plan.md` (step 2, the UX review) · `plugins/bandit/skills/tasks/references/dev-workflow.md` (Journeys, the owed lines) · `plugins/bandit/skills/project/references/project-context.md` (the ux line) · `tests/fixture-ux/**` · `docs/pipeline.md` · `docs/cheat-sheet.md` | 🔒 UX1–UX5 |
-| `plugins/bandit-dev/skills/sprint/references/run.md` (Models, the Agent launches) · `plugins/bandit-dev/agents/*.md` (`model:`) | `docs/cheat-sheet.md` (the Models box) · `docs/pipeline.md` (stages 5 to 7) · `docs/decisions.md` (RS75) | 🔒 MD1 · FB1 |
+| `plugins/bandit-dev/skills/sprint/references/run.md` (Models, the Agent launches) · `plugins/bandit-dev/agents/*.md` (`model:`) | `docs/cheat-sheet.md` (the Models box) · `docs/pipeline.md` (stages 5 to 7) · `docs/decisions.md` (RS75, RS80) · `README.md` (the bandit-dev row) | 🔒 MD1 · AG1 · FB1 |
 | `plugins/bandit/skills/notes/references/conventions.md` (§4 → Roles) | every skill that writes or finds a note with a role tag (`plugins/bandit/skills/*/references/*.md`, `plugins/bandit-dev/skills/sprint/references/*.md`) · `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py` (its note key) · `docs/cheat-sheet.md` | 🔒 RL1 · RL2 |
 | `scripts/check_repo.py` | `docs/decisions.md` · `docs/dependencies.md` · `CHANGELOG.md` | — |
 | `scripts/release.py` | `docs/install.md` · `CONTRIBUTING.md` | — |
@@ -77,7 +78,9 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- none yet
+- `bandit.yaml`: the marketplace's own recipe takes no `dev_check`; Bandit CTO adds the key to the repos its dev standard covers (BM-64, scope out).
+- `CLAUDE.md`: the references' changes (Gate 0's dev standard step in run and debug, the Models line) touch neither the release rule nor the approval line it holds (BM-64).
+- `docs/install.md`: it lists no agents and no recipe keys; the README row that changed names the agents (BM-64).
 
 ## ✅ Before saying done
 

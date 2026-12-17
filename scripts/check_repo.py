@@ -2899,6 +2899,8 @@ def check_recipe():
         (("--file", "bandit.no-migrations.yaml", "opt", "guard.credentials.block"), 0, "none"),
         (("opt", "stop.close"), 0, "the fixture's close step"),
         (("--file", "bandit.no-migrations.yaml", "opt", "stop.paths"), 0, "none"),
+        (("--file", "bandit.dev-check-fail.yaml", "opt", "dev_check"), 0, "fake_dev_check.py fail"),
+        (("opt", "dev_check"), 0, "none"),
     ]
     bad = []
     for args, code, text in cases:
@@ -3991,6 +3993,80 @@ def check_models():
            else "; ".join(bad) + " (BM-T31)")
 
 
+# ── AG1 · the shared dev agents: each bandit-dev agent names its model, the gate and helper agents Sonnet,
+#    and no agent names a project, a stack tool, a card id or a fleet path (BM-64) ─
+SHARED_AGENTS = ("code-reviewer", "ui-verifier", "test-writer", "browser-measurer")
+FLEET_PATH = re.compile(r"~/|/home/|bandit-cto|dev-check\b")
+
+
+def agent_problems(agents):
+    """agents: {name: text}. The problems AG1 reports."""
+    bad = []
+    for name, text in sorted(agents.items()):
+        front = text.split("---", 2)[1] if text.count("---") >= 2 else ""
+        if not re.search(r"^model: \S+$", front, re.M):
+            bad.append(f"agents/{name}.md names no model")
+        if name in SHARED_AGENTS:
+            if not re.search(r"^model: sonnet$", front, re.M):
+                bad.append(f"agents/{name}.md is not pinned to model: sonnet")
+            if "CLAUDE.md" not in text:
+                bad.append(f"agents/{name}.md does not read the repo's CLAUDE.md")
+        for n, line in enumerate(text.splitlines(), 1):
+            m = L4_TERMS.search(line) or FLEET_PATH.search(line)
+            if m:
+                bad.append(f"agents/{name}.md:{n} `{m.group(0)}`")
+    return bad
+
+
+def check_agents():
+    folder = PLUGINS / "bandit-dev" / "agents"
+    agents = {f.stem: f.read_text(encoding="utf-8") for f in sorted(folder.glob("*.md"))}
+    bad = [f"agents/{n}.md missing" for n in SHARED_AGENTS if n not in agents]
+    bad += agent_problems(agents)
+    good = "---\nname: x\nmodel: sonnet\n---\nRead the repo's CLAUDE.md.\n"
+    probes = {"good": ({"code-reviewer": good}, False),
+              "no model": ({"code-reviewer": good.replace("model: sonnet\n", "")}, True),
+              "opus": ({"ui-verifier": good.replace("sonnet", "opus")}, True),
+              "stack": ({"test-writer": good + "Run npx vitest.\n"}, True),
+              "fleet path": ({"browser-measurer": good + "Run ~/bin/check.\n"}, True)}
+    wrong = [k for k, (a, want) in probes.items() if bool(agent_problems(a)) != want]
+    if wrong:
+        bad.append(f"self-test wrong on {wrong}")
+    run = " ".join((PLUGINS / "bandit-dev" / "skills" / "sprint" / "references" / "run.md").read_text(encoding="utf-8").split())
+    for n in SHARED_AGENTS:
+        if f"`bandit-dev:{n}`" not in run:
+            bad.append(f"run.md → Models does not name `bandit-dev:{n}`")
+    report("AG1", not bad, "; ".join(bad[:8]) + " (BM-64)" if bad else f"{len(agents)} bandit-dev agents each name a model; "
+           f"{', '.join(SHARED_AGENTS)} on Sonnet, reading the repo's CLAUDE.md, named in run.md; no project, stack tool, "
+           f"card id or fleet path in any agent ({len(probes)} self-test cases)")
+
+
+# ── DV1 · run and debug start only while the repo passes the recipe's dev_check (BM-64) ─
+def check_dev_gate():
+    sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    script, app = sprint / "scripts" / "dev_gate.py", ROOT / "tests" / "fixture-app"
+    bad = []
+    for recipe_file, code, wants in (
+            ("bandit.dev-check-fail.yaml", 1, ("run and debug do not start", "GAP  agent code-reviewer: model is not sonnet",
+                                               "GAP  CLAUDE.md: no test command named")),
+            ("bandit.dev-check-quiet.yaml", 1, ("(exit 2)", "manifest unreadable")),
+            ("bandit.dev-check-pass.yaml", 0, ("Dev standard: pass",)),
+            ("bandit.no-migrations.yaml", 0, ("no `dev_check` in bandit.yaml, not checked; going on.",))):
+        got, out = run_script(script, "--file", recipe_file, cwd=app)
+        if got != code or any(w not in out for w in wants):
+            bad.append(f"{recipe_file} → {got} {out[-120:]!r}")
+    skill = " ".join((sprint / "SKILL.md").read_text(encoding="utf-8").split())
+    if "**Dev standard** (`run` and `debug` only)" not in skill or "scripts/dev_gate.py" not in skill:
+        bad.append("SKILL.md Gate 0 has no dev standard step for run and debug")
+    for ref, want in (("run.md", "its dev standard step included"), ("debug.md", "its dev standard step included")):
+        if want not in (sprint / "references" / ref).read_text(encoding="utf-8"):
+            bad.append(f"{ref} does not run Gate 0's dev standard step")
+    if FLEET_PATH.search((sprint / "references" / "bandit-yaml.md").read_text(encoding="utf-8")):
+        bad.append("the plugin's bandit-yaml.md names a fleet path")
+    report("DV1", not bad, "; ".join(bad) + " (BM-64)" if bad else "dev_gate.py: a failing dev_check refuses with each GAP line "
+           "(and the last lines when none), a passing one and a recipe without the key go on; Gate 0 holds it for run and debug")
+
+
 # ── FB1 · no file under plugins/ names Fable: the user picks it himself (BM-T31) ─
 FABLE = re.compile(r"\bfable\b", re.I)
 
@@ -4136,6 +4212,8 @@ def main(argv):
     check_wave_records()
     check_side_by_side()
     check_models()
+    check_agents()
+    check_dev_gate()
     check_role_lookup()
     check_no_title_lookup()
     check_no_fable()

@@ -128,6 +128,9 @@ Read the note back (`notes_get`) and report its kind, summary, status and place.
   section: a heading that is not in the note is refused.
 - **The whole text or the title:** `notes_update` replaces, never appends. Read the note with
   `notes_get` right before, and send the full new text.
+- **A kept copy as the read:** a copy of the note's text kept outside the app (bandit-dev:sprint keeps one for
+  its papers) is the read an edit starts from when `notes_list`, right before the edit, shows the note at the same
+  `updatedAt` as the copy. Any other copy is read again with `notes_get`.
 - **The answer of a write** is the note without its text: `bodyChars` (the saved text's length), `headings`, and
   `sectionMatches` for a section write or `textMatches` for a whole save (or a create with text). A `false` is a failed
   write: read the note and redo it. A section text holding a heading of the section's own level always answers `false`

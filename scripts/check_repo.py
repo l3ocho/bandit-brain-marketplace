@@ -1780,7 +1780,7 @@ def check_planning_tags():
     lines = [ln for ln in now[1].splitlines() if ln.startswith("- ")]
     planning = ("tasks-cards-views", "app-polish-1", "finance-design-review", "rebrand")
     text = " ".join((s / "references" / "templates.md").read_text(encoding="utf-8").split())
-    words = [w for w in ('"sprints": [{"name", "status"}, …]', "`get_sprints { boardId }` of the home board gives `sprints`") if w not in text]
+    words = [w for w in ('"sprints": [{"name", "status"}, …]', "`get_sprints { boardId }`. Their answers are not copied anywhere") if w not in text]
     ok = (now[0] == 1 and not any(f"sprint-{n} " in now[1] or f"sprint {n}:" in now[1] for n in planning)
           and "the tag sprint-nosuch names no sprint" in now[1]
           and sum("sprint summer: missing" in ln for ln in lines) == 3 and len(lines) == 4
@@ -3508,8 +3508,8 @@ def wave_note_problems(files):
     needles = (("templates.md", "## Wave note"), ("templates.md", "`Wave {n}`, one per wave"),
                ("templates.md", "copied word for word"), ("plan.md", "**Wave notes:** one note per wave"),
                ("execute.md", "**What a wave reads, and nothing beyond it.**"), ("execute.md", "Not the plan, not another wave's note"),
-               ("execute.md", "right before the wave's first ledger write"),
-               ("run.md", "your wave note tagged `sprint-{name}`, `role/wave-note` and `wave-{n}`"), ("run.md", "never the whole plan or ledger to begin"))
+               ("execute.md", "right before each ledger write the section it changes"),
+               ("run.md", "your wave note tagged `sprint-{name}`, `role/wave-note` and `wave-{n}`"), ("run.md", "never the whole plan or ledger: the ledger only by the sections you write or check"))
     bad = [f"{n} lost '{w}'" for n, w in needles if w not in (files if w.startswith("## ") else flat).get(n, "")]
     if "Read the ledger, the plan and the execution prompt" in flat.get("execute.md", ""):
         bad.append("execute.md Start still reads the whole plan and ledger")
@@ -4067,6 +4067,80 @@ def check_dev_gate():
            "(and the last lines when none), a passing one and a recipe without the key go on; Gate 0 holds it for run and debug")
 
 
+# ── PR1 · sprint papers are read once: the notes file is the copy, readers take sections, the logs fill it (BM-65) ─
+def check_papers():
+    import importlib.util
+    sprint = PLUGINS / "bandit-dev" / "skills" / "sprint"
+    script, fx = sprint / "scripts" / "papers.py", ROOT / "tests" / "fixture-papers"
+    spec = importlib.util.spec_from_file_location("papers_pr1", script)
+    mod = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(mod)
+    bad = []
+    cases = json.loads((fx / "sections.json").read_text(encoding="utf-8"))["cases"]
+
+    def replaced(c):
+        try:
+            return mod.replace_section(c["body"], c["heading"], c["text"])
+        except SystemExit:
+            return None
+    import contextlib, io
+    with contextlib.redirect_stderr(io.StringIO()):
+        wrong = [c["id"] for c in cases if replaced(c) != c["expected"]]
+        probe = dict(cases[0], expected=cases[0]["expected"] + "x")
+        if replaced(probe) == probe["expected"]:
+            wrong.append("self-test")
+    if wrong:
+        bad.append(f"replace_section differs from the app on {wrong}")
+    if mod.js_length("🌊 a") != 4:
+        bad.append("js_length does not count as the app does (UTF-16)")
+    with tempfile.TemporaryDirectory() as tmp:
+        f = str(Path(tmp) / "garden-sprint-notes.json")
+        got1, out1 = run_script(script, "--file", f, "--project", "garden", "sync", "--list", str(fx / "list.json"), cwd=ROOT)
+        got2, out2 = run_script(script, "--file", f, "put", "--log", "--logs", str(fx / "logs"), cwd=ROOT)
+        got3, out3 = run_script(script, "--file", f, "section", "--role", "ledger", "--sprint", "garden-1", "--heading", "Waves and cards", cwd=ROOT)
+        got4, out4 = run_script(script, "--file", f, "section", "--role", "sprint-plan", "--sprint", "garden-1", "--heading", "Cards", cwd=ROOT)
+        stored = {n["id"]: n for n in json.loads(Path(f).read_text(encoding="utf-8"))["notes"]} if Path(f).exists() else {}
+    if got1 != 1 or "papers: 0 kept, 4 to read · 1 other titles" not in out1:
+        bad.append(f"sync on the fixture → {got1} {out1[-120:]!r}")
+    if got2 != 1 or "read pla · Plan" not in out2 or "read bad · Handover report" not in out2 or "put Ledger" not in out2 or "put Wave report" not in out2:
+        bad.append(f"put --log on the fixture → {got2} {out2[-160:]!r}")
+    if stored.get("led", {}).get("text") != (fx / "expected-ledger.md").read_text(encoding="utf-8"):
+        bad.append("the ledger replayed from a subagent's section write differs from the app's text")
+    if not str(stored.get("rep", {}).get("text") or "").endswith("Time: 0:40"):
+        bad.append("the wave report's whole save was not replayed")
+    if got3 != 0 or "GA-1 | merged 1a2b3c4" not in out3 or "Milestone" in out3:
+        bad.append(f"section prints more or less than the section → {got3} {out3[-120:]!r}")
+    if got4 != 4:
+        bad.append(f"section on a paper changed outside the logs did not refuse → {got4}")
+    refs = {n: " ".join((sprint / "references" / n).read_text(encoding="utf-8").split()) for n in ("templates.md", "execute.md", "run.md", "debug.md", "close.md")}
+    records = " ".join((PLUGINS / "bandit-dev" / "agents" / "wave-records.md").read_text(encoding="utf-8").split())
+    notes = " ".join((PLUGINS / "bandit" / "skills" / "notes" / "references" / "storage-app.md").read_text(encoding="utf-8").split())
+    for where, text, want in (
+            ("templates.md", refs["templates.md"], "papers.py --project {project} sync --log --board {board id}"),
+            ("templates.md", refs["templates.md"], "papers.py --project {project} put --log"),
+            ("templates.md", refs["templates.md"], "**Sections.**"),
+            ("templates.md", refs["templates.md"], "no reader takes the whole ledger to write or check one section"),
+            ("execute.md", refs["execute.md"], "**the ledger's sections**, never the whole ledger"),
+            ("run.md", refs["run.md"], "the ledger only by the sections you write or check"),
+            ("run.md", refs["run.md"], "never the whole ledger:"),
+            ("debug.md", refs["debug.md"], "the ledger by its sections only"),
+            ("close.md", refs["close.md"], "Needs the user section"),
+            ("wave-records.md", records, "only the sections you rewrite"),
+            ("storage-app.md", notes, "**A kept copy as the read:**")):
+        if want not in text:
+            bad.append(f"{where} lacks {want!r}")
+    for where, text, old in (("wave-records.md", records, "Read each paper whole once"),
+                             ("templates.md", refs["templates.md"], "never from a local copy"),
+                             ("execute.md", refs["execute.md"], "a note is read whole to write one section")):
+        if old in text:
+            bad.append(f"{where} still says {old!r}")
+    report("PR1", not bad, "; ".join(bad) + " (BM-65)" if bad else f"papers.py: the section replace matches the app on its "
+           f"{len(cases)} cases (UTF-16 lengths); sync and put --log rebuild the papers from the logs (a subagent's section "
+           "write and a whole save replayed, a write of another length and a note changed elsewhere named to read); "
+           "section prints one section and refuses a stale copy; the references read the ledger by sections")
+
+
 # ── FB1 · no file under plugins/ names Fable: the user picks it himself (BM-T31) ─
 FABLE = re.compile(r"\bfable\b", re.I)
 
@@ -4214,6 +4288,7 @@ def main(argv):
     check_models()
     check_agents()
     check_dev_gate()
+    check_papers()
     check_role_lookup()
     check_no_title_lookup()
     check_no_fable()

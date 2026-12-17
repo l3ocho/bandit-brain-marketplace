@@ -16,7 +16,7 @@ Check all, report any miss as a fix row, and stop:
 4. **Release, the user's option.** The ledger has a `Released:` line (written by `release`), or the sprint closes with no app release: then write `Release: deferred` in At a glance (the next release covers it, `release.md` → Covering), add one Milestone log line saying the same, and say so in the report. **A sprint that changed the helpers** (Marketplace cards) still needs the plugin release before it closes: no plugin version in a `Released:` line → refuse and give the paste for `release`.
 5. **Close makes no commit.** A released sprint: after `git fetch`, `git rev-list --count origin/{branches.deploy}..origin/{branches.trunk}` and the same for the local trunk print `0`. Anything else is refused, naming the commits (`git log --oneline`): they go to a new release or a card for a later sprint, never into this close. A sprint with `Release: deferred` skips this check.
 6. **The sprint is not cancelled.** A sprint cancelled in the app (status `cancelled`) has nothing to close: say so, archive its papers as in step 3 on the user's yes, and run step 4's check with its name in `--closed`. A paused sprint is resumed first (`references/execute.md` → Run state).
-7. Nothing needs the user that blocks closing. The ledger's needs-the-user list is read to them once; items for deploy, or a push that failed, stay open and go to the report (step 5), they do not block.
+7. Nothing needs the user that blocks closing. The ledger's Needs the user section (`references/templates.md` → Notes file, Sections) is read to them once; items for deploy, or a push that failed, stay open and go to the report (step 5), they do not block.
 
 ## Steps
 

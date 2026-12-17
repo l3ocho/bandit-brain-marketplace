@@ -1,0 +1,70 @@
+{
+ "ok": true,
+ "notes": [
+  {
+   "id": "led",
+   "kind": "reference",
+   "title": "Ledger",
+   "status": "active",
+   "tags": [
+    "sprint-garden-1",
+    "role/ledger"
+   ],
+   "cards": [],
+   "updatedAt": "2026-12-01 11:00:00.500000-05"
+  },
+  {
+   "id": "rep",
+   "kind": "reference",
+   "title": "Wave report",
+   "status": "active",
+   "tags": [
+    "sprint-garden-1",
+    "role/wave-report"
+   ],
+   "cards": [],
+   "updatedAt": "2026-12-01 11:01:00.000000-05"
+  },
+  {
+   "id": "pla",
+   "kind": "plan",
+   "title": "Plan",
+   "status": "active",
+   "tags": [
+    "sprint-garden-1",
+    "role/sprint-plan"
+   ],
+   "cards": [
+    {
+     "id": "x",
+     "shortId": "GA-1"
+    }
+   ],
+   "updatedAt": "2026-12-01 12:00:00.000000-05"
+  },
+  {
+   "id": "bad",
+   "kind": "reference",
+   "title": "Handover report",
+   "status": "active",
+   "tags": [
+    "sprint-garden-1",
+    "role/handover-report"
+   ],
+   "cards": [],
+   "updatedAt": "2026-12-01 11:02:00.000000-05"
+  },
+  {
+   "id": "hub",
+   "kind": "note",
+   "title": "Front page",
+   "status": "active",
+   "tags": [
+    "board-doc"
+   ],
+   "cards": [],
+   "updatedAt": "2026-12-01 09:00:00.000000-05"
+  }
+ ],
+ "archivedCount": 0
+}

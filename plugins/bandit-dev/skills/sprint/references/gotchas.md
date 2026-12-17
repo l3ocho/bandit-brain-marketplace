@@ -78,4 +78,5 @@ Contents: Interview and pace · Scope · Cards and Specs · Agents and checks ·
 - Tick each sub-task as it is done so the card shows live progress.
 - Every debug adjustment is a row in the decision table; apply only approved rows.
 - The execution prompt only points to the references; it carries no procedure of its own.
+- `notes_get` answers a note's whole text: a sprint paper is read through `scripts/papers.py`, by its sections, never whole to use one part (`references/templates.md` → Notes file).
 - An unattended paced run needs the terminal open, the computer awake and "Continue automatically at usage limit" on in `/config`; pacing is by time.

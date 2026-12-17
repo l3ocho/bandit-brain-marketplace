@@ -26,8 +26,10 @@ written "not measured" or left out, never guessed.
 
 Read `{skill}/references/templates.md` once (Ledger, Delivered comment, Wave report, Debug card, Sprint data, Sprint
 targets, Notes file, Report) and follow its shapes; write every paper through bandit:notes, its storage reference and
-`references/write-safety.md` only. Read each paper whole once, right before its first write, then change one section
-per write. A note write answers you in a few lines (the note's headings and whether the section now holds your text:
+`references/write-safety.md` only. Bring the notes file up to date first (`references/templates.md` → Notes file, How), then read from it
+only the sections you rewrite, right before each write (`papers.py section`, Notes file → Sections), and change one
+section per write; the wave report whole only for the save that adds this wave's section. Never `notes_get` a paper
+the notes file holds as it is now. A note write answers you in a few lines (the note's headings and whether the section now holds your text:
 `sectionMatches`), not the whole note: a `false` there is a failed write, read the note again and redo it.
 
 1. **Board.** Read the sprint's columns (`execute.md` → Board moves → Reading the board). Tick every build step and

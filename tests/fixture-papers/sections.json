@@ -1,0 +1,215 @@
+{
+ "source": "BanditBrain src/domains/notes/server/noteSections.test.ts on origin/main a1d08641 (0.68.0), NSC1 to NSC14; expected null = the app refuses (missing or ambiguous)",
+ "cases": [
+  {
+   "id": "NSC1",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Actions",
+   "text": "- New action",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- New action"
+  },
+  {
+   "id": "NSC2",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Decisions",
+   "text": "New decision.",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\nNew decision.\n\n## Actions\n\n- Old action"
+  },
+  {
+   "id": "NSC3",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Meeting",
+   "text": "All new.",
+   "expected": "# Meeting\n\nAll new."
+  },
+  {
+   "id": "NSC4a",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Risks",
+   "text": "Anything",
+   "expected": null
+  },
+  {
+   "id": "NSC4b",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Decision",
+   "text": "x",
+   "expected": null
+  },
+  {
+   "id": "NSC4c",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "decisions",
+   "text": "x",
+   "expected": null
+  },
+  {
+   "id": "NSC5a",
+   "body": "## Notes\n\na\n\n## Notes\n\nb",
+   "heading": "Notes",
+   "text": "c",
+   "expected": null
+  },
+  {
+   "id": "NSC5b",
+   "body": "## Notes\n\na\n\n## Notes\n\nb",
+   "heading": "## Notes",
+   "text": "c",
+   "expected": null
+  },
+  {
+   "id": "NSC5c",
+   "body": "# Notes\n\na\n\n## Notes\n\nb",
+   "heading": "## Notes",
+   "text": "c",
+   "expected": "# Notes\n\na\n\n## Notes\n\nc"
+  },
+  {
+   "id": "NSC5d",
+   "body": "# Notes\n\na\n\n## Notes\n\nb",
+   "heading": "Notes",
+   "text": "c",
+   "expected": null
+  },
+  {
+   "id": "NSC6a",
+   "body": "## Setup\n\n```\n## Actions\necho hi\n```\n\n## Actions\n\nreal",
+   "heading": "Actions",
+   "text": "done",
+   "expected": "## Setup\n\n```\n## Actions\necho hi\n```\n\n## Actions\n\ndone"
+  },
+  {
+   "id": "NSC6b",
+   "body": "## Setup\n\n```\n## Actions\necho hi\n```\n\n## Actions\n\nreal",
+   "heading": "Setup",
+   "text": "none",
+   "expected": "## Setup\n\nnone\n\n## Actions\n\nreal"
+  },
+  {
+   "id": "NSC6c",
+   "body": "~~~\n# Hidden\n~~~\n# Shown\nx",
+   "heading": "Hidden",
+   "text": "y",
+   "expected": null
+  },
+  {
+   "id": "NSC7a",
+   "body": "## A\n## B\n\nb",
+   "heading": "A",
+   "text": "filled",
+   "expected": "## A\n\nfilled\n\n## B\n\nb"
+  },
+  {
+   "id": "NSC7b",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Actions",
+   "text": "",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions"
+  },
+  {
+   "id": "NSC7c",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Decisions",
+   "text": "\n\n",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\n## Actions\n\n- Old action"
+  },
+  {
+   "id": "NSC8",
+   "body": "&nbsp;\n## A\n\nx\n\n&nbsp;\n\n## B\n\n&nbsp;",
+   "heading": "A",
+   "text": "y",
+   "expected": "&nbsp;\n## A\n\ny\n\n## B\n\n&nbsp;"
+  },
+  {
+   "id": "NSC9a",
+   "body": "## A\n\n\\# not a heading\n#tag\n\n## B\nb",
+   "heading": "not a heading",
+   "text": "x",
+   "expected": null
+  },
+  {
+   "id": "NSC9b",
+   "body": "## A\n\n\\# not a heading\n#tag\n\n## B\nb",
+   "heading": "A",
+   "text": "x",
+   "expected": "## A\n\nx\n\n## B\nb"
+  },
+  {
+   "id": "NSC10",
+   "body": "## Plan ##\nold",
+   "heading": "Plan",
+   "text": "\n\nnew\n\n",
+   "expected": "## Plan ##\n\nnew"
+  },
+  {
+   "id": "NSC11a",
+   "body": "## A\n```npm i``` installs it\n\n## B\nkeep me\n\n## C\nkeep me too",
+   "heading": "A",
+   "text": "new",
+   "expected": "## A\n\nnew\n\n## B\nkeep me\n\n## C\nkeep me too"
+  },
+  {
+   "id": "NSC11b",
+   "body": "## A\n```npm i``` installs it\n\n## B\nkeep me\n\n## C\nkeep me too",
+   "heading": "B",
+   "text": "kept",
+   "expected": "## A\n```npm i``` installs it\n\n## B\n\nkept\n\n## C\nkeep me too"
+  },
+  {
+   "id": "NSC12a",
+   "body": "Intro\n=====\n\ntext\n\nPlan\n----\nold plan\n\nNext\n----\nnext",
+   "heading": "Plan",
+   "text": "new plan",
+   "expected": "Intro\n=====\n\ntext\n\nPlan\n----\n\nnew plan\n\nNext\n----\nnext"
+  },
+  {
+   "id": "NSC12b",
+   "body": "Intro\n=====\n\ntext\n\nPlan\n----\nold plan\n\nNext\n----\nnext",
+   "heading": "# Intro",
+   "text": "all",
+   "expected": "Intro\n=====\n\nall"
+  },
+  {
+   "id": "NSC12c",
+   "body": "## A\na\n\n---\n\n- item\n---\n\n## B\nb",
+   "heading": "A",
+   "text": "x",
+   "expected": "## A\n\nx\n\n## B\nb"
+  },
+  {
+   "id": "NSC13a",
+   "body": "## A\r\nold\r\n\r\n## B\r\nb",
+   "heading": "A",
+   "text": "new",
+   "expected": "## A\r\n\nnew\n\n## B\r\nb"
+  },
+  {
+   "id": "NSC13b",
+   "body": "## #\nx",
+   "heading": "#",
+   "text": "y",
+   "expected": null
+  },
+  {
+   "id": "NSC13c",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Actions",
+   "text": "   \n  ",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions"
+  },
+  {
+   "id": "NSC14a",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Actions",
+   "text": "## Actions\n\n- New action",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- New action"
+  },
+  {
+   "id": "NSC14b",
+   "body": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n- Old action",
+   "heading": "Actions",
+   "text": "### Actions\n\n- New",
+   "expected": "# Meeting\n\nIntro line.\n\n## Decisions\n\nOld decision.\n\n### Detail\n\nOld detail.\n\n## Actions\n\n### Actions\n\n- New"
+  }
+ ]
+}

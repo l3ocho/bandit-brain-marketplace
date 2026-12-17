@@ -19,7 +19,7 @@ Gate 0 from SKILL.md first, its dev standard step included: a refusal there stop
 
 0. **The ledger and the board win over memory.** A memory note that disagrees with them is stale: use the documents and say so in one line.
 1. The sprint (`get_sprints { sprintId }`: status, cards in run order) and the ledger's Plan steps, Waves and Decisions log.
-2. The sprint's papers, through bandit:notes: plan, execution prompt, ledger (needs-the-user list, deviations, bug log, conventions applied), the handover report and every brief with its change log.
+2. The sprint's papers: plan, execution prompt, the handover report and every brief with its change log, whole; the ledger by its sections only (Needs the user, Plan deviations, Bug log, Conventions applied, Decisions log, Waves), all from the notes file (`references/templates.md` → Notes file, Sections).
 3. The code changes: every card's branch and commit from the ledger, then the combined diff against the sprint's starting commit. Read the diff per card, not as one block.
 4. State what each card promised in one line, so adjustments can be checked against it.
 

@@ -79,10 +79,7 @@ These start outside, so no file here triggers them. Each has its own check.
 A place the done check lists as open, checked and found to need nothing for this release. One line
 each: the path as the map writes it, then why. `scripts/release.py --write` empties this list.
 
-- `bandit.yaml`: the marketplace's own recipe takes no `dev_check`; Bandit CTO adds the key to the repos its dev standard covers (BM-64, scope out).
-- `CLAUDE.md`: the references' changes (Gate 0's dev standard step in run and debug, the Models line) touch neither the release rule nor the approval line it holds (BM-64).
-- `docs/install.md`: it lists no agents and no recipe keys; the README row that changed names the agents (BM-64).
-- `plugins/bandit-dev/skills/sprint/scripts/check_sprint.py`: it reads the notes file's fields by name and leaves the new `id`, `listed` and `updated` alone; PR1 and the CS Notes run (103 papers, OK on 9 sprints) show it reads a file papers.py built (BM-65).
+- none yet
 
 ## ✅ Before saying done
 

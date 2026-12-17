@@ -2,7 +2,7 @@
 
 All three plugins (`bandit`, `bandit-dev`, `bandit-maker`) and the marketplace share one version, following [Semantic Versioning](https://semver.org): **major** when a command, mode or skill is removed or renamed or the Project Context format changes, **minor** for a new command, mode, skill or behaviour, **patch** for fixes and wording. Entries group changes as Added, Changed and Fixed, in the spirit of [Keep a Changelog](https://keepachangelog.com). `scripts/release.py` cuts a release: it dates the `Unreleased` entry, bumps every version and tags `vX.Y.Z` on `main`; each tag becomes a [GitHub release](https://github.com/l3ocho/bandit-brain-marketplace/releases).
 
-## Unreleased
+## 2.21.0 · 2026-12-16
 
 ### Added
 - Four shared dev agents in `bandit-dev`, each on Sonnet (BM-64, asked by Bandit CTO): `code-reviewer` (the code review gate), `ui-verifier` (the browser check), `test-writer` and `browser-measurer` (a measurement during debug). None names a project or a stack: each reads the repo's `CLAUDE.md` for its stack, test command, dev server and design rules. Their names in Claude Code are `bandit-dev:code-reviewer` and so on; a repo's own agent of the plain name in `.claude/agents/` is used in its place.
